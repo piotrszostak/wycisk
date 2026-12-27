@@ -93,7 +93,9 @@
   <div class="numer">{napisSerii}</div>
   <div class="postep">
     {#each { length: cwiczenie.serie }, i (i)}
-      <div class={{ zrobione: i < p.seria, trwa: i === p.seria && !przerwa }}></div>
+      <div
+        class={{ zrobione: i < p.seria, trwa: i === p.seria, pulsuje: i === p.seria && przerwa }}
+      ></div>
     {/each}
   </div>
 </div>
@@ -226,6 +228,22 @@
 
   .postep .trwa {
     opacity: 0.45;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .postep .pulsuje {
+      animation: puls 0.8s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes puls {
+    from {
+      opacity: 0.2;
+    }
+
+    to {
+      opacity: 1;
+    }
   }
 
   .scena {
