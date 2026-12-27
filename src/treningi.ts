@@ -191,7 +191,68 @@ export const PRZYSIADY_I_WYKROKI: Trening = {
   ],
 };
 
-export const TRENINGI: readonly Trening[] = [CALE_CIALO_15, NOGI_I_POSLADKI, PRZYSIADY_I_WYKROKI];
+export const GORA_PUSH: Trening = {
+  id: 'gora-push',
+  nazwa: 'Góra – push',
+  partia: 'klatka, barki, triceps',
+  sprzet: 'hantle',
+  poziom: 'średni',
+  przerwa: 45,
+  cwiczenia: [
+    {
+      id: 'pompki',
+      nazwa: 'Pompki',
+      wskazowka: 'ciało w linii od pięt do głowy',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 8,
+      hantle: 0,
+    },
+    {
+      id: 'wyciskanie-nad-glowe',
+      nazwa: 'Wyciskanie nad głowę',
+      wskazowka: 'brzuch napięty, plecy proste',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 2,
+    },
+    {
+      id: 'wyciskanie-na-podlodze',
+      nazwa: 'Wyciskanie na podłodze',
+      wskazowka: 'łokcie lekko dotykają podłogi',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'unoszenie-hantli-bokiem',
+      nazwa: 'Unoszenie hantli bokiem',
+      wskazowka: 'do barków, wolno w dół',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'wyprost-ramion-w-gore',
+      nazwa: 'Wyprost ramion w górę',
+      wskazowka: 'jeden hantel oburącz, za głowę',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 1,
+    },
+  ],
+};
+
+export const TRENINGI: readonly Trening[] = [
+  CALE_CIALO_15,
+  NOGI_I_POSLADKI,
+  PRZYSIADY_I_WYKROKI,
+  GORA_PUSH,
+];
 
 const SEKUNDY_NA_POWTORZENIE = 3;
 

@@ -11,6 +11,7 @@ import {
 } from './teksty';
 import {
   CALE_CIALO_15,
+  GORA_PUSH,
   liczbaSerii,
   NOGI_I_POSLADKI,
   PRZYSIADY_I_WYKROKI,
@@ -60,6 +61,11 @@ test('Nogi i pośladki: 15 serii, około 19 minut', () => {
 test('Przysiady i wykroki: 15 serii, około 20 minut', () => {
   expect(liczbaSerii(PRZYSIADY_I_WYKROKI)).toBe(15);
   expect(szacowaneMinuty(PRZYSIADY_I_WYKROKI)).toBe(20);
+});
+
+test('Góra – push: 15 serii, około 19 minut', () => {
+  expect(liczbaSerii(GORA_PUSH)).toBe(15);
+  expect(szacowaneMinuty(GORA_PUSH)).toBe(19);
 });
 
 test('ciężar: jeden albo dwa hantle, także zmieniony w trakcie', () => {

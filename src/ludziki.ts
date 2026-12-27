@@ -14,6 +14,8 @@ type Poza = {
   glowa?: Punkt;
   dlonie: Para;
   stopy: Para;
+  /** Domyślnie wyliczone; podane, gdy łokieć ma zgiąć się w inną stronę. */
+  lokcie?: Para;
   /** Domyślnie wyliczone; podane, gdy kolano opiera się o podłogę. */
   kolana?: Para;
   /** Czubki stóp; domyślnie płasko na podłodze. */
@@ -29,6 +31,8 @@ export type Ludzik = {
   przodem?: boolean;
   /** Czy trzyma w dłoniach hantle. */
   hantle?: boolean;
+  /** Pomniejszenie, gdy ręce nad głową wychodzą z obrazka; podłoga zostaje w miejscu. */
+  skala?: number;
   /** Położenie ściany za plecami. */
   sciana?: number;
 };
@@ -87,6 +91,19 @@ const WYKROK_W_PRAWO: Poza = {
     [80, 180],
   ],
 };
+
+const PODPOR: Poza = {
+  biodro: [98, 144],
+  bark: [146, 124],
+  dlonie: oba([146, 178]),
+  stopy: oba([22, 176]),
+};
+const LEZY = {
+  biodro: [112, 172],
+  bark: [60, 172],
+  glowa: [38, 168],
+  stopy: oba([150, 180]),
+} as const;
 
 /** Odbicie lustrzane pozy widzianej od przodu. */
 function odbij({ biodro, bark, dlonie, stopy }: Poza): Poza {
@@ -294,6 +311,106 @@ export const LUDZIKI: Record<string, Ludzik> = {
       },
     ],
   },
+  pompki: {
+    stoi: false,
+    pozy: [
+      PODPOR,
+      {
+        biodro: [101, 167],
+        bark: [152, 160],
+        dlonie: oba([146, 178]),
+        stopy: oba([22, 176]),
+      },
+    ],
+  },
+  'wyciskanie-nad-glowe': {
+    stoi: true,
+    przodem: true,
+    hantle: true,
+    skala: 0.85,
+    pozy: [
+      {
+        ...PRZODEM,
+        lokcie: [
+          [124, 66],
+          [76, 66],
+        ],
+        dlonie: [
+          [136, 42],
+          [64, 42],
+        ],
+      },
+      {
+        ...PRZODEM,
+        lokcie: [
+          [120, 30],
+          [80, 30],
+        ],
+        dlonie: [
+          [127, 3],
+          [73, 3],
+        ],
+      },
+    ],
+  },
+  'wyciskanie-na-podlodze': {
+    stoi: true,
+    hantle: true,
+    pozy: [
+      { ...LEZY, dlonie: oba([64, 146]) },
+      { ...LEZY, dlonie: oba([62, 116]) },
+    ],
+  },
+  'unoszenie-hantli-bokiem': {
+    stoi: true,
+    przodem: true,
+    hantle: true,
+    pozy: [
+      {
+        ...PRZODEM,
+        lokcie: [
+          [111, 76],
+          [89, 76],
+        ],
+        dlonie: [
+          [118, 103],
+          [82, 103],
+        ],
+      },
+      {
+        ...PRZODEM,
+        lokcie: [
+          [128, 51],
+          [72, 51],
+        ],
+        dlonie: [
+          [156, 52],
+          [44, 52],
+        ],
+      },
+    ],
+  },
+  'wyprost-ramion-w-gore': {
+    stoi: true,
+    hantle: true,
+    skala: 0.85,
+    pozy: [
+      {
+        ...NA_BACZNOSC,
+        glowa: [114, 29],
+        stopy: oba([100, 180]),
+        lokcie: oba([98, 22]),
+        dlonie: oba([74, 36]),
+      },
+      {
+        ...NA_BACZNOSC,
+        glowa: [114, 29],
+        stopy: oba([100, 180]),
+        lokcie: oba([98, 22]),
+        dlonie: oba([100, -6]),
+      },
+    ],
+  },
   // Pozycja stoi w miejscu, więc rusza się tylko oddech.
   'krzeselko-przy-scianie': {
     stoi: true,
@@ -304,6 +421,10 @@ export const LUDZIKI: Record<string, Ludzik> = {
     ],
   },
 };
+
+function pomniejsz([x, y]: Punkt, skala: number): Punkt {
+  return [100 + (x - 100) * skala, 184 + (y - 184) * skala];
+}
 
 function miedzy(a: Punkt, b: Punkt, t: number): Punkt {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -319,7 +440,7 @@ function staw(a: Punkt, b: Punkt, dlugosc: number, strona: 1 | -1): Punkt {
 }
 
 /** Ułożenie ciała dla fazy ruchu: 0 to pierwsza poza, 1 druga, 0.5 połowa drogi między nimi. */
-export function szkielet({ pozy, przodem }: Ludzik, faza: number): Szkielet {
+export function szkielet({ pozy, przodem, skala = 1 }: Ludzik, faza: number): Szkielet {
   const numer = Math.floor(faza) % pozy.length;
   const a = element(pozy, numer);
   const b = element(pozy, (numer + 1) % pozy.length);
@@ -340,7 +461,11 @@ export function szkielet({ pozy, przodem }: Ludzik, faza: number): Szkielet {
 
   const reka = (i: 0 | 1): Konczyna => {
     const dlon = miedzy(a.dlonie[i], b.dlonie[i], t);
-    return [bark, staw(bark, dlon, RAMIE, przodem ? naZewnatrz(i) : -1), dlon];
+    const lokiec =
+      a.lokcie && b.lokcie
+        ? miedzy(a.lokcie[i], b.lokcie[i], t)
+        : staw(bark, dlon, RAMIE, przodem ? naZewnatrz(i) : -1);
+    return [bark, lokiec, dlon];
   };
   const noga = (i: 0 | 1): Konczyna => {
     const stopa = miedzy(a.stopy[i], b.stopy[i], t);
@@ -350,12 +475,14 @@ export function szkielet({ pozy, przodem }: Ludzik, faza: number): Szkielet {
         : staw(biodro, stopa, NOGA, przodem ? naZewnatrz(i) : 1);
     return [biodro, kolano, stopa];
   };
+  const mala = (p: Punkt) => pomniejsz(p, skala);
+  const konczyna = ([p, q, r]: Konczyna): Konczyna => [mala(p), mala(q), mala(r)];
   return {
-    glowa,
-    tulow: [biodro, bark],
-    rece: [reka(0), reka(1)],
-    nogi: [noga(0), noga(1)],
-    palce: [palce(0), palce(1)],
+    glowa: mala(glowa),
+    tulow: [mala(biodro), mala(bark)],
+    rece: [konczyna(reka(0)), konczyna(reka(1))],
+    nogi: [konczyna(noga(0)), konczyna(noga(1))],
+    palce: [mala(palce(0)), mala(palce(1))],
   };
 }
 
