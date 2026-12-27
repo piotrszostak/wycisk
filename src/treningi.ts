@@ -135,7 +135,63 @@ export const NOGI_I_POSLADKI: Trening = {
   ],
 };
 
-export const TRENINGI: readonly Trening[] = [CALE_CIALO_15, NOGI_I_POSLADKI];
+export const PRZYSIADY_I_WYKROKI: Trening = {
+  id: 'przysiady-i-wykroki',
+  nazwa: 'Przysiady i wykroki',
+  partia: 'nogi',
+  sprzet: 'bez sprzętu',
+  poziom: 'średni',
+  przerwa: 45,
+  cwiczenia: [
+    {
+      id: 'przysiad',
+      nazwa: 'Przysiad',
+      wskazowka: 'plecy proste, kolana nad stopami',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 15,
+      hantle: 0,
+    },
+    {
+      id: 'wykroki-w-tyl',
+      nazwa: 'Wykroki w tył',
+      wskazowka: 'na zmianę nogi; licz każdy krok',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 0,
+    },
+    {
+      id: 'przysiad-sumo',
+      nazwa: 'Przysiad sumo',
+      wskazowka: 'stopy szeroko, palce na zewnątrz',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 0,
+    },
+    {
+      id: 'wykroki-w-bok',
+      nazwa: 'Wykroki w bok',
+      wskazowka: 'raz w prawo, raz w lewo',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 0,
+    },
+    {
+      id: 'wspiecia-na-palce',
+      nazwa: 'Wspięcia na palce',
+      wskazowka: 'pięty wysoko, wolno w dół',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 15,
+      hantle: 0,
+    },
+  ],
+};
+
+export const TRENINGI: readonly Trening[] = [CALE_CIALO_15, NOGI_I_POSLADKI, PRZYSIADY_I_WYKROKI];
 
 const SEKUNDY_NA_POWTORZENIE = 3;
 

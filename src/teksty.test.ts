@@ -9,7 +9,13 @@ import {
   SERIE,
   wynikSerii,
 } from './teksty';
-import { CALE_CIALO_15, liczbaSerii, NOGI_I_POSLADKI, szacowaneMinuty } from './treningi';
+import {
+  CALE_CIALO_15,
+  liczbaSerii,
+  NOGI_I_POSLADKI,
+  PRZYSIADY_I_WYKROKI,
+  szacowaneMinuty,
+} from './treningi';
 
 test('czas w minutach i sekundach', () => {
   expect(czas(0)).toBe('0:00');
@@ -49,6 +55,11 @@ test('Całe ciało 15: 15 serii, około 14 minut', () => {
 test('Nogi i pośladki: 15 serii, około 19 minut', () => {
   expect(liczbaSerii(NOGI_I_POSLADKI)).toBe(15);
   expect(szacowaneMinuty(NOGI_I_POSLADKI)).toBe(19);
+});
+
+test('Przysiady i wykroki: 15 serii, około 20 minut', () => {
+  expect(liczbaSerii(PRZYSIADY_I_WYKROKI)).toBe(15);
+  expect(szacowaneMinuty(PRZYSIADY_I_WYKROKI)).toBe(20);
 });
 
 test('ciężar: jeden albo dwa hantle, także zmieniony w trakcie', () => {

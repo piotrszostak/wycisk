@@ -1,4 +1,5 @@
-// Ludziki do ćwiczeń: pozy na kwadracie 200 × 200, podłoga na y = 184, głowa patrzy w prawo.
+// Ludziki do ćwiczeń: pozy na kwadracie 200 × 200, podłoga na y = 184, głowa patrzy w prawo
+// albo (przodem) na nas; wtedy pierwsza kończyna z pary jest po prawej stronie obrazka.
 // Podajemy biodro, bark, dłonie i stopy; łokcie i kolana liczą się same z długości kończyn.
 
 import { element } from './lista';
@@ -15,13 +16,17 @@ type Poza = {
   stopy: Para;
   /** Domyślnie wyliczone; podane, gdy kolano opiera się o podłogę. */
   kolana?: Para;
+  /** Czubki stóp; domyślnie płasko na podłodze. */
+  palce?: Para;
 };
 
 export type Ludzik = {
   /** Kolejne pozy; po ostatniej wraca pierwsza. */
   pozy: readonly Poza[];
-  /** Czy rysować stopy skierowane w prawo. */
+  /** Czy rysować stopy. */
   stoi: boolean;
+  /** Widok od przodu: kolana, łokcie i stopy rozchodzą się na boki. */
+  przodem?: boolean;
   /** Czy trzyma w dłoniach hantle. */
   hantle?: boolean;
   /** Położenie ściany za plecami. */
@@ -35,11 +40,13 @@ export type Szkielet = {
   tulow: readonly [Punkt, Punkt];
   rece: readonly [Konczyna, Konczyna];
   nogi: readonly [Konczyna, Konczyna];
+  palce: Para;
 };
 
 const RAMIE = 28;
 const NOGA = 40;
 const SZYJA = 22;
+const STOPA = 10;
 const MARGINES = 20;
 
 const oba = (p: Punkt): Para => [p, p];
@@ -60,6 +67,56 @@ const STOI_Z_HANTLAMI: Poza = {
 };
 const WYKROK_W_TYL = { biodro: [82, 130], bark: [82, 78], dlonie: oba([86, 130]) } as const;
 const WYKROK = { biodro: [86, 130], bark: [86, 78], dlonie: oba([90, 132]) } as const;
+
+const NA_BACZNOSC = { biodro: [100, 102], bark: [100, 50], dlonie: oba([104, 104]) } as const;
+const PRZODEM: Poza = {
+  biodro: [100, 102],
+  bark: [100, 50],
+  dlonie: oba([100, 78]),
+  stopy: [
+    [114, 180],
+    [86, 180],
+  ],
+};
+const WYKROK_W_PRAWO: Poza = {
+  biodro: [148, 140],
+  bark: [152, 88],
+  dlonie: oba([152, 116]),
+  stopy: [
+    [172, 180],
+    [80, 180],
+  ],
+};
+
+/** Odbicie lustrzane pozy widzianej od przodu. */
+function odbij({ biodro, bark, dlonie, stopy }: Poza): Poza {
+  const lustro = ([x, y]: Punkt): Punkt => [200 - x, y];
+  return {
+    biodro: lustro(biodro),
+    bark: lustro(bark),
+    dlonie: [lustro(dlonie[1]), lustro(dlonie[0])],
+    stopy: [lustro(stopy[1]), lustro(stopy[0])],
+  };
+}
+
+const POZY_WYKROKU_W_TYL: readonly Poza[] = [
+  STOI_Z_HANTLAMI,
+  {
+    ...WYKROK_W_TYL,
+    stopy: [
+      [120, 180],
+      [42, 176],
+    ],
+  },
+  STOI_Z_HANTLAMI,
+  {
+    ...WYKROK_W_TYL,
+    stopy: [
+      [42, 176],
+      [120, 180],
+    ],
+  },
+];
 
 export const LUDZIKI: Record<string, Ludzik> = {
   przysiad: {
@@ -165,25 +222,47 @@ export const LUDZIKI: Record<string, Ludzik> = {
       { biodro: [72, 146], bark: [100, 102], dlonie: oba([106, 156]), stopy: oba([100, 180]) },
     ],
   },
-  'wykroki-w-tyl-z-hantlami': {
+  'wykroki-w-tyl': { stoi: true, pozy: POZY_WYKROKU_W_TYL },
+  'wykroki-w-tyl-z-hantlami': { stoi: true, hantle: true, pozy: POZY_WYKROKU_W_TYL },
+  'przysiad-sumo': {
     stoi: true,
-    hantle: true,
+    przodem: true,
     pozy: [
-      STOI_Z_HANTLAMI,
       {
-        ...WYKROK_W_TYL,
+        biodro: [100, 116],
+        bark: [100, 64],
+        dlonie: oba([100, 92]),
         stopy: [
-          [120, 180],
-          [42, 176],
+          [144, 180],
+          [56, 180],
         ],
       },
-      STOI_Z_HANTLAMI,
       {
-        ...WYKROK_W_TYL,
+        biodro: [100, 146],
+        bark: [100, 94],
+        dlonie: oba([100, 122]),
         stopy: [
-          [42, 176],
-          [120, 180],
+          [144, 180],
+          [56, 180],
         ],
+      },
+    ],
+  },
+  'wykroki-w-bok': {
+    stoi: true,
+    przodem: true,
+    pozy: [PRZODEM, WYKROK_W_PRAWO, PRZODEM, odbij(WYKROK_W_PRAWO)],
+  },
+  'wspiecia-na-palce': {
+    stoi: true,
+    pozy: [
+      { ...NA_BACZNOSC, stopy: oba([100, 180]) },
+      {
+        biodro: [102, 90],
+        bark: [102, 38],
+        dlonie: oba([106, 92]),
+        stopy: oba([102, 168]),
+        palce: oba([110, 180]),
       },
     ],
   },
@@ -240,7 +319,7 @@ function staw(a: Punkt, b: Punkt, dlugosc: number, strona: 1 | -1): Punkt {
 }
 
 /** Ułożenie ciała dla fazy ruchu: 0 to pierwsza poza, 1 druga, 0.5 połowa drogi między nimi. */
-export function szkielet({ pozy }: Ludzik, faza: number): Szkielet {
+export function szkielet({ pozy, przodem }: Ludzik, faza: number): Szkielet {
   const numer = Math.floor(faza) % pozy.length;
   const a = element(pozy, numer);
   const b = element(pozy, (numer + 1) % pozy.length);
@@ -252,17 +331,32 @@ export function szkielet({ pozy }: Ludzik, faza: number): Szkielet {
   const glowa =
     a.glowa && b.glowa ? miedzy(a.glowa, b.glowa, t) : miedzy(biodro, bark, 1 + SZYJA / tulow);
 
+  const naZewnatrz = (i: 0 | 1) => (i === 0 ? 1 : -1);
+  const palcePozy = (poza: Poza, i: 0 | 1): Punkt => {
+    const [x, y] = poza.stopy[i];
+    return poza.palce?.[i] ?? [x + STOPA * (przodem ? naZewnatrz(i) : 1), y];
+  };
+  const palce = (i: 0 | 1) => miedzy(palcePozy(a, i), palcePozy(b, i), t);
+
   const reka = (i: 0 | 1): Konczyna => {
     const dlon = miedzy(a.dlonie[i], b.dlonie[i], t);
-    return [bark, staw(bark, dlon, RAMIE, -1), dlon];
+    return [bark, staw(bark, dlon, RAMIE, przodem ? naZewnatrz(i) : -1), dlon];
   };
   const noga = (i: 0 | 1): Konczyna => {
     const stopa = miedzy(a.stopy[i], b.stopy[i], t);
     const kolano =
-      a.kolana && b.kolana ? miedzy(a.kolana[i], b.kolana[i], t) : staw(biodro, stopa, NOGA, 1);
+      a.kolana && b.kolana
+        ? miedzy(a.kolana[i], b.kolana[i], t)
+        : staw(biodro, stopa, NOGA, przodem ? naZewnatrz(i) : 1);
     return [biodro, kolano, stopa];
   };
-  return { glowa, tulow: [biodro, bark], rece: [reka(0), reka(1)], nogi: [noga(0), noga(1)] };
+  return {
+    glowa,
+    tulow: [biodro, bark],
+    rece: [reka(0), reka(1)],
+    nogi: [noga(0), noga(1)],
+    palce: [palce(0), palce(1)],
+  };
 }
 
 /** Najmniejszy kwadrat z całym ciałem (x, y, bok), żeby leżący ludzik był na miniaturze czytelny. */

@@ -55,10 +55,11 @@
   {#each [1, 0] as strona (strona)}
     {const noga = $derived(element(cialo.nogi, strona))}
     {const stopa = $derived(noga[2])}
-    <g class={{ dalsza: strona === 1 }}>
+    {const palce = $derived(element(cialo.palce, strona))}
+    <g class={{ dalsza: strona === 1 && !ludzik.przodem }}>
       <polyline points={linia(noga)} />
       <polyline points={linia(element(cialo.rece, strona))} />
-      {#if ludzik.stoi}<line x1={stopa[0]} y1={stopa[1]} x2={stopa[0] + 10} y2={stopa[1]} />{/if}
+      {#if ludzik.stoi}<line x1={stopa[0]} y1={stopa[1]} x2={palce[0]} y2={palce[1]} />{/if}
     </g>
   {/each}
   <polyline points={linia(cialo.tulow)} />
