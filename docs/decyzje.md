@@ -40,6 +40,7 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Skład „Całe ciało 15”:** łatwy, bez sprzętu, przerwa 30 s, po 3 serie: Przysiad 10, Pompki na kolanach 8, Wykroki naprzemienne 8, Most biodrowy 12, Martwy robak 8. *Odrzucone:* wariant średni; wariant z deską na czas (licznik czasu jest w kroku 3).
 - **Czas treningu liczy się z serii** (3 s na powtórzenie) i przerw, więc ekran pokazuje 14 min mimo „15” w nazwie. (3 s: założenie)
 - **Przerwa:** kółko z odliczaniem w miejscu liczby powtórzeń, środkowy przycisk ją pomija, ekran pokazuje już następną serię. *Odrzucone:* przycisk „+15 s”; osobny pełny ekran.
+- **Bieżąca seria:** nad liczbą powtórzeń napis „Seria 2 z 3” i kreska na każdą serię; w przerwie „Następna: seria 2 z 3”. Powód: mały napis na górze był niezauważalny. *Odrzucone:* sam napis; kafelki serii z wynikami. Na niskich telefonach ludzik i kółko przerwy są mniejsze, żeby ekran się nie przewijał. (drugie zdanie: założenie)
 - **Bez przełącznika „Czas / Powtórzenia” z makiety.** Powód: o rodzaju decyduje ćwiczenie.
 - **Zapis danych, wersja 1:** pamięć przeglądarki (`localStorage`, klucz `wycisk`), numer wersji i pełna treść każdej sesji. Powód: zmiana treningu nie zmienia starej Historii. *Odrzucone:* sam odnośnik do treningu. Nieczytelny zapis daje komunikat i nigdy nie jest nadpisywany.
 - **Start i Historia pokazują tylko to, co działa;** kafelki i przyciski dochodzą w krokach 5, 7 i 8. *Odrzucone:* cały układ z wyszarzonymi częściami.

@@ -30,6 +30,9 @@
   const cwiczenie = $derived(element(cwiczenia, p.cwiczenie));
   const przerwa = $derived(p.faza === 'przerwa');
   const zostalo = $derived(Math.max(0, (p.koniecPrzerwy ?? 0) - teraz));
+  const napisSerii = $derived(
+    `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
+  );
   const potem = $derived.by(() => {
     if (p.seria + 1 < cwiczenie.serie) {
       return { ...cwiczenie, opis: `seria ${p.seria + 2} z ${cwiczenie.serie}` };
@@ -50,7 +53,7 @@
   </button>
   <div class="postep-tekst">
     <div class="gdzie przygaszony">
-      Ćwiczenie {p.cwiczenie + 1} z {cwiczenia.length} · seria {p.seria + 1}/{cwiczenie.serie}
+      Ćwiczenie {p.cwiczenie + 1} z {cwiczenia.length}
     </div>
     <div class="nazwa">{p.trening.nazwa}</div>
   </div>
@@ -75,8 +78,17 @@
 </div>
 
 <p class="tylko-czytnik" role="status">
-  {przerwa ? 'Przerwa' : `Seria ${p.seria + 1} z ${cwiczenie.serie}`}
+  {przerwa ? `Przerwa. ${napisSerii}` : napisSerii}
 </p>
+
+<div class="seria" aria-hidden="true">
+  <div class="numer">{napisSerii}</div>
+  <div class="postep">
+    {#each { length: cwiczenie.serie }, i (i)}
+      <div class={{ zrobione: i < p.seria, trwa: i === p.seria && !przerwa }}></div>
+    {/each}
+  </div>
+</div>
 
 <div class="licznik">
   {#if przerwa}
@@ -198,7 +210,7 @@
   }
 
   .scena {
-    height: clamp(112px, 42dvh - 156px, 220px);
+    height: clamp(91px, 54dvh - 255px, 220px);
     padding: var(--odstep-xs);
   }
 
@@ -213,9 +225,22 @@
     font-size: 14px;
   }
 
+  .seria {
+    align-self: center;
+    width: 200px;
+    text-align: center;
+  }
+
+  .numer {
+    margin-bottom: var(--odstep-s);
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   .licznik {
     flex: 1;
-    min-height: 144px;
+    min-height: 120px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -224,7 +249,7 @@
 
   .kolo {
     position: relative;
-    width: clamp(144px, 21dvh, 176px);
+    width: clamp(120px, 30dvh - 72px, 176px);
     aspect-ratio: 1;
     display: flex;
     flex-direction: column;
