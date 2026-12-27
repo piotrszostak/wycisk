@@ -13,6 +13,7 @@ import {
 } from './teksty';
 import {
   CALE_CIALO_15,
+  CORE_20,
   GORA_PUSH,
   liczbaSerii,
   NOGI_I_POSLADKI,
@@ -74,6 +75,11 @@ test('Góra – push: 15 serii, około 19 minut', () => {
 test('Plecy z gumą: 15 serii, około 19 minut', () => {
   expect(liczbaSerii(PLECY_Z_GUMA)).toBe(15);
   expect(szacowaneMinuty(PLECY_Z_GUMA)).toBe(19);
+});
+
+test('Core 20: 18 serii, około 20 minut', () => {
+  expect(liczbaSerii(CORE_20)).toBe(18);
+  expect(szacowaneMinuty(CORE_20)).toBe(20);
 });
 
 test('guma: opór od najsłabszego do najmocniejszego', () => {

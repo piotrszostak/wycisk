@@ -312,12 +312,78 @@ export const PLECY_Z_GUMA: Trening = {
   ],
 };
 
+export const CORE_20: Trening = {
+  id: 'core-20',
+  nazwa: 'Core 20',
+  partia: 'brzuch i plecy',
+  sprzet: 'bez sprzętu',
+  poziom: 'średni',
+  przerwa: 30,
+  cwiczenia: [
+    {
+      id: 'martwy-robak',
+      nazwa: 'Martwy robak',
+      wskazowka: 'przeciwna ręka i noga, plecy przy podłodze',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 0,
+    },
+    {
+      id: 'deska',
+      nazwa: 'Deska',
+      wskazowka: 'łokcie pod barkami, brzuch napięty',
+      rodzaj: 'czas',
+      serie: 3,
+      ile: 30,
+      hantle: 0,
+    },
+    {
+      id: 'brzuszki',
+      nazwa: 'Brzuszki',
+      wskazowka: 'dłonie suń po udach do kolan',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 15,
+      hantle: 0,
+    },
+    {
+      id: 'ptak-pies',
+      nazwa: 'Ptak-pies',
+      wskazowka: 'przeciwna ręka i noga; licz każdą zmianę',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 0,
+    },
+    {
+      id: 'unoszenie-nog',
+      nazwa: 'Unoszenie nóg',
+      wskazowka: 'plecy przy podłodze, wolno w dół',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 0,
+    },
+    {
+      id: 'wspinaczka',
+      nazwa: 'Wspinaczka',
+      wskazowka: 'kolana na zmianę; licz każde',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 20,
+      hantle: 0,
+    },
+  ],
+};
+
 export const TRENINGI: readonly Trening[] = [
   CALE_CIALO_15,
   NOGI_I_POSLADKI,
   PRZYSIADY_I_WYKROKI,
   GORA_PUSH,
   PLECY_Z_GUMA,
+  CORE_20,
 ];
 
 const SEKUNDY_NA_POWTORZENIE = 3;

@@ -108,6 +108,20 @@ const LEZY = {
   stopy: oba([150, 180]),
 } as const;
 
+const DESKA = {
+  lokcie: oba([144, 178]),
+  dlonie: oba([170, 178]),
+  stopy: oba([17, 178]),
+} as const;
+const NA_CZWORAKACH: Poza = {
+  biodro: [86, 138],
+  bark: [136, 126],
+  glowa: [154, 142],
+  dlonie: oba([136, 178]),
+  kolana: oba([86, 176]),
+  stopy: oba([48, 178]),
+};
+
 /** Odbicie lustrzane pozy widzianej od przodu. */
 function odbij({ biodro, bark, dlonie, stopy }: Poza): Poza {
   const lustro = ([x, y]: Punkt): Punkt => [200 - x, y];
@@ -506,6 +520,97 @@ export const LUDZIKI: Record<string, Ludzik> = {
         bark: [137, 151],
         dlonie: oba([88, 152]),
         stopy: oba([11, 175]),
+      },
+    ],
+  },
+  deska: {
+    stoi: false,
+    pozy: [
+      { ...DESKA, bark: [144, 150], biodro: [95, 162] },
+      { ...DESKA, bark: [144, 152], biodro: [95, 164] },
+    ],
+  },
+  brzuszki: {
+    stoi: true,
+    pozy: [
+      { ...LEZY, dlonie: oba([110, 158]) },
+      { ...LEZY, bark: [68, 146], glowa: [52, 131], dlonie: oba([122, 144]) },
+    ],
+  },
+  'ptak-pies': {
+    stoi: false,
+    pozy: [
+      NA_CZWORAKACH,
+      {
+        ...NA_CZWORAKACH,
+        dlonie: [
+          [190, 118],
+          [136, 178],
+        ],
+        kolana: [
+          [86, 176],
+          [48, 134],
+        ],
+        stopy: [
+          [48, 178],
+          [10, 130],
+        ],
+      },
+      NA_CZWORAKACH,
+      {
+        ...NA_CZWORAKACH,
+        dlonie: [
+          [136, 178],
+          [190, 118],
+        ],
+        kolana: [
+          [48, 134],
+          [86, 176],
+        ],
+        stopy: [
+          [10, 130],
+          [48, 178],
+        ],
+      },
+    ],
+  },
+  'unoszenie-nog': {
+    stoi: false,
+    pozy: [
+      {
+        ...LEZY,
+        lokcie: oba([87, 175]),
+        dlonie: oba([114, 178]),
+        kolana: oba([150, 164]),
+        stopy: oba([188, 156]),
+      },
+      {
+        ...LEZY,
+        lokcie: oba([87, 175]),
+        dlonie: oba([114, 178]),
+        kolana: oba([118, 133]),
+        stopy: oba([124, 94]),
+      },
+    ],
+  },
+  wspinaczka: {
+    stoi: false,
+    pozy: [
+      {
+        ...PODPOR,
+        biodro: [100, 136],
+        stopy: [
+          [28, 176],
+          [128, 168],
+        ],
+      },
+      {
+        ...PODPOR,
+        biodro: [100, 136],
+        stopy: [
+          [128, 168],
+          [28, 176],
+        ],
       },
     ],
   },
