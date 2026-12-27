@@ -96,7 +96,10 @@
   }
 
   function zmianaPrzebiegu(p: Przebieg) {
-    const doUtrwalenia = p.wykonane !== przebieg?.wykonane || p.ciezary !== przebieg.ciezary;
+    const doUtrwalenia =
+      p.wykonane !== przebieg?.wykonane ||
+      p.ciezary !== przebieg.ciezary ||
+      p.gumy !== przebieg.gumy;
     przebieg = p;
     if (doUtrwalenia) zapiszWToku();
   }
