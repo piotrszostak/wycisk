@@ -2,6 +2,8 @@ import { expect, test } from 'vitest';
 import {
   minelaPrzerwa,
   pominPrzerwe,
+  przelaczPauze,
+  zostaloPrzerwy,
   rozpocznij,
   sesjaZPrzebiegu,
   zakoncz,
@@ -75,6 +77,37 @@ test('podwójne stuknięcie nie pomija przerwy ani nie zalicza następnej serii'
   const seria = pominPrzerwe(przerwa, poSekundach(25));
   expect(seria.faza).toBe('seria');
   expect(zakonczSerie(seria, poSekundach(25.3)).wykonane).toEqual([[10], []]);
+});
+
+test('zatrzymana przerwa stoi, a po wznowieniu liczy dalej od tego samego miejsca', () => {
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
+  const pauza = przelaczPauze(przerwa, poSekundach(30));
+  expect(zostaloPrzerwy(pauza, poSekundach(500))).toBe(20_000);
+  expect(minelaPrzerwa(pauza, poSekundach(500)).faza).toBe('przerwa');
+  const wznowiona = przelaczPauze(pauza, poSekundach(500));
+  expect(zostaloPrzerwy(wznowiona, poSekundach(505))).toBe(15_000);
+  expect(minelaPrzerwa(wznowiona, poSekundach(519)).faza).toBe('przerwa');
+  expect(minelaPrzerwa(wznowiona, poSekundach(520)).faza).toBe('seria');
+});
+
+test('zatrzymaną przerwę można pominąć, a następna przerwa rusza od pełnych 30 s', () => {
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
+  const seria = pominPrzerwe(przelaczPauze(przerwa, poSekundach(30)), poSekundach(40));
+  expect(seria.faza).toBe('seria');
+  const nastepna = zakonczSerie(seria, poSekundach(60));
+  expect(zostaloPrzerwy(nastepna, poSekundach(65))).toBe(25_000);
+});
+
+test('podwójne stuknięcie „Zrobione” nie zatrzymuje przerwy, a w serii pauza nic nie robi', () => {
+  const seria = rozpocznij(PROBNY, START);
+  expect(przelaczPauze(seria, poSekundach(10))).toBe(seria);
+  const przerwa = zakonczSerie(seria, poSekundach(20));
+  expect(przelaczPauze(przerwa, poSekundach(20.3))).toBe(przerwa);
+});
+
+test('stuknięcie pauzy w chwili, gdy przerwa już minęła, zaczyna serię', () => {
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
+  expect(przelaczPauze(przerwa, poSekundach(50.1)).faza).toBe('seria');
 });
 
 test('cofnięcie zegara w telefonie nie blokuje przycisku', () => {

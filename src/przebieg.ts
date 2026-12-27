@@ -15,10 +15,13 @@ export type Przebieg = {
   poczatek: number;
   koniec: number | null;
   fazaOd: number;
+  /** Puste także wtedy, gdy przerwa jest zatrzymana. */
   koniecPrzerwy: number | null;
+  /** Ile milisekund przerwy zostało w chwili zatrzymania; puste, gdy nic nie jest zatrzymane. */
+  pauzaPrzerwy: number | null;
 };
 
-// Ten sam przycisk kończy serię i pomija przerwę, więc drugie stuknięcie tuż po zmianie to pomyłka.
+// Ten sam przycisk kończy serię i zatrzymuje przerwę, więc drugie stuknięcie tuż po zmianie to pomyłka.
 const PODWOJNE_STUKNIECIE = 600;
 
 export function rozpocznij(trening: Trening, teraz: number): Przebieg {
@@ -33,6 +36,7 @@ export function rozpocznij(trening: Trening, teraz: number): Przebieg {
     koniec: null,
     fazaOd: teraz,
     koniecPrzerwy: null,
+    pauzaPrzerwy: null,
   };
 }
 
@@ -71,13 +75,27 @@ export function minelaPrzerwa(p: Przebieg, teraz: number): Przebieg {
   return zacznijSerie(p, teraz);
 }
 
+export function zostaloPrzerwy(p: Przebieg, teraz: number): number {
+  return p.pauzaPrzerwy ?? Math.max(0, (p.koniecPrzerwy ?? 0) - teraz);
+}
+
+export function przelaczPauze(p: Przebieg, teraz: number): Przebieg {
+  if (p.faza !== 'przerwa' || podwojneStukniecie(p, teraz)) return p;
+  if (p.pauzaPrzerwy !== null) {
+    return { ...p, koniecPrzerwy: teraz + p.pauzaPrzerwy, pauzaPrzerwy: null };
+  }
+  const zostalo = zostaloPrzerwy(p, teraz);
+  if (zostalo === 0) return zacznijSerie(p, teraz);
+  return { ...p, koniecPrzerwy: null, pauzaPrzerwy: zostalo };
+}
+
 export function pominPrzerwe(p: Przebieg, teraz: number): Przebieg {
   if (p.faza !== 'przerwa' || podwojneStukniecie(p, teraz)) return p;
   return zacznijSerie(p, teraz);
 }
 
 function zacznijSerie(p: Przebieg, teraz: number): Przebieg {
-  return { ...p, faza: 'seria', fazaOd: teraz, koniecPrzerwy: null };
+  return { ...p, faza: 'seria', fazaOd: teraz, koniecPrzerwy: null, pauzaPrzerwy: null };
 }
 
 export function zakoncz(p: Przebieg, teraz: number): Przebieg {
@@ -87,6 +105,7 @@ export function zakoncz(p: Przebieg, teraz: number): Przebieg {
     fazaOd: teraz,
     koniec: Math.max(p.poczatek, teraz),
     koniecPrzerwy: null,
+    pauzaPrzerwy: null,
   };
 }
 

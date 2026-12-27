@@ -5,8 +5,10 @@
   import {
     minelaPrzerwa,
     pominPrzerwe,
+    przelaczPauze,
     zakonczSerie,
     zmienPowtorzenia,
+    zostaloPrzerwy,
     type Przebieg,
   } from './przebieg';
   import { czas } from './teksty';
@@ -29,7 +31,8 @@
   const cwiczenia = $derived(p.trening.cwiczenia);
   const cwiczenie = $derived(element(cwiczenia, p.cwiczenie));
   const przerwa = $derived(p.faza === 'przerwa');
-  const zostalo = $derived(Math.max(0, (p.koniecPrzerwy ?? 0) - teraz));
+  const pauza = $derived(p.pauzaPrzerwy !== null);
+  const zostalo = $derived(zostaloPrzerwy(p, teraz));
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
@@ -43,7 +46,12 @@
 
   function srodkowy() {
     teraz = Date.now();
-    onzmiana(przerwa ? pominPrzerwe(p, teraz) : zakonczSerie(p, teraz));
+    onzmiana(przerwa ? przelaczPauze(p, teraz) : zakonczSerie(p, teraz));
+  }
+
+  function pomin() {
+    teraz = Date.now();
+    onzmiana(pominPrzerwe(p, teraz));
   }
 </script>
 
@@ -78,7 +86,7 @@
 </div>
 
 <p class="tylko-czytnik" role="status">
-  {przerwa ? `Przerwa. ${napisSerii}` : napisSerii}
+  {przerwa ? `${pauza ? 'Przerwa zatrzymana' : 'Przerwa'}. ${napisSerii}` : napisSerii}
 </p>
 
 <div class="seria" aria-hidden="true">
@@ -106,7 +114,7 @@
         />
       </svg>
       <div class="liczba" role="timer">{czas(Math.ceil(zostalo / 1000) * 1000)}</div>
-      <div class="podpis przygaszony">przerwa</div>
+      <div class="podpis przygaszony">{pauza ? 'pauza' : 'przerwa'}</div>
     </div>
   {:else}
     <button
@@ -130,10 +138,21 @@
   {/if}
 </div>
 
-<button class="srodkowy" onclick={srodkowy}>
-  <span class="tarcza"><Ikona nazwa={przerwa ? 'graj' : 'zrobione'} rozmiar={32} /></span>
-  {przerwa ? 'Pomiń przerwę' : 'Zrobione'}
-</button>
+<div class="sterowanie">
+  <button
+    class="srodkowy"
+    aria-label={przerwa ? (pauza ? 'Wznów przerwę' : 'Zatrzymaj przerwę') : undefined}
+    onclick={srodkowy}
+  >
+    <span class="tarcza">
+      <Ikona nazwa={przerwa ? (pauza ? 'graj' : 'pauza') : 'zrobione'} rozmiar={32} />
+    </span>
+    {#if !przerwa}<span class="napis">Zrobione</span>{/if}
+  </button>
+  {#if przerwa}
+    <button class="srodkowy napis" onclick={pomin}>Pomiń przerwę</button>
+  {/if}
+</div>
 
 <div class="kafelek nastepne">
   {#if potem}
@@ -295,8 +314,15 @@
     margin-top: var(--odstep-xs);
   }
 
+  .sterowanie {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Pole dotyku napisu wchodzi w odstęp przed kafelkiem. */
+    margin-bottom: calc(-1 * var(--odstep-m));
+  }
+
   .srodkowy {
-    align-self: center;
     min-width: 132px;
     padding: 0;
     background: none;
@@ -304,14 +330,24 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--odstep-xs);
     font-size: 13px;
     font-weight: 600;
   }
 
+  .napis {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .srodkowy.napis:active {
+    opacity: 0.75;
+  }
+
   .tarcza {
-    width: 76px;
-    height: 76px;
+    width: clamp(64px, 16dvh - 38px, 76px);
+    aspect-ratio: 1;
     display: grid;
     place-items: center;
     border-radius: var(--rog-kolo);

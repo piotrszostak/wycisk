@@ -9,7 +9,12 @@
     minus: 'M5 12h14',
     plus: 'M12 5v14M5 12h14',
   };
-  const PELNE = { graj: 'M7 4l13 8-13 8z' };
+  const PELNE = {
+    graj: 'M7 4l13 8-13 8z',
+    pauza:
+      'M7 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z' +
+      'M15 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z',
+  };
 </script>
 
 <script lang="ts">
