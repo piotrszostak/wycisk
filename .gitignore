@@ -1,6 +1,9 @@
 # Notatka dla następnej sesji i robocze prototypy
 HANDOVER.md
 _prototyp/
+# Pobrane biblioteki i zbudowana aplikacja
+node_modules/
+dist/
 # Raporty połączeń kontenera i wyniki /post-mortem
 .narzedzia/
 .post-mortem/

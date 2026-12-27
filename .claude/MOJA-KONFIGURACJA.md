@@ -19,6 +19,8 @@ Założony z centrali, dopasowany 2026-12-27 według formularza startu. Następn
 | Autor commitów | `.git/config` projektu, `user.name` i `user.email` | kopia z `~/.gitconfig`, bo sandbox go nie widzi; wpisują skrypty centrali | `git config --unset user.name` (commit agenta przestanie działać) |
 | Wersja centrali | `.claude/centrala-wersja` | commit centrali, z którego pochodzi wzór; od niego `./aktualizuj-projekt` liczy zmiany wzoru | usuń plik (aktualizacje z centrali przestaną działać) |
 | Dziennik decyzji | `docs/decyzje.md` | decyzje o aplikacji z powodem i odrzuconymi opcjami | — |
+| Kontener narzędzi | `zbuduj`, `narzedzia/Containerfile`, `narzedzia/polaczenia.py`; obraz i pamięć w `~/.cache/wycisk-narzedzia` | budowanie, sprawdzanie i podgląd bez internetu; sieć tylko przy komendach „pobierz…” i budowie obrazu, z raportem w `.narzedzia/logi/` | `./zbuduj usun-narzedzia` (usuwa obraz i pobrane narzędzia) |
+| Skille tylko na `/nazwa` | `.claude/settings.json`, `skillOverrides` (propozycja z 2026-12-27) | agent nie uruchamia sam: szkic, prototyp, makiety, szybki-start, symulacja-uzytkownikow, na-telefonie, przeglad-zasad, ocena-projektu | usuń wpis |
 | Praktyki „proponuj” | `CLAUDE.md`, punkt „Zaproponuj w porę” | agent tylko podpowiada: szkic, prototyp, makiety, słownik, kopia w prywatnym repozytorium, testy w przeglądarce, symulowani użytkownicy, telefon, nauka, szybki start, przegląd zasad, ocena projektu | usuń pozycję z punktu |
 
 Wyłączone przy starcie: nic.

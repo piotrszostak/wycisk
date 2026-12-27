@@ -1,0 +1,6 @@
+# Narzędzia projektu: sam Node.js 26 (wersja z długim wsparciem). Obraz buduje
+# `./zbuduj odbuduj-narzedzia` albo pierwsza komenda, która go potrzebuje; pobiera go
+# Podman, poza zapisem ruchu. Biblioteki projektu nie trafiają do obrazu: pobiera je
+# `./zbuduj pobierz` do node_modules/.
+# Kontener musi mieć bash (komenda `konsola`), więc bez obrazów Alpine.
+FROM docker.io/library/node:26-trixie-slim
