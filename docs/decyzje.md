@@ -30,3 +30,7 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Planer:** tydzień nie powtarza się sam, jest kopiowanie i szablony. Przypomnienie to wpis w kalendarzu telefonu, bo zamknięta strona nie wyśle powiadomienia o czasie.
 - **Seria:** tygodnie z rzędu z wykonanym całym planem, nie dni.
 - **Dane:** pamięć przeglądarki oraz kopia w pliku. Folder Syncthing dopiero w wersji na Androida.
+
+## 2026-12-27 – Aktualizacja z centrali 7ce09b9 → a2b7100
+
+- Za zgodą użytkownika: zasady w `CLAUDE.md` i skille obsługi; ustawienia bez zmian. Propozycja `kontener-i-skille` usunięta, bo jej treść jest w `.claude/settings.json`. Pominięte zmiany: brak.
