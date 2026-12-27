@@ -1,0 +1,31 @@
+# Decyzje o projekcie wycisk
+
+Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczone „(założenie)”. Zamkniętych tematów nie otwieramy bez nowego powodu.
+
+## 2026-12-27 – Start projektu
+
+- **Formularz startu:** ścieżka szybka, poziom „Izolacja”, język polski, karta przy każdej decyzji o wyglądzie i działaniu, commity robi agent po każdym sprawdzonym kroku. Praktyki „zawsze” i „proponuj” według formularza, nic nie pominięto.
+- **Gdzie zapisywać zasady:** w projekcie, nie w `~/.claude/`. Powód: izolacja i tak nie pozwala agentowi tam pisać. Ogólne zasady mówią inaczej, tu wygrywa projekt.
+
+## 2026-12-27 – Narzędzia
+
+- **Ekrany: Svelte.** Powód: najmniej kodu na ekran, wbudowane animacje i style. *Odrzucone:* Preact; pisanie bez biblioteki.
+- **Kontener Podmana na narzędzia.** Powód: cudze programy widzą tylko folder projektu i nie mają sieci poza pobieraniem. *Odrzucone:* narzędzia z systemu; decyzja później.
+- **Formatowanie i pomyłki: Prettier + ESLint.** Powód: ESLint ma oficjalny dodatek Svelte i sprawdza też układ ekranu. *Odrzucone:* Oxfmt + Oxlint (Oxfmt w wersji beta, Oxlint pomija układ ekranu w Svelte); Biome (obsługa Svelte eksperymentalna).
+- **Testy: Vitest**, a z nim Vite, TypeScript i svelte-check. Powód: poleca go dokumentacja Svelte, testuje też ekrany. *Odrzucone:* testy wbudowane w Node.
+- **TypeScript 6.0.x, nie 7.** Powód: typescript-eslint 8.77.0 obsługuje wersje poniżej 6.1. Do zmiany, gdy zacznie obsługiwać 7. (założenie)
+
+## 2026-12-27 – Wersja 1
+
+Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
+
+- **Forma:** strona dodawana do ekranu telefonu, działająca bez internetu; Android później. *Odrzucone:* od razu Android; Android i komputer.
+- **Zakres:** 8 ekranów z makiety. *Odrzucone:* najpierw sam trening; dołożenie kroków, snu i tętna.
+- **Wygląd:** tylko ciemny, po polsku. (założenie)
+- **Tryb treningu:** środkowy przycisk kończy serię na powtórzenia i włącza przerwę, a w ćwiczeniu na czas jest pauzą. Ciężar zmienia się po stuknięciu. *Odrzucone:* osobny przycisk pod pauzą; −/+ zawsze na ekranie; poprawianie dopiero w Podsumowaniu.
+- **Zapis:** każda seria od razu, przerwany trening czeka na powrót.
+- **Sprzęt:** bez sprzętu, hantle, guma. *Odrzucone:* siłownia.
+- **Obrazki:** animowane ludziki rysowane przez agenta, wyjątek od zasady o grafikach wybrany przez użytkownika. *Odrzucone:* zdjęcia z free-exercise-db; brak obrazków.
+- **Planer:** tydzień nie powtarza się sam, jest kopiowanie i szablony. Przypomnienie to wpis w kalendarzu telefonu, bo zamknięta strona nie wyśle powiadomienia o czasie.
+- **Seria:** tygodnie z rzędu z wykonanym całym planem, nie dni.
+- **Dane:** pamięć przeglądarki oraz kopia w pliku. Folder Syncthing dopiero w wersji na Androida.

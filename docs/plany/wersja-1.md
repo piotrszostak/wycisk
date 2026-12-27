@@ -1,0 +1,69 @@
+# Plan: wycisk, wersja 1
+
+Ustalone w wypytaniu 2026-12-27 i potwierdzone przez użytkownika. Kodu jeszcze nie ma. Własne założenia agenta są oznaczone „(założenie)”.
+
+Makieta: artefakt „wycisk” (8 ekranów), <https://claude.ai/artifact/6Q8yY9MTpgdvCB3w8N3J4R>. Gdy makieta mówi co innego niż ten plan, wygrywa plan.
+
+## Cel
+
+Aplikacja prowadzi przez trening w domu: mówi, co teraz ćwiczyć, odlicza przerwy i zapisuje, co zostało zrobione. Tylko dla jednej osoby, bez kont i serwera. Używana głównie na telefonie.
+
+## Ustalenia
+
+### Forma i wygląd
+
+- Najpierw strona dodawana do ekranu telefonu (PWA), działająca bez internetu. Aplikacja na Androida później. *Odrzucone na start:* od razu Android; Android i komputer.
+- 8 ekranów z makiety: Start, Biblioteka, Szczegóły, Tryb treningu, Podsumowanie, Planer, Kreator, Historia. *Odrzucone:* najpierw sam trening; dołożenie kroków, snu i tętna.
+- Tylko ciemny wygląd, po polsku. (założenie)
+
+### Tryb treningu
+
+- Ćwiczenie na powtórzenia: duży środkowy przycisk to „Zrobione” (✓). Kończy serię i sam włącza przerwę. *Odrzucone:* osobny przycisk pod pauzą.
+- Ćwiczenie na czas: seria kończy się sama, a środkowy przycisk to pauza.
+- Stuknięcie w ciężar otwiera −/+. Następnym razem ćwiczenie startuje od ostatniej wartości. *Odrzucone:* −/+ zawsze na ekranie; poprawianie dopiero w Podsumowaniu.
+- Koniec przerwy: dźwięk i wibracja, z wyłącznikiem. Ekran nie gaśnie przez cały trening.
+- Każda seria zapisuje się od razu. Przerwany trening czeka, a Start pokazuje „Wróć do treningu”. X pyta: wróć, zakończ i zapisz albo odrzuć.
+
+### Ćwiczenia i treningi
+
+- Około 20 ćwiczeń i 6 gotowych treningów, które można zmieniać: Nogi i pośladki, Przysiady i wykroki, Góra – push, Plecy z gumą, Core 20, Całe ciało 15.
+- Sprzęt: bez sprzętu, hantle, guma. *Odrzucone:* siłownia.
+- Obrazki to animowane ludziki jak w makiecie, rysowane przez agenta. To wyjątek od ogólnej zasady „grafik nie generujesz”, wybrany przez użytkownika. *Odrzucone:* zdjęcia z free-exercise-db; brak obrazków.
+- Własne ćwiczenie dodaje użytkownik w Kreatorze: nazwa, partia, na czas albo na powtórzenia. Do czasu następnej wersji ma prosty znak (założenie), potem agent przerabia je tak, by pasowało do reszty, z ludzikiem.
+
+### Planer i Start
+
+- Plan nie powtarza się sam. Nowy tydzień to „Skopiuj poprzedni” albo wybór szablonu.
+- Szablon to własny tydzień zapisany pod nazwą. Na start są 2 gotowe: 3 i 4 treningi. (założenie)
+- Przypomnienie dodaje trening do kalendarza telefonu i ma inną ikonę niż dzwonek z makiety. Dzwonek wraca w wersji na Androida. Powód: zamknięta strona nie wyśle powiadomienia o czasie (sprawdzone w projekcie „przepisy”).
+- Kafelek „Seria” liczy tygodnie z rzędu z wykonanym całym planem, a nie dni jak w makiecie. Bieżący tydzień nie zeruje licznika przed końcem, a tydzień bez planu niczego nie zmienia. (drugie zdanie: założenie)
+
+### Dane
+
+- Pamięć przeglądarki na telefonie oraz „Zapisz kopię” i „Wczytaj kopię” w pliku. Aplikacja przypomina o kopii.
+- Podział danych jak w makiecie: ćwiczenia, treningi, plan tygodnia, sesje. Postępy liczone tylko z sesji.
+- Folder Syncthing dopiero w wersji na Androida. Dane mają się dać do niej przenieść z pliku kopii. (drugie zdanie: założenie)
+
+## Kroki
+
+Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commitem.
+
+1. **Założenie projektu.** Użytkownik uruchamia `zaloz-projekt`, agent dopasowuje projekt. Osobne karty: narzędzie do ekranów i biblioteki. Ustalenia z tego planu trafiają do `docs/decyzje.md`.
+2. **Jeden trening od początku do końca.** „Całe ciało 15”: Start → Szczegóły → Tryb treningu → Podsumowanie → wpis w Historii. *Sprawdzenie:* po zamknięciu i otwarciu strony wpis dalej jest.
+3. **Pełny Tryb treningu.** Ciężar, ćwiczenia na czas, pomijanie i cofanie, sygnał, niegasnący ekran, powrót do przerwanego treningu. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
+4. **Bez internetu i kopia danych.** Dodanie do ekranu telefonu, zapis i wczytanie kopii. *Sprawdzenie:* tryb samolotowy; kopia wczytana na pustej aplikacji. Od tego kroku można ćwiczyć z aplikacją na co dzień.
+5. **Biblioteka.** Skład 6 treningów do zatwierdzenia, potem ćwiczenia, ludziki i filtry. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
+6. **Kreator.** Nowy trening, zmiana gotowego, przestawianie, własne ćwiczenie. *Sprawdzenie:* ułożony trening da się przejść do końca.
+7. **Planer.** Tydzień, kopiowanie, szablony, dodanie do kalendarza. *Sprawdzenie:* wpis pojawia się w kalendarzu telefonu o dobrej godzinie.
+8. **Start i Historia w całości.** Seria tygodni, ten tydzień, wykres 8 tygodni, postęp ciężaru. *Sprawdzenie:* liczby policzone testami na stałych przykładach, także na przełomie roku.
+
+## Do rozstrzygnięcia po drodze
+
+- Krok 3: co ile kilogramów zmienia się ciężar.
+- Krok 4: skąd telefon pobiera aplikację. Działanie bez internetu wymaga strony z bezpiecznym adresem (https), np. z darmowego hostingu.
+- Krok 5: dokładny skład 6 treningów i lista ćwiczeń.
+- Krok 8: czy „Objętość” liczy oba hantle, czy jeden.
+
+## Poza wersją 1
+
+Kroki, sen i tętno; konta; wersja na komputer; aplikacja na Androida z dzwonkiem i folderem Syncthing.
