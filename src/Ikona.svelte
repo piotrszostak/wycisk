@@ -1,0 +1,39 @@
+<script lang="ts" module>
+  // Ikony z makiety „wycisk” (siatka 24 × 24, linia 2).
+  const LINIE = {
+    zamknij: 'M6 6l12 12M18 6L6 18',
+    wroc: 'M15 5l-7 7 7 7',
+    zrobione: 'M5 12.5l4.5 4.5L19 7.5',
+    start: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+    historia: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    minus: 'M5 12h14',
+    plus: 'M12 5v14M5 12h14',
+  };
+  const PELNE = { graj: 'M7 4l13 8-13 8z' };
+</script>
+
+<script lang="ts">
+  type Props = { nazwa: keyof typeof LINIE | keyof typeof PELNE; rozmiar?: number };
+  let { nazwa, rozmiar = 20 }: Props = $props();
+</script>
+
+<svg width={rozmiar} height={rozmiar} viewBox="0 0 24 24" aria-hidden="true">
+  {#if nazwa in PELNE}
+    <path d={PELNE[nazwa as keyof typeof PELNE]} fill="currentColor" />
+  {:else}
+    <path
+      d={LINIE[nazwa as keyof typeof LINIE]}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  {/if}
+</svg>
+
+<style>
+  svg {
+    flex-shrink: 0;
+  }
+</style>

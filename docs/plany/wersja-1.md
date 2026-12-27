@@ -1,6 +1,6 @@
 # Plan: wycisk, wersja 1
 
-Ustalone w wypytaniu 2026-12-27 i potwierdzone przez użytkownika. Kodu jeszcze nie ma. Własne założenia agenta są oznaczone „(założenie)”.
+Ustalone w wypytaniu 2026-12-27 i potwierdzone przez użytkownika. Własne założenia agenta są oznaczone „(założenie)”.
 
 Makieta: artefakt „wycisk” (8 ekranów), <https://claude.ai/artifact/6Q8yY9MTpgdvCB3w8N3J4R>. Gdy makieta mówi co innego niż ten plan, wygrywa plan.
 
@@ -49,7 +49,7 @@ Aplikacja prowadzi przez trening w domu: mówi, co teraz ćwiczyć, odlicza prze
 Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commitem.
 
 1. **Założenie projektu.** Użytkownik uruchamia `zaloz-projekt`, agent dopasowuje projekt. Osobne karty: narzędzie do ekranów i biblioteki. Ustalenia z tego planu trafiają do `docs/decyzje.md`.
-2. **Jeden trening od początku do końca.** „Całe ciało 15”: Start → Szczegóły → Tryb treningu → Podsumowanie → wpis w Historii. *Sprawdzenie:* po zamknięciu i otwarciu strony wpis dalej jest.
+2. **Jeden trening od początku do końca.** (zrobione 2026-12-27) „Całe ciało 15”: Start → Szczegóły → Tryb treningu → Podsumowanie → wpis w Historii. *Sprawdzenie:* po zamknięciu i otwarciu strony wpis dalej jest.
 3. **Pełny Tryb treningu.** Ciężar, ćwiczenia na czas, pomijanie i cofanie, sygnał, niegasnący ekran, powrót do przerwanego treningu. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
 4. **Bez internetu i kopia danych.** Dodanie do ekranu telefonu, zapis i wczytanie kopii. *Sprawdzenie:* tryb samolotowy; kopia wczytana na pustej aplikacji. Od tego kroku można ćwiczyć z aplikacją na co dzień.
 5. **Biblioteka.** Skład 6 treningów do zatwierdzenia, potem ćwiczenia, ludziki i filtry. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
@@ -61,7 +61,7 @@ Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commi
 
 - Krok 3: co ile kilogramów zmienia się ciężar.
 - Krok 4: skąd telefon pobiera aplikację. Działanie bez internetu wymaga strony z bezpiecznym adresem (https), np. z darmowego hostingu.
-- Krok 5: dokładny skład 6 treningów i lista ćwiczeń.
+- Krok 5: dokładny skład pozostałych 5 treningów i lista ćwiczeń („Całe ciało 15” ustalone w kroku 2).
 - Krok 8: czy „Objętość” liczy oba hantle, czy jeden.
 
 ## Poza wersją 1

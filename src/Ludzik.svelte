@@ -1,0 +1,74 @@
+<script lang="ts">
+  import { element } from './lista';
+  import { kadr, LUDZIKI, szkielet, type Ludzik, type Punkt } from './ludziki';
+
+  type Props = { id: string; ruch?: boolean; opis?: string };
+  let { id, ruch = false, opis }: Props = $props();
+
+  const MS_NA_POZE = 1200;
+  // Druga poza najlepiej pokazuje ćwiczenie, więc od niej zaczyna się ruch i jej używa miniatura.
+  const NAJLEPSZA_POZA = 1;
+
+  function znajdz(nazwa: string): Ludzik {
+    const l = LUDZIKI[nazwa];
+    if (!l) throw new Error(`Brak ludzika dla ćwiczenia „${nazwa}”`);
+    return l;
+  }
+
+  let faza = $state(NAJLEPSZA_POZA);
+  const ludzik = $derived(znajdz(id));
+  const cialo = $derived(szkielet(ludzik, faza));
+  const widok = $derived(ruch ? ([0, 0, 200] as const) : kadr(cialo));
+  const linia = (punkty: readonly Punkt[]) => punkty.map((p) => p.join(',')).join(' ');
+
+  $effect(() => {
+    const { pozy } = ludzik;
+    faza = NAJLEPSZA_POZA;
+    if (!ruch || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    let klatka = requestAnimationFrame(function rysuj(teraz) {
+      faza = (NAJLEPSZA_POZA + Math.max(0, teraz - start) / MS_NA_POZE) % pozy.length;
+      klatka = requestAnimationFrame(rysuj);
+    });
+    return () => cancelAnimationFrame(klatka);
+  });
+</script>
+
+<svg
+  viewBox="{widok[0]} {widok[1]} {widok[2]} {widok[2]}"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={ruch ? 7 : widok[2] / 18}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={opis ? 'img' : undefined}
+  aria-label={opis}
+  aria-hidden={opis ? undefined : 'true'}
+>
+  {#if ruch}
+    <line x1="6" y1="188" x2="194" y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
+  {/if}
+  {#each [1, 0] as strona (strona)}
+    {const noga = $derived(element(cialo.nogi, strona))}
+    {const stopa = $derived(noga[2])}
+    <g class={{ dalsza: strona === 1 }}>
+      <polyline points={linia(noga)} />
+      <polyline points={linia(element(cialo.rece, strona))} />
+      {#if ludzik.stoi}<line x1={stopa[0]} y1={stopa[1]} x2={stopa[0] + 10} y2={stopa[1]} />{/if}
+    </g>
+  {/each}
+  <polyline points={linia(cialo.tulow)} />
+  <circle cx={cialo.glowa[0]} cy={cialo.glowa[1]} r="12" />
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .dalsza {
+    stroke: var(--kolor-przygaszony);
+  }
+</style>

@@ -34,3 +34,15 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 ## 2026-12-27 – Aktualizacja z centrali 7ce09b9 → a2b7100
 
 - Za zgodą użytkownika: zasady w `CLAUDE.md` i skille obsługi; ustawienia bez zmian. Propozycja `kontener-i-skille` usunięta, bo jej treść jest w `.claude/settings.json`. Pominięte zmiany: brak.
+
+## 2026-12-27 – Krok 2: pierwszy trening
+
+- **Skład „Całe ciało 15”:** łatwy, bez sprzętu, przerwa 30 s, po 3 serie: Przysiad 10, Pompki na kolanach 8, Wykroki naprzemienne 8, Most biodrowy 12, Martwy robak 8. *Odrzucone:* wariant średni; wariant z deską na czas (licznik czasu jest w kroku 3).
+- **Czas treningu liczy się z serii** (3 s na powtórzenie) i przerw, więc ekran pokazuje 14 min mimo „15” w nazwie. (3 s: założenie)
+- **Przerwa:** kółko z odliczaniem w miejscu liczby powtórzeń, środkowy przycisk ją pomija, ekran pokazuje już następną serię. *Odrzucone:* przycisk „+15 s”; osobny pełny ekran.
+- **Bez przełącznika „Czas / Powtórzenia” z makiety.** Powód: o rodzaju decyduje ćwiczenie.
+- **Zapis danych, wersja 1:** pamięć przeglądarki (`localStorage`, klucz `wycisk`), numer wersji i pełna treść każdej sesji. Powód: zmiana treningu nie zmienia starej Historii. *Odrzucone:* sam odnośnik do treningu. Nieczytelny zapis daje komunikat i nigdy nie jest nadpisywany.
+- **Start i Historia pokazują tylko to, co działa;** kafelki i przyciski dochodzą w krokach 5, 7 i 8. *Odrzucone:* cały układ z wyszarzonymi częściami.
+- **Czcionka Space Grotesk** z pakietu `@fontsource-variable/space-grotesk` 5.3.1 (licencja OFL 1.1, autor Florian Karsten). Wersja 6.0.1 wyszła w dniu wyboru, więc pominięta. *Odrzucone:* pliki wpisane ręcznie; czcionka telefonu.
+- **Podsumowanie:** trudność i notatka opcjonalne, bez „Objętości”, dopóki nie ma ciężaru; „Odrzuć” najpierw pyta.
+- **Założenia agenta:** seria ma od 1 do 99 powtórzeń; drugie stuknięcie środkowego przycisku w ciągu 0,6 s jest pomijane; „wstecz” w telefonie w trakcie treningu pyta, zamiast go zgubić; ludzik stoi w miejscu, gdy telefon ma włączone ograniczenie ruchu.

@@ -1,15 +1,193 @@
-/* Kolory z makiety „wycisk”. Nowe kolory, odstępy i zaokrąglenia dopisuj tutaj. */
+/* Kolory, odstępy i zaokrąglenia z makiety „wycisk”. Nowe wartości dopisuj tutaj. */
 :root {
   color-scheme: dark;
   --kolor-tlo: #0e0e10;
+  --kolor-tlo-przezroczyste: rgb(14 14 16 / 0);
+  --kolor-karta: #1a1a1e;
+  --kolor-pasek: #1f1f24;
+  --kolor-pole: #26262c;
+  --kolor-pusty: #2a2a30;
+  --kolor-ramka: #2e2e35;
   --kolor-tekst: #f4f4f5;
+  --kolor-przygaszony: #a1a1aa;
   --kolor-akcent: #ff6b2c;
+  --kolor-akcent-tlo: #3a2a22;
+  --kolor-zaslona: rgb(0 0 0 / 0.6);
+  --cien-pasek: 0 12px 32px rgb(0 0 0 / 0.5);
+
+  --odstep-xs: 4px;
+  --odstep-s: 8px;
+  --odstep-m: 12px;
+  --odstep-l: 16px;
+  --odstep-xl: 20px;
+  --odstep-xxl: 28px;
   --odstep-ekranu: 16px;
+  --dol-ekranu: calc(20px + env(safe-area-inset-bottom));
+  --miejsce-na-pasek: calc(112px + env(safe-area-inset-bottom));
+
+  --rog-karta: 28px;
+  --rog-kafelek: 24px;
+  --rog-pole: 12px;
+  --rog-kolo: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   background: var(--kolor-tlo);
   color: var(--kolor-tekst);
-  font-family: system-ui, sans-serif;
+  font-family: 'Space Grotesk Variable', system-ui, sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--kolor-tekst);
+  outline-offset: 3px;
+}
+
+.ekran {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--odstep-xl) + env(safe-area-inset-top)) var(--odstep-ekranu) var(--dol-ekranu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-m);
+}
+
+.ekran-z-paskiem {
+  padding-bottom: var(--miejsce-na-pasek);
+}
+
+.karta {
+  background: var(--kolor-karta);
+  border-radius: var(--rog-karta);
+  padding: var(--odstep-l) var(--odstep-xl);
+}
+
+.kafelek {
+  background: var(--kolor-karta);
+  border-radius: var(--rog-kafelek);
+  padding: var(--odstep-m) var(--odstep-l);
+}
+
+.lista > li {
+  padding: var(--odstep-m) 0;
+}
+
+.lista > li + li {
+  border-top: 1px solid var(--kolor-pole);
+}
+
+.naglowek {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.przygaszony {
+  color: var(--kolor-przygaszony);
+}
+
+.nadtytul {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kolor-akcent);
+}
+
+.liczba {
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.przycisk {
+  min-height: 52px;
+  padding: 0 var(--odstep-xl);
+  border-radius: var(--rog-kolo);
+  background: var(--kolor-pole);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--odstep-s);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.przycisk-glowny {
+  background: var(--kolor-akcent);
+  color: var(--kolor-tlo);
+  font-weight: 700;
+}
+
+.przycisk-duzy {
+  min-height: 60px;
+  font-size: 18px;
+}
+
+.przycisk-kolo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: var(--rog-kolo);
+  background: var(--kolor-karta);
+  display: grid;
+  place-items: center;
+}
+
+.przycisk:active,
+.przycisk-kolo:active {
+  opacity: 0.75;
+}
+
+.tylko-czytnik {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

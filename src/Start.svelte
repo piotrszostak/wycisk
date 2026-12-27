@@ -1,0 +1,121 @@
+<script lang="ts">
+  import Ikona from './Ikona.svelte';
+  import { element } from './lista';
+  import ListaSesji from './ListaSesji.svelte';
+  import Ludzik from './Ludzik.svelte';
+  import { CWICZENIA, dzienTygodnia, liczbaSlowo } from './teksty';
+  import { szacowaneMinuty, type Trening } from './treningi';
+  import type { Sesja } from './zapis';
+
+  let { trening, sesje }: { trening: Trening; sesje: Sesja[] } = $props();
+
+  let dzis = $state(new Date());
+</script>
+
+<!-- Strona potrafi leżeć w tle do następnego dnia. -->
+<svelte:document onvisibilitychange={() => (dzis = new Date())} />
+
+<header>
+  <div class="dzien przygaszony">{dzienTygodnia(dzis)}</div>
+  <h1 class="naglowek">Cześć, ćwiczymy?</h1>
+</header>
+
+<section class="karta trening">
+  <div class="gora">
+    <div>
+      <h2>{trening.nazwa}</h2>
+      <div class="opis przygaszony">
+        {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
+      </div>
+    </div>
+    <div class="ludzik"><Ludzik id={element(trening.cwiczenia, 0).id} /></div>
+  </div>
+  <div class="dol">
+    <div>
+      <span class="liczba">{szacowaneMinuty(trening)}</span> <span class="przygaszony">min</span>
+    </div>
+    <a class="przycisk przycisk-glowny" href="#szczegoly">
+      <Ikona nazwa="graj" rozmiar={16} />Start
+    </a>
+  </div>
+</section>
+
+{#if sesje.length > 0}
+  <div class="tytul-listy">
+    <h2>Ostatnie sesje</h2>
+    <a class="przygaszony" href="#historia">Historia</a>
+  </div>
+  <ListaSesji sesje={sesje.slice(0, 3)} />
+{/if}
+
+<style>
+  header {
+    padding: var(--odstep-xs);
+  }
+
+  .dzien {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .naglowek {
+    margin-top: var(--odstep-xs);
+  }
+
+  .trening {
+    padding: var(--odstep-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-m);
+  }
+
+  .gora,
+  .dol,
+  .tytul-listy {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--odstep-m);
+  }
+
+  .dol {
+    align-items: flex-end;
+  }
+
+  .trening h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .opis {
+    margin-top: var(--odstep-xs);
+    font-size: 14px;
+  }
+
+  .ludzik {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+
+  .liczba {
+    font-size: 64px;
+  }
+
+  .tytul-listy {
+    align-items: center;
+    padding: 0 var(--odstep-xs);
+  }
+
+  .tytul-listy h2 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .tytul-listy a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+  }
+</style>

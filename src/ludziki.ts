@@ -1,0 +1,200 @@
+// Ludziki do ćwiczeń: pozy na kwadracie 200 × 200, podłoga na y = 184, głowa patrzy w prawo.
+// Podajemy biodro, bark, dłonie i stopy; łokcie i kolana liczą się same z długości kończyn.
+
+import { element } from './lista';
+
+export type Punkt = readonly [x: number, y: number];
+type Para = readonly [blizsza: Punkt, dalsza: Punkt];
+
+type Poza = {
+  biodro: Punkt;
+  bark: Punkt;
+  /** Domyślnie na przedłużeniu tułowia. */
+  glowa?: Punkt;
+  dlonie: Para;
+  stopy: Para;
+  /** Domyślnie wyliczone; podane, gdy kolano opiera się o podłogę. */
+  kolana?: Para;
+};
+
+export type Ludzik = {
+  /** Kolejne pozy; po ostatniej wraca pierwsza. */
+  pozy: readonly Poza[];
+  /** Czy rysować stopy skierowane w prawo. */
+  stoi: boolean;
+};
+
+type Konczyna = readonly [Punkt, Punkt, Punkt];
+
+export type Szkielet = {
+  glowa: Punkt;
+  tulow: readonly [Punkt, Punkt];
+  rece: readonly [Konczyna, Konczyna];
+  nogi: readonly [Konczyna, Konczyna];
+};
+
+const RAMIE = 28;
+const NOGA = 40;
+const SZYJA = 22;
+const MARGINES = 20;
+
+const oba = (p: Punkt): Para => [p, p];
+
+const ROBAK = { biodro: [112, 168], bark: [60, 168], glowa: [38, 166] } as const;
+const ROBAK_START: Poza = { ...ROBAK, dlonie: oba([62, 114]), stopy: oba([154, 128]) };
+const STOI: Poza = {
+  biodro: [90, 102],
+  bark: [90, 50],
+  dlonie: oba([94, 104]),
+  stopy: oba([90, 180]),
+};
+const WYKROK = { biodro: [86, 130], bark: [86, 78], dlonie: oba([90, 132]) } as const;
+
+export const LUDZIKI: Record<string, Ludzik> = {
+  przysiad: {
+    stoi: true,
+    pozy: [
+      { biodro: [100, 102], bark: [100, 50], dlonie: oba([104, 104]), stopy: oba([100, 180]) },
+      { biodro: [72, 146], bark: [100, 102], dlonie: oba([152, 104]), stopy: oba([100, 180]) },
+    ],
+  },
+  'pompki-na-kolanach': {
+    stoi: false,
+    pozy: [
+      {
+        biodro: [99, 169],
+        bark: [152, 160],
+        dlonie: oba([140, 178]),
+        stopy: oba([28, 166]),
+        kolana: oba([60, 176]),
+      },
+      {
+        biodro: [93, 154],
+        bark: [140, 124],
+        dlonie: oba([140, 178]),
+        stopy: oba([28, 166]),
+        kolana: oba([60, 176]),
+      },
+    ],
+  },
+  'wykroki-naprzemienne': {
+    stoi: true,
+    pozy: [
+      STOI,
+      {
+        ...WYKROK,
+        stopy: [
+          [128, 180],
+          [48, 176],
+        ],
+      },
+      STOI,
+      {
+        ...WYKROK,
+        stopy: [
+          [48, 176],
+          [128, 180],
+        ],
+      },
+    ],
+  },
+  'most-biodrowy': {
+    stoi: true,
+    pozy: [
+      {
+        biodro: [102, 172],
+        bark: [50, 172],
+        glowa: [28, 168],
+        dlonie: oba([106, 180]),
+        stopy: oba([140, 180]),
+      },
+      {
+        biodro: [92, 140],
+        bark: [50, 172],
+        glowa: [28, 168],
+        dlonie: oba([106, 180]),
+        stopy: oba([140, 180]),
+      },
+    ],
+  },
+  'martwy-robak': {
+    stoi: false,
+    pozy: [
+      ROBAK_START,
+      {
+        ...ROBAK,
+        dlonie: [
+          [62, 114],
+          [9, 150],
+        ],
+        stopy: [
+          [189, 160],
+          [154, 128],
+        ],
+      },
+      ROBAK_START,
+      {
+        ...ROBAK,
+        dlonie: [
+          [9, 150],
+          [62, 114],
+        ],
+        stopy: [
+          [154, 128],
+          [189, 160],
+        ],
+      },
+    ],
+  },
+};
+
+function miedzy(a: Punkt, b: Punkt, t: number): Punkt {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+
+/** Staw między dwoma punktami, gdy obie kości mają tę samą długość. Strona 1 albo −1: kierunek zgięcia. */
+function staw(a: Punkt, b: Punkt, dlugosc: number, strona: 1 | -1): Punkt {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const d = Math.hypot(dx, dy);
+  const wysokosc = Math.sqrt(Math.max(0, dlugosc ** 2 - (d / 2) ** 2));
+  const srodek = miedzy(a, b, 0.5);
+  return [srodek[0] + ((strona * dy) / d) * wysokosc, srodek[1] - ((strona * dx) / d) * wysokosc];
+}
+
+/** Ułożenie ciała dla fazy ruchu: 0 to pierwsza poza, 1 druga, 0.5 połowa drogi między nimi. */
+export function szkielet({ pozy }: Ludzik, faza: number): Szkielet {
+  const numer = Math.floor(faza) % pozy.length;
+  const a = element(pozy, numer);
+  const b = element(pozy, (numer + 1) % pozy.length);
+  const t = (1 - Math.cos(Math.PI * (faza % 1))) / 2;
+
+  const biodro = miedzy(a.biodro, b.biodro, t);
+  const bark = miedzy(a.bark, b.bark, t);
+  const tulow = Math.hypot(bark[0] - biodro[0], bark[1] - biodro[1]);
+  const glowa =
+    a.glowa && b.glowa ? miedzy(a.glowa, b.glowa, t) : miedzy(biodro, bark, 1 + SZYJA / tulow);
+
+  const reka = (i: 0 | 1): Konczyna => {
+    const dlon = miedzy(a.dlonie[i], b.dlonie[i], t);
+    return [bark, staw(bark, dlon, RAMIE, -1), dlon];
+  };
+  const noga = (i: 0 | 1): Konczyna => {
+    const stopa = miedzy(a.stopy[i], b.stopy[i], t);
+    const kolano =
+      a.kolana && b.kolana ? miedzy(a.kolana[i], b.kolana[i], t) : staw(biodro, stopa, NOGA, 1);
+    return [biodro, kolano, stopa];
+  };
+  return { glowa, tulow: [biodro, bark], rece: [reka(0), reka(1)], nogi: [noga(0), noga(1)] };
+}
+
+/** Najmniejszy kwadrat z całym ciałem (x, y, bok), żeby leżący ludzik był na miniaturze czytelny. */
+export function kadr(s: Szkielet): readonly [x: number, y: number, bok: number] {
+  const punkty = [s.glowa, ...s.rece.flat(), ...s.nogi.flat()];
+  const xy = [0, 1].map((os) => {
+    const wartosci = punkty.map((p) => element(p, os));
+    return { od: Math.min(...wartosci), do: Math.max(...wartosci) };
+  });
+  const [x, y] = [element(xy, 0), element(xy, 1)];
+  const bok = Math.max(x.do - x.od, y.do - y.od) + 2 * MARGINES;
+  return [(x.od + x.do - bok) / 2, (y.od + y.do - bok) / 2, bok];
+}
