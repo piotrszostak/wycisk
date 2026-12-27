@@ -61,3 +61,13 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Start:** karty treningów jedna pod drugą, przerwany trening nad nimi. *Odrzucone:* jedna karta z przełącznikiem.
 - **Zapis danych, wersja 2:** serie mają liczbę i ciężar, sesja ma własną długość, a obok Historii leży trening w toku i wyłącznik dźwięku. Wersja 1 wczytuje się i przechodzi na nową przy pierwszym zapisie. *Odrzucone:* trening w toku w osobnym miejscu pamięci.
 - **Założenia agenta:** przerwana seria na czas zaczyna się po powrocie od nowa; czas przy zamkniętej aplikacji nie liczy się do długości treningu; naraz czeka jeden przerwany trening, a start innego pyta, co z nim zrobić; trening bez żadnej zrobionej serii nie czeka na powrót; „Przygotuj się” można pominąć.
+
+## 2026-12-27 – Pozostałe 4 gotowe treningi
+
+- **Skład „Przysiady i wykroki”:** średni, bez sprzętu, przerwa 45 s, po 3 serie: Przysiad 15, Wykroki w tył 10, Przysiad sumo 12, Wykroki w bok 10, Wspięcia na palce 15. Powód: różni się od „Nogi i pośladki”, bez skoków. *Odrzucone:* wersja z hantlami.
+- **Skład „Góra – push”:** średni, hantle, przerwa 45 s, po 3 serie: Pompki 8, Wyciskanie nad głowę 10, Wyciskanie na podłodze 12, Unoszenie hantli bokiem 12, Wyprost ramion w górę 12. *Odrzucone:* pompki na kolanach; wersja bez sprzętu.
+- **Skład „Plecy z gumą”:** łatwy, długa guma bez mocowania, przerwa 45 s, po 3 serie: Wiosłowanie gumą 12, Rozciąganie gumy 12, Ściąganie gumy z góry 12, Martwy ciąg z gumą 12, Unoszenie tułowia 10 (bez gumy). *Odrzucone:* kotwa w drzwiach.
+- **Skład „Core 20”:** średni, bez sprzętu, przerwa 30 s, po 3 serie: Martwy robak 10, Deska 30 s, Brzuszki 15, Ptak-pies 10, Unoszenie nóg 10, Wspinaczka 20. Sześć ćwiczeń, żeby czas zgadzał się z nazwą. *Odrzucone:* 5 ćwiczeń (około 16 min).
+- **Opór gumy:** lekka, średnia albo mocna, wybierany w miejscu ciężaru; następnym razem wraca ostatni. *Odrzucone:* sam napis „guma”.
+- **Zapis danych:** opór to dodatkowe, opcjonalne pole serii i treningu w toku; wersja zapisu zostaje 2, bo stare dane wczytują się bez przeróbek. (zostanie przy wersji 2: założenie)
+- **Założenia agenta:** pierwszy raz guma średnia; wybór gumy od razu zamyka okno; „Wyprost ramion w górę” i „Ściąganie gumy z góry” zamiast dłuższych nazw z karty, bo tamte łamały się na dwa wiersze i ekran 360×640 się przewijał.

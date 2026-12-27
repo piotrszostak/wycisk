@@ -17,6 +17,7 @@ Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć,
 - Svelte 5.63 odrzuca w sprawdzeniu starą składnię: zamiast `{@const x = …}` piszesz `{const x = $derived(…)}`, zamiast `class:nazwa` – `class={{ nazwa: warunek }}`.
 - `./zbuduj …` uruchamiasz jako osobną komendę: połączone z inną działa w sandboxie i pada na „Failed to obtain podman configuration”.
 - Próbne dane w `localStorage` podmieniasz w podglądzie na ekranie Start, nie w trakcie treningu: przy odświeżeniu trening zapisuje się sam i nadpisuje podmianę.
+- Nazwa ćwiczenia do 23 znaków, a wskazówka przy ciężarze albo gumie do około 30: dłuższe łamią się i Tryb treningu przewija się na ekranie 360×640.
 
 # Jak ze mną pracować
 
