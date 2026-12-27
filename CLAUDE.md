@@ -12,6 +12,11 @@ Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć,
 - Mapa: `src/` – aplikacja w Svelte i testy obok plików (`*.test.ts`); `src/app.css` – kolory i odstępy jako zmienne, wartości z makiety; `narzedzia/` i `zbuduj` – kontener; `docs/` – plan i decyzje.
 - Ludziki do ćwiczeń rysujesz sam: to wyjątek od zasady o grafikach z „Źródła i licencje”, tylko dla nich.
 
+## Pułapki
+
+- Svelte 5.63 odrzuca w sprawdzeniu starą składnię: zamiast `{@const x = …}` piszesz `{const x = $derived(…)}`, zamiast `class:nazwa` – `class={{ nazwa: warunek }}`.
+- `./zbuduj …` uruchamiasz jako osobną komendę: połączone z inną działa w sandboxie i pada na „Failed to obtain podman configuration”.
+
 # Jak ze mną pracować
 
 - Po polsku, prosto i krótko: najpierw wynik, potem szczegóły. Nowe pojęcie wyjaśniaj przy pierwszym użyciu, na przykładzie z projektu, nad którym pracujemy. Komunikat błędu podawaj w oryginale i tłumacz.
