@@ -50,7 +50,7 @@ Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commi
 
 1. **Założenie projektu.** Użytkownik uruchamia `zaloz-projekt`, agent dopasowuje projekt. Osobne karty: narzędzie do ekranów i biblioteki. Ustalenia z tego planu trafiają do `docs/decyzje.md`.
 2. **Jeden trening od początku do końca.** (zrobione 2026-12-27) „Całe ciało 15”: Start → Szczegóły → Tryb treningu → Podsumowanie → wpis w Historii. *Sprawdzenie:* po zamknięciu i otwarciu strony wpis dalej jest.
-3. **Pełny Tryb treningu.** Drugi trening „Nogi i pośladki”, ciężar, ćwiczenia na czas, sygnał, niegasnący ekran, powrót do przerwanego treningu. Bez pomijania i cofania serii. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
+3. **Pełny Tryb treningu.** (zrobione 2026-12-27, bez próby na telefonie) Drugi trening „Nogi i pośladki”, ciężar, ćwiczenia na czas, sygnał, niegasnący ekran, powrót do przerwanego treningu. Bez pomijania i cofania serii. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
    - **Zaraz potem: 4 pozostałe gotowe treningi** z ludzikami, skład do zatwierdzenia (część kroku 5 przeniesiona przed krok 4).
 4. **Bez internetu i kopia danych.** Dodanie do ekranu telefonu, zapis i wczytanie kopii. *Sprawdzenie:* tryb samolotowy; kopia wczytana na pustej aplikacji. Od tego kroku można ćwiczyć z aplikacją na co dzień.
 5. **Biblioteka.** Lista ćwiczeń i treningów z filtrami; treningi są już po kroku 3. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
