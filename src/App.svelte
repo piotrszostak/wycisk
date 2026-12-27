@@ -53,6 +53,7 @@
   });
 
   function zmianaAdresu() {
+    nowy = null;
     if (przebieg && location.hash !== '#trening') {
       location.hash = 'trening';
       pytanie = true;
@@ -103,6 +104,7 @@
   function opusc(dokad: '#start' | '#historia') {
     przebieg = null;
     pytanie = false;
+    bladZapisu = null;
     location.replace(dokad);
   }
 
@@ -155,7 +157,14 @@
   {:else if wybrany && ekran === 'szczegoly'}
     <Szczegoly trening={wybrany} onstart={() => start(wybrany)} />
   {:else if przebieg && ekran === 'trening'}
-    <TrybTreningu {przebieg} onzmiana={zmianaPrzebiegu} onzakoncz={() => (pytanie = true)} />
+    <TrybTreningu
+      {przebieg}
+      dzwiek={zapis.dzwiek}
+      onzmiana={zmianaPrzebiegu}
+      ondzwiek={() =>
+        utrwal('wyłącznika dźwięku', () => zmienZapis(localStorage, { dzwiek: !zapis.dzwiek }))}
+      onzakoncz={() => (pytanie = true)}
+    />
   {:else if przebieg}
     <Podsumowanie
       {przebieg}

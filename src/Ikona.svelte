@@ -8,6 +8,11 @@
     historia: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
     minus: 'M5 12h14',
     plus: 'M12 5v14M5 12h14',
+    // Źródła tych dwóch: zasoby/ZRODLA.md.
+    dzwiek:
+      'M12.5 4.5L7 9.2H2v6h5l5.5 4.8z' +
+      'M15.4 8.8a6.2 6.2 0 0 1 0 6.9M17.6 6.6a9.6 9.6 0 0 1 0 11.4',
+    cisza: 'M12.5 4.5L7 9.2H2v6h5l5.5 4.8zM15.7 8.3l6.4 7.7M22.1 8.3l-6.4 7.7',
   };
   const PELNE = {
     graj: 'M7 4l13 8-13 8z',

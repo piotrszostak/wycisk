@@ -15,10 +15,17 @@
     type Przebieg,
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
+  import { nieGasEkranu, sygnal } from './telefon';
   import { ciezar, czas, dawka } from './teksty';
 
-  type Props = { przebieg: Przebieg; onzmiana: (p: Przebieg) => void; onzakoncz: () => void };
-  let { przebieg: p, onzmiana, onzakoncz }: Props = $props();
+  type Props = {
+    przebieg: Przebieg;
+    dzwiek: boolean;
+    onzmiana: (p: Przebieg) => void;
+    ondzwiek: () => void;
+    onzakoncz: () => void;
+  };
+  let { przebieg: p, dzwiek, onzmiana, ondzwiek, onzakoncz }: Props = $props();
 
   const OBWOD = 2 * Math.PI * 78;
 
@@ -27,10 +34,14 @@
     const zegar = setInterval(() => {
       teraz = Date.now();
       const nowy = uplynelo(p, teraz);
-      if (nowy !== p) onzmiana(nowy);
+      if (nowy === p) return;
+      if (dzwiek && p.faza !== 'przygotowanie') sygnal();
+      onzmiana(nowy);
     }, 200);
     return () => clearInterval(zegar);
   });
+
+  $effect(nieGasEkranu);
 
   const cwiczenia = $derived(p.trening.cwiczenia);
   const cwiczenie = $derived(element(cwiczenia, p.cwiczenie));
@@ -80,6 +91,14 @@
     </div>
     <div class="nazwa">{p.trening.nazwa}</div>
   </div>
+  <button
+    class="przycisk-kolo"
+    aria-label="Dźwięk i wibracja"
+    aria-pressed={dzwiek}
+    onclick={ondzwiek}
+  >
+    <Ikona nazwa={dzwiek ? 'dzwiek' : 'cisza'} />
+  </button>
   <div class="minuty przygaszony" title="Czas treningu">
     {Math.floor(trwanie(p, teraz) / 60_000)}′
   </div>
@@ -246,6 +265,7 @@
   }
 
   .postep-tekst {
+    flex: 1;
     text-align: center;
   }
 
