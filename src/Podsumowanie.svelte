@@ -1,6 +1,6 @@
 <script lang="ts">
   import { sesjaZPrzebiegu, type Przebieg } from './przebieg';
-  import { ciezar, czas, godzina, serieSesji, wynikSerii } from './teksty';
+  import { ciezar, czas, godzina, serieSesji, wynikSerii, guma } from './teksty';
   import { liczbaSerii } from './treningi';
   import type { Sesja } from './zapis';
 
@@ -52,10 +52,14 @@
   {#each sesja.cwiczenia as c (c.cwiczenieId)}
     <li>
       {const kilogramy = $derived(c.serie.flatMap((s) => s.kg ?? []))}
+      {const opory = $derived(c.serie.flatMap((s) => s.opor ?? []))}
       <div>
         {c.nazwa}
         {#if kilogramy.length > 0}
           <div class="podpis przygaszony">{ciezar(c.hantle, kilogramy)}</div>
+        {/if}
+        {#if opory.length > 0}
+          <div class="podpis przygaszony">{guma(opory)}</div>
         {/if}
       </div>
       {#if c.serie.length > 0}

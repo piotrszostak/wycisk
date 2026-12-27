@@ -10,13 +10,15 @@
     uplynelo,
     zakonczSerie,
     zmienCiezar,
+    zmienGume,
     zmienPowtorzenia,
     zostalo,
     type Przebieg,
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
   import { nieGasEkranu, sygnal } from './telefon';
-  import { ciezar, czas, dawka } from './teksty';
+  import { ciezar, czas, dawka, guma, NAZWY_GUM } from './teksty';
+  import { OPORY } from './treningi';
 
   type Props = {
     przebieg: Przebieg;
@@ -50,6 +52,7 @@
   const odliczanie = $derived(pauza || p.doKiedy !== null);
   const reszta = $derived(zostalo(p, teraz));
   const kg = $derived(element(p.ciezary, p.cwiczenie));
+  const opor = $derived(element(p.gumy, p.cwiczenie));
   const okno = $derived(
     {
       przerwa: { calosc: p.trening.przerwa, podpis: 'przerwa', nazwa: 'przerwę' },
@@ -59,6 +62,7 @@
     }[p.faza],
   );
   let zmianaCiezaru = $state(false);
+  let zmianaGumy = $state(false);
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
@@ -124,6 +128,11 @@
         onclick={() => (zmianaCiezaru = true)}
       >
         <span>{ciezar(cwiczenie.hantle, [kg])}</span>
+      </button>
+    {/if}
+    {#if opor !== null}
+      <button class="ciezar" aria-label="{guma([opor])}, zmień" onclick={() => (zmianaGumy = true)}>
+        <span>{guma([opor])}</span>
       </button>
     {/if}
     <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
@@ -253,6 +262,23 @@
       </button>
     </div>
     <button class="przycisk przycisk-glowny" onclick={() => (zmianaCiezaru = false)}>Gotowe</button>
+  </Pytanie>
+{/if}
+
+{#if zmianaGumy && opor !== null}
+  <Pytanie tytul="Opór gumy" opis={cwiczenie.nazwa} onwroc={() => (zmianaGumy = false)}>
+    {#each OPORY as o (o)}
+      <button
+        class={['przycisk', { 'przycisk-glowny': o === opor }]}
+        aria-pressed={o === opor}
+        onclick={() => {
+          onzmiana(zmienGume(p, o));
+          zmianaGumy = false;
+        }}
+      >
+        {NAZWY_GUM[o]}
+      </button>
+    {/each}
   </Pytanie>
 {/if}
 

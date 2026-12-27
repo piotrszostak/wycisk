@@ -1,5 +1,5 @@
 import { element } from './lista';
-import type { Trening } from './treningi';
+import type { Opor, Trening } from './treningi';
 import type { Seria, Sesja, WToku } from './zapis';
 
 /** Trening w toku. Czasy to milisekundy z zegara (Date.now()), więc odliczanie działa też w tle. */
@@ -14,6 +14,8 @@ export type Przebieg = {
   ile: number;
   /** Ciężar jednego hantla, osobno dla każdego ćwiczenia; puste bez hantli. */
   ciezary: (number | null)[];
+  /** Opór gumy, osobno dla każdego ćwiczenia; puste bez gumy. */
+  gumy: (Opor | null)[];
   /** Zrobione serie, osobno dla każdego ćwiczenia. */
   wykonane: Seria[][];
   poczatek: number;
@@ -33,6 +35,7 @@ const PODWOJNE_STUKNIECIE = 600;
 export const PRZYGOTOWANIE = 5_000;
 const PIERWSZY_CIEZAR = 5;
 const NAJWIEKSZY_CIEZAR = 60;
+const PIERWSZA_GUMA: Opor = 'srednia';
 
 export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: number): Przebieg {
   return ustawSerie(
@@ -42,7 +45,12 @@ export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: num
       cwiczenie: 0,
       seria: 0,
       ile: 0,
-      ciezary: trening.cwiczenia.map((c) => (c.hantle === 0 ? null : ostatniCiezar(sesje, c.id))),
+      ciezary: trening.cwiczenia.map((c) =>
+        c.hantle === 0 ? null : (ostatnia(sesje, c.id, 'kg') ?? PIERWSZY_CIEZAR),
+      ),
+      gumy: trening.cwiczenia.map((c) =>
+        c.guma ? (ostatnia(sesje, c.id, 'opor') ?? PIERWSZA_GUMA) : null,
+      ),
       wykonane: trening.cwiczenia.map(() => []),
       poczatek: teraz,
       koniec: null,
@@ -56,12 +64,13 @@ export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: num
   );
 }
 
-function ostatniCiezar(sesje: readonly Sesja[], id: string): number {
+/** Ciężar albo opór z ostatniej serii ćwiczenia w najnowszej sesji, która je ma. */
+function ostatnia<K extends 'kg' | 'opor'>(sesje: readonly Sesja[], id: string, pole: K) {
   for (const sesja of sesje) {
-    const kg = sesja.cwiczenia.find((c) => c.cwiczenieId === id)?.serie.at(-1)?.kg;
-    if (kg != null) return kg;
+    const wartosc = sesja.cwiczenia.find((c) => c.cwiczenieId === id)?.serie.at(-1)?.[pole];
+    if (wartosc != null) return wartosc;
   }
-  return PIERWSZY_CIEZAR;
+  return null;
 }
 
 /** Wskazuje pierwszą niezrobioną serię; gdy takiej nie ma, zwraca null. */
@@ -108,6 +117,11 @@ export function zmienCiezar(p: Przebieg, zmiana: number): Przebieg {
   return { ...p, ciezary: p.ciezary.map((c, i) => (i === p.cwiczenie ? nowy : c)) };
 }
 
+export function zmienGume(p: Przebieg, opor: Opor): Przebieg {
+  if (element(p.gumy, p.cwiczenie) === null) return p;
+  return { ...p, gumy: p.gumy.map((g, i) => (i === p.cwiczenie ? opor : g)) };
+}
+
 function podwojneStukniecie(p: Przebieg, teraz: number): boolean {
   // Ujemna różnica znaczy, że telefon cofnął zegar: wtedy przycisk ma działać.
   const minelo = teraz - p.fazaOd;
@@ -121,7 +135,8 @@ export function zakonczSerie(p: Przebieg, teraz: number): Przebieg {
 }
 
 function zapiszSerie(p: Przebieg, ile: number, teraz: number): Przebieg {
-  const seria: Seria = { ile, kg: element(p.ciezary, p.cwiczenie) };
+  const opor = element(p.gumy, p.cwiczenie);
+  const seria: Seria = { ile, kg: element(p.ciezary, p.cwiczenie), ...(opor && { opor }) };
   const wykonane = p.wykonane.map((serie, i) => (i === p.cwiczenie ? [...serie, seria] : serie));
   const nastepna = nastepnaSeria({ ...p, wykonane });
   if (!nastepna) return zakoncz({ ...p, wykonane }, teraz);
@@ -181,6 +196,7 @@ export function doZapisu(p: Przebieg, teraz: number): WToku {
     zapisano: new Date(p.koniec ?? teraz).toISOString(),
     sekundy: Math.round(trwanie(p, teraz) / 1000),
     ciezary: p.ciezary,
+    gumy: p.gumy,
     wykonane: p.wykonane,
   };
 }
@@ -193,6 +209,7 @@ export function wznow(w: WToku, teraz: number): Przebieg {
     {
       ...rozpocznij(w.trening, [], od),
       ciezary: w.ciezary,
+      ...(w.gumy && { gumy: w.gumy }),
       wykonane: w.wykonane,
       poczatek: Date.parse(w.poczatek),
       wczesniej: w.sekundy * 1000,

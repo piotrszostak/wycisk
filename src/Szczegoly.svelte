@@ -1,7 +1,7 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
   import Ludzik from './Ludzik.svelte';
-  import { CWICZENIA, dawka, liczbaSlowo, odmien, SERIE } from './teksty';
+  import { CWICZENIA, dawka, liczbaSlowo, odmien, SERIE, sprzetCwiczenia } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Trening } from './treningi';
 
   let { trening, onstart }: { trening: Trening; onstart: () => void } = $props();
@@ -37,11 +37,7 @@
       <div class="opis">
         <div class="nazwa">{c.nazwa}</div>
         <div class="podpis przygaszony">
-          {liczbaSlowo(c.serie, SERIE)} · {c.hantle === 0
-            ? 'bez sprzętu'
-            : c.hantle === 1
-              ? 'hantel'
-              : 'hantle'}
+          {liczbaSlowo(c.serie, SERIE)} · {sprzetCwiczenia(c)}
         </div>
       </div>
       <div class="dawka">{c.serie}×{dawka(c)}</div>

@@ -31,6 +31,8 @@ export type Ludzik = {
   przodem?: boolean;
   /** Czy trzyma w dłoniach hantle. */
   hantle?: boolean;
+  /** Guma od każdej dłoni do stopy albo rozpięta między dłońmi. */
+  guma?: 'stopy' | 'dlonie';
   /** Pomniejszenie, gdy ręce nad głową wychodzą z obrazka; podłoga zostaje w miejscu. */
   skala?: number;
   /** Położenie ściany za plecami. */
@@ -45,6 +47,7 @@ export type Szkielet = {
   rece: readonly [Konczyna, Konczyna];
   nogi: readonly [Konczyna, Konczyna];
   palce: Para;
+  guma: readonly (readonly [Punkt, Punkt])[];
 };
 
 const RAMIE = 28;
@@ -133,6 +136,11 @@ const POZY_WYKROKU_W_TYL: readonly Poza[] = [
       [120, 180],
     ],
   },
+];
+
+const POZY_MARTWEGO_CIAGU: readonly Poza[] = [
+  STOI,
+  { biodro: [64, 116], bark: [108, 88], dlonie: oba([110, 142]), stopy: oba([90, 180]) },
 ];
 
 export const LUDZIKI: Record<string, Ludzik> = {
@@ -283,14 +291,7 @@ export const LUDZIKI: Record<string, Ludzik> = {
       },
     ],
   },
-  'martwy-ciag-z-hantlami': {
-    stoi: true,
-    hantle: true,
-    pozy: [
-      STOI,
-      { biodro: [64, 116], bark: [108, 88], dlonie: oba([110, 142]), stopy: oba([90, 180]) },
-    ],
-  },
+  'martwy-ciag-z-hantlami': { stoi: true, hantle: true, pozy: POZY_MARTWEGO_CIAGU },
   'most-biodrowy-z-hantlem': {
     stoi: true,
     hantle: true,
@@ -411,6 +412,103 @@ export const LUDZIKI: Record<string, Ludzik> = {
       },
     ],
   },
+  'wioslowanie-guma': {
+    stoi: true,
+    guma: 'stopy',
+    pozy: [
+      {
+        biodro: [70, 172],
+        bark: [76, 120],
+        dlonie: oba([126, 138]),
+        stopy: oba([146, 178]),
+        palce: oba([150, 164]),
+      },
+      {
+        biodro: [70, 172],
+        bark: [68, 120],
+        dlonie: oba([84, 148]),
+        stopy: oba([146, 178]),
+        palce: oba([150, 164]),
+      },
+    ],
+  },
+  'rozciaganie-gumy': {
+    stoi: true,
+    przodem: true,
+    guma: 'dlonie',
+    pozy: [
+      {
+        ...PRZODEM,
+        lokcie: [
+          [122, 66],
+          [78, 66],
+        ],
+        dlonie: [
+          [116, 60],
+          [84, 60],
+        ],
+      },
+      {
+        ...PRZODEM,
+        lokcie: [
+          [127, 55],
+          [73, 55],
+        ],
+        dlonie: [
+          [155, 60],
+          [45, 60],
+        ],
+      },
+    ],
+  },
+  'sciaganie-gumy-z-gory': {
+    stoi: true,
+    przodem: true,
+    guma: 'dlonie',
+    skala: 0.85,
+    pozy: [
+      {
+        ...PRZODEM,
+        lokcie: [
+          [125, 62],
+          [75, 62],
+        ],
+        dlonie: [
+          [152, 66],
+          [48, 66],
+        ],
+      },
+      {
+        ...PRZODEM,
+        lokcie: [
+          [120, 30],
+          [80, 30],
+        ],
+        dlonie: [
+          [126, 3],
+          [74, 3],
+        ],
+      },
+    ],
+  },
+  'martwy-ciag-z-guma': { stoi: true, guma: 'stopy', pozy: POZY_MARTWEGO_CIAGU },
+  'unoszenie-tulowia': {
+    stoi: false,
+    pozy: [
+      {
+        biodro: [90, 174],
+        bark: [142, 172],
+        dlonie: oba([92, 166]),
+        stopy: oba([11, 175]),
+      },
+      {
+        biodro: [90, 174],
+        bark: [137, 151],
+        dlonie: oba([88, 152]),
+        stopy: oba([11, 175]),
+      },
+    ],
+  },
   // Pozycja stoi w miejscu, więc rusza się tylko oddech.
   'krzeselko-przy-scianie': {
     stoi: true,
@@ -440,7 +538,7 @@ function staw(a: Punkt, b: Punkt, dlugosc: number, strona: 1 | -1): Punkt {
 }
 
 /** Ułożenie ciała dla fazy ruchu: 0 to pierwsza poza, 1 druga, 0.5 połowa drogi między nimi. */
-export function szkielet({ pozy, przodem, skala = 1 }: Ludzik, faza: number): Szkielet {
+export function szkielet({ pozy, przodem, guma, skala = 1 }: Ludzik, faza: number): Szkielet {
   const numer = Math.floor(faza) % pozy.length;
   const a = element(pozy, numer);
   const b = element(pozy, (numer + 1) % pozy.length);
@@ -477,12 +575,22 @@ export function szkielet({ pozy, przodem, skala = 1 }: Ludzik, faza: number): Sz
   };
   const mala = (p: Punkt) => pomniejsz(p, skala);
   const konczyna = ([p, q, r]: Konczyna): Konczyna => [mala(p), mala(q), mala(r)];
+  const rece = [konczyna(reka(0)), konczyna(reka(1))] as const;
+  const nogi = [konczyna(noga(0)), konczyna(noga(1))] as const;
+  const czubki = [mala(palce(0)), mala(palce(1))] as const;
+  const zaczep = (i: 0 | 1) => [rece[i][2], miedzy(nogi[i][2], czubki[i], 0.5)] as const;
   return {
     glowa: mala(glowa),
     tulow: [mala(biodro), mala(bark)],
-    rece: [konczyna(reka(0)), konczyna(reka(1))],
-    nogi: [konczyna(noga(0)), konczyna(noga(1))],
-    palce: [mala(palce(0)), mala(palce(1))],
+    rece,
+    nogi,
+    palce: czubki,
+    guma:
+      guma === 'stopy'
+        ? [zaczep(0), zaczep(1)]
+        : guma === 'dlonie'
+          ? [[rece[0][2], rece[1][2]]]
+          : [],
   };
 }
 

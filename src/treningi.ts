@@ -1,5 +1,9 @@
 export type Rodzaj = 'powtorzenia' | 'czas';
 
+/** Gumy od najsłabszej do najmocniejszej. */
+export const OPORY = ['lekka', 'srednia', 'mocna'] as const;
+export type Opor = (typeof OPORY)[number];
+
 export type Cwiczenie = {
   id: string;
   nazwa: string;
@@ -10,6 +14,7 @@ export type Cwiczenie = {
   ile: number;
   /** Ile hantli naraz; 0 to ćwiczenie bez ciężaru. */
   hantle: 0 | 1 | 2;
+  guma?: true;
 };
 
 export type Trening = {
@@ -247,11 +252,72 @@ export const GORA_PUSH: Trening = {
   ],
 };
 
+export const PLECY_Z_GUMA: Trening = {
+  id: 'plecy-z-guma',
+  nazwa: 'Plecy z gumą',
+  partia: 'plecy',
+  sprzet: 'guma',
+  poziom: 'łatwy',
+  przerwa: 45,
+  cwiczenia: [
+    {
+      id: 'wioslowanie-guma',
+      nazwa: 'Wiosłowanie gumą',
+      wskazowka: 'guma o stopy, łokcie w tył',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 0,
+      guma: true,
+    },
+    {
+      id: 'rozciaganie-gumy',
+      nazwa: 'Rozciąganie gumy',
+      wskazowka: 'ręce proste, ściągnij łopatki',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 0,
+      guma: true,
+    },
+    {
+      id: 'sciaganie-gumy-z-gory',
+      nazwa: 'Ściąganie gumy z góry',
+      wskazowka: 'szeroko, w dół do klatki',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 0,
+      guma: true,
+    },
+    {
+      id: 'martwy-ciag-z-guma',
+      nazwa: 'Martwy ciąg z gumą',
+      wskazowka: 'stań na gumie, biodra w tył',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 0,
+      guma: true,
+    },
+    {
+      id: 'unoszenie-tulowia',
+      nazwa: 'Unoszenie tułowia',
+      wskazowka: 'leżąc, wzrok w podłogę',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 0,
+    },
+  ],
+};
+
 export const TRENINGI: readonly Trening[] = [
   CALE_CIALO_15,
   NOGI_I_POSLADKI,
   PRZYSIADY_I_WYKROKI,
   GORA_PUSH,
+  PLECY_Z_GUMA,
 ];
 
 const SEKUNDY_NA_POWTORZENIE = 3;

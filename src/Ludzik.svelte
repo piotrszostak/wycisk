@@ -19,6 +19,7 @@
   const ludzik = $derived(znajdz(id));
   const cialo = $derived(szkielet(ludzik, faza));
   const widok = $derived(ruch ? ([0, 0, 200] as const) : kadr(cialo));
+  const grubosc = $derived(ruch ? 7 : widok[2] / 18);
   const linia = (punkty: readonly Punkt[]) => punkty.map((p) => p.join(',')).join(' ');
 
   $effect(() => {
@@ -38,7 +39,7 @@
   viewBox="{widok[0]} {widok[1]} {widok[2]} {widok[2]}"
   fill="none"
   stroke="currentColor"
-  stroke-width={ruch ? 7 : widok[2] / 18}
+  stroke-width={grubosc}
   stroke-linecap="round"
   stroke-linejoin="round"
   role={opis ? 'img' : undefined}
@@ -63,6 +64,9 @@
     </g>
   {/each}
   <polyline points={linia(cialo.tulow)} />
+  {#each cialo.guma as kawalek, i (i)}
+    <polyline class="guma" points={linia(kawalek)} stroke-width={grubosc / 2} />
+  {/each}
   {#if ludzik.hantle}
     {#each cialo.rece as [, , dlon], i (i)}
       <rect class="hantel" x={dlon[0] - 10} y={dlon[1] - 5} width="20" height="10" rx="3" />
@@ -82,6 +86,10 @@
     fill: var(--kolor-akcent);
     stroke: var(--kolor-akcent);
     stroke-width: 3;
+  }
+
+  .guma {
+    stroke: var(--kolor-akcent);
   }
 
   .dalsza {

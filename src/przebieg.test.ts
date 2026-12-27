@@ -3,6 +3,7 @@ import {
   doZapisu,
   wznow,
   zmienCiezar,
+  zmienGume,
   uplynelo,
   pomin,
   przelaczPauze,
@@ -273,6 +274,60 @@ test('serię na czas można zatrzymać, a zakończona wcześniej zapisuje prawdz
   p = przelaczPauze(p, poSekundach(500));
   p = zakonczSerie(p, poSekundach(512));
   expect(p).toMatchObject({ faza: 'przerwa', wykonane: [[{ ile: 22, kg: null }]] });
+});
+
+const Z_GUMA: Trening = {
+  ...PROBNY,
+  cwiczenia: [
+    {
+      id: 'wioslowanie-guma',
+      nazwa: 'Wiosłowanie gumą',
+      wskazowka: '',
+      rodzaj: 'powtorzenia',
+      serie: 2,
+      ile: 12,
+      hantle: 0,
+      guma: true,
+    },
+    ...PROBNY.cwiczenia,
+  ],
+};
+
+test('opór gumy: na początku średnia, a zmiana zostaje na następne serie', () => {
+  let p = rozpocznij(Z_GUMA, [], START);
+  expect(p.gumy).toEqual(['srednia', null, null]);
+  p = zakonczSerie(p, poSekundach(20));
+  p = zakonczSerie(pomin(zmienGume(p, 'mocna'), poSekundach(30)), poSekundach(50));
+  expect(p.wykonane[0]).toEqual([
+    { ile: 12, kg: null, opor: 'srednia' },
+    { ile: 12, kg: null, opor: 'mocna' },
+  ]);
+});
+
+test('ćwiczenie bez gumy nie ma oporu', () => {
+  const p = rozpocznij(PROBNY, [], START);
+  expect(zmienGume(p, 'mocna')).toBe(p);
+  expect(zakonczSerie(p, poSekundach(20)).wykonane[0]).toEqual([{ ile: 10, kg: 5 }]);
+});
+
+test('nowy trening startuje od gumy z ostatniej serii najnowszej sesji', () => {
+  const p = zakonczSerie(zmienGume(rozpocznij(Z_GUMA, [], START), 'lekka'), poSekundach(20));
+  const sesja = sesjaZPrzebiegu(zakoncz(p, poSekundach(30)), null, '');
+  expect(rozpocznij(Z_GUMA, [sesja], START).gumy).toEqual(['lekka', null, null]);
+});
+
+test('powrót do przerwanego treningu pamięta gumę, także wybraną przed serią', () => {
+  let p = zakonczSerie(rozpocznij(Z_GUMA, [], START), poSekundach(20));
+  p = zmienGume(p, 'mocna');
+  const zapis: unknown = JSON.parse(JSON.stringify(doZapisu(p, poSekundach(40))));
+  expect(wznow(zapis as ReturnType<typeof doZapisu>, poSekundach(900)).gumy[0]).toBe('mocna');
+});
+
+test('trening przerwany przed dodaniem gumy dalej się wczytuje', () => {
+  const p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  const stary = doZapisu(p, poSekundach(40));
+  delete stary.gumy;
+  expect(wznow(stary, poSekundach(900))).toMatchObject({ seria: 1, gumy: [null, null] });
 });
 
 test('przygotowanie można zatrzymać i pominąć', () => {

@@ -1,7 +1,7 @@
-import type { Rodzaj, Trening } from './treningi';
+import type { Opor, Rodzaj, Trening } from './treningi';
 
-/** Jedna zrobiona seria: powtórzenia albo sekundy i ciężar jednego hantla. */
-export type Seria = { ile: number; kg: number | null };
+/** Jedna zrobiona seria: powtórzenia albo sekundy, ciężar jednego hantla i opór gumy, jeśli była. */
+export type Seria = { ile: number; kg: number | null; opor?: Opor };
 
 /** Format zapisu na telefonie. Zmiana tylko po decyzji użytkownika; stare wersje muszą się wczytywać. */
 export type Sesja = {
@@ -31,6 +31,8 @@ export type WToku = {
   zapisano: string;
   sekundy: number;
   ciezary: (number | null)[];
+  /** Brak w zapisach sprzed treningu z gumą. */
+  gumy?: (Opor | null)[];
   wykonane: Seria[][];
 };
 

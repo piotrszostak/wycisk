@@ -4,9 +4,11 @@ import {
   czas,
   dzienTygodnia,
   godzina,
+  guma,
   liczbaSlowo,
   minutySesji,
   SERIE,
+  sprzetCwiczenia,
   wynikSerii,
 } from './teksty';
 import {
@@ -14,6 +16,7 @@ import {
   GORA_PUSH,
   liczbaSerii,
   NOGI_I_POSLADKI,
+  PLECY_Z_GUMA,
   PRZYSIADY_I_WYKROKI,
   szacowaneMinuty,
 } from './treningi';
@@ -66,6 +69,24 @@ test('Przysiady i wykroki: 15 serii, około 20 minut', () => {
 test('Góra – push: 15 serii, około 19 minut', () => {
   expect(liczbaSerii(GORA_PUSH)).toBe(15);
   expect(szacowaneMinuty(GORA_PUSH)).toBe(19);
+});
+
+test('Plecy z gumą: 15 serii, około 19 minut', () => {
+  expect(liczbaSerii(PLECY_Z_GUMA)).toBe(15);
+  expect(szacowaneMinuty(PLECY_Z_GUMA)).toBe(19);
+});
+
+test('guma: opór od najsłabszego do najmocniejszego', () => {
+  expect(guma(['srednia'])).toBe('guma: średnia');
+  expect(guma(['mocna', 'mocna'])).toBe('guma: mocna');
+  expect(guma(['mocna', 'lekka', 'srednia'])).toBe('guma: lekka–mocna');
+});
+
+test('sprzęt ćwiczenia na ekranie Szczegóły', () => {
+  expect(sprzetCwiczenia({ hantle: 0 })).toBe('bez sprzętu');
+  expect(sprzetCwiczenia({ hantle: 1 })).toBe('hantel');
+  expect(sprzetCwiczenia({ hantle: 2 })).toBe('hantle');
+  expect(sprzetCwiczenia({ hantle: 0, guma: true })).toBe('guma');
 });
 
 test('ciężar: jeden albo dwa hantle, także zmieniony w trakcie', () => {

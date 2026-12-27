@@ -1,5 +1,5 @@
 import { zrobioneSerie } from './przebieg';
-import { liczbaSerii, type Cwiczenie } from './treningi';
+import { liczbaSerii, OPORY, type Cwiczenie, type Opor } from './treningi';
 import type { Sesja, WToku } from './zapis';
 
 type Odmiana = readonly [jeden: string, kilka: string, wiele: string];
@@ -51,6 +51,23 @@ export function wynikSerii({
 export function ciezar(hantle: 0 | 1 | 2, kilogramy: readonly number[]): string {
   const [od, do_] = [Math.min(...kilogramy), Math.max(...kilogramy)];
   return `${hantle === 2 ? '2 × ' : ''}${od === do_ ? od : `${od}–${do_}`} kg`;
+}
+
+export const NAZWY_GUM: Record<Opor, string> = {
+  lekka: 'lekka',
+  srednia: 'średnia',
+  mocna: 'mocna',
+};
+
+/** Opór gumy, np. „guma: średnia”, a po zmianie w trakcie „guma: lekka–średnia”. */
+export function guma(opory: readonly Opor[]): string {
+  const uzyte = OPORY.filter((o) => opory.includes(o)).map((o) => NAZWY_GUM[o]);
+  return `guma: ${[...new Set([uzyte[0], uzyte.at(-1)])].join('–')}`;
+}
+
+export function sprzetCwiczenia(c: Pick<Cwiczenie, 'hantle' | 'guma'>): string {
+  if (c.guma) return 'guma';
+  return c.hantle === 0 ? 'bez sprzętu' : c.hantle === 1 ? 'hantel' : 'hantle';
 }
 
 export function serieSesji(sesja: Sesja): number {
