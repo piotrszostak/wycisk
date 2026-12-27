@@ -1,0 +1,13 @@
+dist/
+package-lock.json
+*.md
+narzedzia/
+.claude/
+.centrala/
+.narzedzia/
+_prototyp/
+# Puste pliki, które ./zbuduj zakłada na czas działania (np. otwartego podglądu); drugi kontener ich nie odczyta.
+.envrc
+.idea
+.mcp.json
+.vscode

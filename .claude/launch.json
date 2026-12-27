@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "autoVerify": false,
+  "configurations": [
+    {
+      "name": "podglad",
+      "runtimeExecutable": "./zbuduj",
+      "runtimeArgs": ["podglad"],
+      "port": 5173,
+      "autoPort": true
+    }
+  ]
+}

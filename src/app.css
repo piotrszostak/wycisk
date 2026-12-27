@@ -1,0 +1,15 @@
+/* Kolory z makiety „wycisk”. Nowe kolory, odstępy i zaokrąglenia dopisuj tutaj. */
+:root {
+  color-scheme: dark;
+  --kolor-tlo: #0e0e10;
+  --kolor-tekst: #f4f4f5;
+  --kolor-akcent: #ff6b2c;
+  --odstep-ekranu: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--kolor-tlo);
+  color: var(--kolor-tekst);
+  font-family: system-ui, sans-serif;
+}

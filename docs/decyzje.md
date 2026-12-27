@@ -14,6 +14,7 @@ Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczo
 - **Formatowanie i pomyłki: Prettier + ESLint.** Powód: ESLint ma oficjalny dodatek Svelte i sprawdza też układ ekranu. *Odrzucone:* Oxfmt + Oxlint (Oxfmt w wersji beta, Oxlint pomija układ ekranu w Svelte); Biome (obsługa Svelte eksperymentalna).
 - **Testy: Vitest**, a z nim Vite, TypeScript i svelte-check. Powód: poleca go dokumentacja Svelte, testuje też ekrany. *Odrzucone:* testy wbudowane w Node.
 - **TypeScript 6.0.x, nie 7.** Powód: typescript-eslint 8.77.0 obsługuje wersje poniżej 6.1. Do zmiany, gdy zacznie obsługiwać 7. (założenie)
+- **Kontrola typów obejmuje też JavaScript** (`allowJs`, `checkJs`). Powód: ekran Svelte bez skryptu jest traktowany jak JavaScript i bez tego svelte-check zgłasza błąd. (założenie)
 
 ## 2026-12-27 – Wersja 1
 

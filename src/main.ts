@@ -1,0 +1,8 @@
+import { mount } from 'svelte';
+import './app.css';
+import App from './App.svelte';
+
+const miejsce = document.getElementById('app');
+if (!miejsce) throw new Error('Brak elementu #app w index.html');
+
+mount(App, { target: miejsce });
