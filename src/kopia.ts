@@ -1,0 +1,82 @@
+import { odczytaj, type Zapis } from './zapis';
+
+const MIESIAC_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function nazwaKopii(data: Date): string {
+  const [miesiac, dzien] = [data.getMonth() + 1, data.getDate()].map((n) =>
+    String(n).padStart(2, '0'),
+  );
+  return `wycisk-kopia-${data.getFullYear()}-${miesiac}-${dzien}.json`;
+}
+
+export function trescKopii(zapis: Zapis): string {
+  return JSON.stringify(zapis);
+}
+
+type Nieznane = Record<string, unknown> | null | undefined;
+
+const toData = (d: unknown) => typeof d === 'string' && !Number.isNaN(Date.parse(d));
+
+function toPrzerwany(w: Nieznane): boolean {
+  const trening = w?.trening as Nieznane;
+  const cwiczenia = trening?.cwiczenia;
+  if (!w || !Array.isArray(cwiczenia)) return false;
+  const dlaKazdego = (lista: unknown) => Array.isArray(lista) && lista.length === cwiczenia.length;
+  return (
+    typeof trening?.nazwa === 'string' &&
+    typeof w.sekundy === 'number' &&
+    toData(w.poczatek) &&
+    toData(w.zapisano) &&
+    dlaKazdego(w.ciezary) &&
+    (w.gumy === undefined || dlaKazdego(w.gumy)) &&
+    dlaKazdego(w.wykonane) &&
+    (w.wykonane as unknown[]).every(Array.isArray)
+  );
+}
+
+function toSesja(s: Nieznane): boolean {
+  return (
+    typeof s?.nazwa === 'string' &&
+    typeof s.sekundy === 'number' &&
+    toData(s.poczatek) &&
+    toData(s.koniec) &&
+    Array.isArray(s.cwiczenia) &&
+    s.cwiczenia.every((c: Nieznane) => Array.isArray(c?.serie))
+  );
+}
+
+/** Dane z pliku kopii. Rzuca błąd, gdy to nie jest kopia wycisku. */
+export function zKopii(tekst: string): Zapis {
+  let zapis: Zapis;
+  try {
+    zapis = odczytaj(tekst);
+  } catch (e) {
+    if (e instanceof SyntaxError) throw new Error('to nie jest plik kopii', { cause: e });
+    throw e;
+  }
+  const { sesje, wToku, dzwiek, kopia, kopiaOdlozona }: Record<string, unknown> = zapis;
+  const cale =
+    (sesje as Nieznane[]).every(toSesja) &&
+    typeof dzwiek === 'boolean' &&
+    (wToku === null || toPrzerwany(wToku as Nieznane)) &&
+    [kopia, kopiaOdlozona].every((d) => d === undefined || toData(d));
+  if (!cale) throw new Error('w pliku brakuje części danych');
+  return zapis;
+}
+
+/** Czy minął miesiąc od ostatniej kopii (albo pierwszego treningu) i przybył trening, którego w niej nie ma. */
+export function przypomniecOKopii(
+  { sesje, kopia, kopiaOdlozona }: Pick<Zapis, 'sesje' | 'kopia' | 'kopiaOdlozona'>,
+  teraz: Date,
+): boolean {
+  const ostatnia = sesje[0];
+  const pierwsza = sesje.at(-1);
+  if (!ostatnia || !pierwsza) return false;
+  const koniec = Date.parse(ostatnia.koniec);
+  const nowszaNiz = (data: string | undefined) => data === undefined || koniec > Date.parse(data);
+  return (
+    nowszaNiz(kopia) &&
+    nowszaNiz(kopiaOdlozona) &&
+    teraz.getTime() - Date.parse(kopia ?? pierwsza.koniec) >= MIESIAC_MS
+  );
+}

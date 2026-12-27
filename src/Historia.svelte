@@ -1,8 +1,26 @@
 <script lang="ts">
   import ListaSesji from './ListaSesji.svelte';
+  import { dzien } from './teksty';
   import type { Sesja } from './zapis';
 
-  let { sesje, blad }: { sesje: Sesja[]; blad: boolean } = $props();
+  type Props = {
+    sesje: Sesja[];
+    kopia: string | undefined;
+    blad: boolean;
+    bladKopii: string | null;
+    onzapisz: () => void;
+    onwczytaj: (plik: File) => void;
+  };
+  let { sesje, kopia, blad, bladKopii, onzapisz, onwczytaj }: Props = $props();
+
+  let wybor: HTMLInputElement;
+
+  function wybrano() {
+    const plik = wybor.files?.[0];
+    // Bez tego ponowny wybór tego samego pliku niczego nie zgłosi.
+    wybor.value = '';
+    if (plik) onwczytaj(plik);
+  }
 </script>
 
 <header>
@@ -19,6 +37,21 @@
   </div>
 {/if}
 
+<section class="karta kopia">
+  <div>
+    <h2>Kopia danych</h2>
+    <p class="przygaszony">
+      {kopia ? `Ostatnia: ${dzien(new Date(kopia))}` : 'Jeszcze nie zapisano żadnej kopii.'}
+    </p>
+  </div>
+  {#if bladKopii}<p role="alert">{bladKopii}</p>{/if}
+  <div class="przyciski">
+    {#if !blad}<button class="przycisk" onclick={onzapisz}>Zapisz kopię</button>{/if}
+    <button class="przycisk" onclick={() => wybor.click()}>Wczytaj kopię</button>
+  </div>
+  <input bind:this={wybor} type="file" accept=".json,application/json" hidden onchange={wybrano} />
+</section>
+
 <style>
   header {
     padding: var(--odstep-xs);
@@ -29,10 +62,27 @@
     font-size: 13px;
   }
 
-  .pusto {
+  .pusto,
+  .kopia {
     padding: var(--odstep-xl);
     display: flex;
     flex-direction: column;
     gap: var(--odstep-l);
+  }
+
+  .kopia h2 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .kopia p {
+    margin-top: var(--odstep-xs);
+    font-size: 14px;
+  }
+
+  .przyciski {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-s);
   }
 </style>

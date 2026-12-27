@@ -3,17 +3,20 @@
   import { element } from './lista';
   import ListaSesji from './ListaSesji.svelte';
   import Ludzik from './Ludzik.svelte';
-  import { CWICZENIA, dzienTygodnia, liczbaSlowo, postep } from './teksty';
+  import { przypomniecOKopii } from './kopia';
+  import { CWICZENIA, dzien, dzienTygodnia, liczbaSlowo, postep } from './teksty';
   import { szacowaneMinuty, type Trening } from './treningi';
-  import type { Sesja, WToku } from './zapis';
+  import type { Zapis } from './zapis';
 
   type Props = {
     treningi: readonly Trening[];
-    sesje: Sesja[];
-    wToku: WToku | null;
+    zapis: Zapis;
     onwroc: () => void;
+    onkopia: () => void;
+    onpozniej: () => void;
   };
-  let { treningi, sesje, wToku, onwroc }: Props = $props();
+  let { treningi, zapis, onwroc, onkopia, onpozniej }: Props = $props();
+  const { sesje, wToku } = $derived(zapis);
 
   let dzis = $state(new Date());
 </script>
@@ -38,6 +41,24 @@
     <button class="przycisk przycisk-glowny" onclick={onwroc}>
       <Ikona nazwa="graj" rozmiar={16} />Wróć do treningu
     </button>
+  </section>
+{/if}
+
+{#if przypomniecOKopii(zapis, dzis)}
+  <section class="karta trening">
+    <div>
+      <div class="nadtytul">Kopia danych</div>
+      <h2>Zapisz treningi w pliku</h2>
+      <div class="opis przygaszony">
+        {zapis.kopia
+          ? `Ostatnia kopia: ${dzien(new Date(zapis.kopia))}`
+          : 'Bez kopii znikną razem z telefonem.'}
+      </div>
+    </div>
+    <div class="przyciski">
+      <button class="przycisk" onclick={onkopia}>Zapisz kopię</button>
+      <button class="przycisk" onclick={onpozniej}>Później</button>
+    </div>
   </section>
 {/if}
 
@@ -113,6 +134,15 @@
   .opis {
     margin-top: var(--odstep-xs);
     font-size: 14px;
+  }
+
+  .przyciski {
+    display: flex;
+    gap: var(--odstep-s);
+  }
+
+  .przyciski .przycisk {
+    flex: 1;
   }
 
   .ludzik {

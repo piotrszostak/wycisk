@@ -8,6 +8,13 @@
       "runtimeArgs": ["podglad"],
       "port": 5173,
       "autoPort": true
+    },
+    {
+      "name": "podglad-gotowej",
+      "runtimeExecutable": "./zbuduj",
+      "runtimeArgs": ["podglad-gotowej"],
+      "port": 4173,
+      "autoPort": true
     }
   ]
 }

@@ -71,3 +71,15 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Opór gumy:** lekka, średnia albo mocna, wybierany w miejscu ciężaru; następnym razem wraca ostatni. *Odrzucone:* sam napis „guma”.
 - **Zapis danych:** opór to dodatkowe, opcjonalne pole serii i treningu w toku; wersja zapisu zostaje 2, bo stare dane wczytują się bez przeróbek. (zostanie przy wersji 2: założenie)
 - **Założenia agenta:** pierwszy raz guma średnia; wybór gumy od razu zamyka okno; „Wyprost ramion w górę” i „Ściąganie gumy z góry” zamiast dłuższych nazw z karty, bo tamte łamały się na dwa wiersze i ekran 360×640 się przewijał.
+
+## 2026-12-27 – Krok 4: bez internetu i kopia danych
+
+- **Adres: GitHub Pages, na razie.** Dane są przypisane do adresu, więc zmiana serwisu wymaga przeniesienia ich kopią. *Odrzucone:* Codeberg Pages; instalacja kablem z komputera.
+- **Publiczny jest cały projekt.** Po każdym wysłaniu gałęzi `main` GitHub sam sprawdza, buduje i publikuje aplikację (`.github/workflows/strona.yml`). *Odrzucone:* publikowanie samej gotowej aplikacji. (budowanie na GitHubie zamiast wysyłania gotowych plików: założenie)
+- **Licencja MIT.** *Odrzucone:* EUPL 1.2. Licencje bibliotek trafiają do `licencje.md` obok aplikacji. (drugie zdanie: założenie)
+- **Kopia na dole Historii:** „Zapisz kopię” i „Wczytaj kopię”. Powód: kopia dotyczy treningów, a Start jest długi. *Odrzucone:* dół Startu.
+- **Wczytana kopia zastępuje wszystko** po pytaniu z liczbą treningów na telefonie i w kopii. *Odrzucone:* dołączanie brakujących treningów.
+- **Przypomnienie:** karta na górze Startu, 30 dni od ostatniej kopii (albo od pierwszego treningu), gdy przybył choć jeden trening. „Później” chowa ją do następnego treningu. *Odrzucone:* co 5 treningów; sam napis w Historii. („Później”: założenie potwierdzone w streszczeniu)
+- **Zapis danych:** dochodzą opcjonalne daty ostatniej kopii i odłożenia przypomnienia; wersja zapisu zostaje 2. Plik kopii to ten sam zapis, więc stare kopie wczytują się tak jak stare dane.
+- **Bez internetu bez nowej biblioteki:** własny krótki plik `src/sw.js` trzyma wszystkie pliki aplikacji w telefonie. Nowa wersja włącza się po zamknięciu i ponownym otwarciu, nigdy w trakcie treningu. (założenie potwierdzone w streszczeniu)
+- **Założenia agenta:** ikona aplikacji to ludzik z „Wyciskania nad głowę” (`narzedzia/ikona.mjs`); nieczytelnego zapisu nie da się skopiować, ale kopia może go zastąpić po pytaniu; po zapisaniu treningu aplikacja prosi przeglądarkę, żeby nie kasowała danych przy braku miejsca; dźwięk sygnału jest wbudowany w aplikację, żeby grał bez internetu.

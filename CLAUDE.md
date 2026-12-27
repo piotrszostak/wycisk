@@ -7,9 +7,10 @@
 Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć, odlicza przerwy i zapisuje, co zrobione. Dla jednej osoby, bez kont i serwera, działa bez internetu (PWA – strona dodawana do ekranu telefonu).
 
 - Plan i kolejność kroków: `docs/plany/wersja-1.md`. Gdy makieta mówi co innego niż plan, wygrywa plan.
-- Komendy (kontener Podmana, bez sieci): podgląd `./zbuduj podglad` (w panelu: wpis `podglad`), jeden plik testów `./zbuduj testuj App`, wszystko `./zbuduj sprawdz` (to samo robi bramka), formatowanie `./zbuduj formatuj`, gotowa aplikacja `./zbuduj buduj`.
+- Komendy (kontener Podmana, bez sieci): podgląd `./zbuduj podglad` (w panelu: wpis `podglad`), jeden plik testów `./zbuduj testuj App`, wszystko `./zbuduj sprawdz` (to samo robi bramka), formatowanie `./zbuduj formatuj`, gotowa aplikacja `./zbuduj buduj`, a jej podgląd `./zbuduj podglad-gotowej` (wpis `podglad-gotowej`); działanie bez internetu widać tylko w nim.
+- Publikacja: po `git push` gałęzi `main` stronę buduje GitHub (`.github/workflows/strona.yml`). Repozytorium jest publiczne.
 - Nowa biblioteka po karcie: `./zbuduj pobierz-nowe nazwa@wersja` (dokładna wersja). TypeScript zostaje poniżej 6.1, dopóki typescript-eslint nie obsłuży nowszego.
-- Mapa: `src/` – aplikacja w Svelte i testy obok plików (`*.test.ts`); `src/app.css` – kolory i odstępy jako zmienne, wartości z makiety; `narzedzia/` i `zbuduj` – kontener; `docs/` – plan i decyzje.
+- Mapa: `src/` – aplikacja w Svelte i testy obok plików (`*.test.ts`); `src/sw.js` – działanie bez internetu; `public/` – manifest i ikony (rysuje je `narzedzia/ikona.mjs`); `src/app.css` – kolory i odstępy jako zmienne, wartości z makiety; `narzedzia/` i `zbuduj` – kontener; `docs/` – plan i decyzje.
 - Ludziki do ćwiczeń rysujesz sam: to wyjątek od zasady o grafikach z „Źródła i licencje”, tylko dla nich.
 
 ## Pułapki

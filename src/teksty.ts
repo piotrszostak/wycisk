@@ -6,6 +6,7 @@ type Odmiana = readonly [jeden: string, kilka: string, wiele: string];
 
 export const SERIE: Odmiana = ['seria', 'serie', 'serii'];
 export const CWICZENIA: Odmiana = ['ćwiczenie', 'ćwiczenia', 'ćwiczeń'];
+export const TRENINGI_ODMIANA: Odmiana = ['trening', 'treningi', 'treningów'];
 
 /** Samo słowo w formie pasującej do liczby, np. 2 → „serie”. */
 export function odmien(n: number, [jeden, kilka, wiele]: Odmiana): string {
@@ -76,11 +77,21 @@ export function serieSesji(sesja: Sesja): number {
 
 const formatDnia = new Intl.DateTimeFormat('pl-PL', { weekday: 'long' });
 const formatDaty = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long' });
+const formatDniaZRokiem = new Intl.DateTimeFormat('pl-PL', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 const formatMiesiaca = new Intl.DateTimeFormat('pl-PL', { month: 'short' });
 const formatGodziny = new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' });
 
 export function dzienTygodnia(data: Date): string {
   return `${formatDnia.format(data)} · ${formatDaty.format(data)}`;
+}
+
+/** Dzień z rokiem, np. „27 grudnia 2026”. */
+export function dzien(data: Date): string {
+  return formatDniaZRokiem.format(data);
 }
 
 export function skrotMiesiaca(data: Date): string {

@@ -1,4 +1,5 @@
-import ksylofon from './zasoby/ksylofon.mp3';
+// W treści aplikacji, bo dźwięk z osobnego pliku nie zawsze gra bez internetu (Safari pobiera go w częściach).
+import ksylofon from './zasoby/ksylofon.mp3?inline';
 
 /** Dźwięk i wibracja na koniec przerwy albo serii na czas. */
 export function sygnal() {
@@ -7,6 +8,24 @@ export function sygnal() {
   dzwiek.play().catch((e: unknown) => console.warn('Nie zagrał sygnał:', e));
   // iPhone nie ma wibracji w przeglądarce.
   (navigator as Partial<Navigator>).vibrate?.([200, 100, 200]);
+}
+
+/** Zapisuje plik w pobranych; o wyniku przeglądarka mówi tylko użytkownikowi. */
+export function pobierzPlik(nazwa: string, tresc: string) {
+  const adres = URL.createObjectURL(new Blob([tresc], { type: 'application/json' }));
+  const odnosnik = document.createElement('a');
+  odnosnik.href = adres;
+  odnosnik.download = nazwa;
+  odnosnik.click();
+  // Od razu po kliknięciu pobieranie mogło się jeszcze nie zacząć.
+  setTimeout(() => URL.revokeObjectURL(adres), 60_000);
+}
+
+/** Prosi, żeby przeglądarka nie kasowała danych, gdy na telefonie brakuje miejsca. */
+export function chronDane() {
+  // Brak w starszych przeglądarkach i na stronie bez https.
+  const { storage } = navigator as Partial<Navigator>;
+  storage?.persist?.().catch((e: unknown) => console.warn('Dane bez ochrony:', e));
 }
 
 /** Trzyma ekran włączony; zwraca funkcję, która to kończy. */

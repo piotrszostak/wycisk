@@ -20,6 +20,10 @@ export default defineConfig(
     },
   },
   {
+    files: ['src/sw.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __PLIKI__: 'readonly' } },
+  },
+  {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: {
       parserOptions: { projectService: true, parser: ts.parser, svelteConfig },

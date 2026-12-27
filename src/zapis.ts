@@ -36,7 +36,16 @@ export type WToku = {
   wykonane: Seria[][];
 };
 
-export type Zapis = { wersja: 2; sesje: Sesja[]; wToku: WToku | null; dzwiek: boolean };
+export type Zapis = {
+  wersja: 2;
+  sesje: Sesja[];
+  wToku: WToku | null;
+  dzwiek: boolean;
+  /** Kiedy ostatnio zapisano kopię w pliku; brak, gdy jeszcze nigdy. */
+  kopia?: string;
+  /** Kiedy odłożono przypomnienie o kopii. */
+  kopiaOdlozona?: string;
+};
 
 type SesjaV1 = Omit<Sesja, 'sekundy' | 'cwiczenia'> & {
   cwiczenia: {
@@ -67,10 +76,8 @@ function sesjaZV1(s: SesjaV1): Sesja {
   };
 }
 
-/** Sesje od najnowszej. Rzuca błąd, gdy zapisu nie da się odczytać, żeby nikt go nie nadpisał. */
-export function wczytaj(pamiec: Pamiec): Zapis {
-  const tekst = pamiec.getItem(KLUCZ);
-  if (tekst === null) return PUSTY_ZAPIS;
+/** Zapis z tekstu, także w starszej wersji. Rzuca błąd, gdy nie da się go odczytać. */
+export function odczytaj(tekst: string): Zapis {
   const zapis = JSON.parse(tekst) as { wersja?: unknown; sesje?: unknown } | null;
   if (zapis && Array.isArray(zapis.sesje)) {
     if (zapis.wersja === 1) {
@@ -81,10 +88,20 @@ export function wczytaj(pamiec: Pamiec): Zapis {
   throw new Error(`Nieznany format zapisu (wersja: ${String(zapis?.wersja ?? 'brak')})`);
 }
 
-export function zmienZapis(pamiec: Pamiec, zmiana: Partial<Omit<Zapis, 'wersja'>>): Zapis {
-  const zapis = { ...wczytaj(pamiec), ...zmiana };
+/** Sesje od najnowszej. Rzuca błąd, gdy zapisu nie da się odczytać, żeby nikt go nie nadpisał. */
+export function wczytaj(pamiec: Pamiec): Zapis {
+  const tekst = pamiec.getItem(KLUCZ);
+  return tekst === null ? PUSTY_ZAPIS : odczytaj(tekst);
+}
+
+/** Podmienia wszystko, także zapis, którego nie da się odczytać: tylko po zgodzie użytkownika. */
+export function zastapZapis(pamiec: Pamiec, zapis: Zapis): Zapis {
   pamiec.setItem(KLUCZ, JSON.stringify(zapis));
   return zapis;
+}
+
+export function zmienZapis(pamiec: Pamiec, zmiana: Partial<Omit<Zapis, 'wersja'>>): Zapis {
+  return zastapZapis(pamiec, { ...wczytaj(pamiec), ...zmiana });
 }
 
 /** Zakończona sesja zastępuje trening w toku. */

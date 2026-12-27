@@ -34,6 +34,7 @@ main() {
         formatuj)             bez_sieci npx prettier --write . ;;
         buduj)                bez_sieci npx vite build ;;
         podglad)              podglad ;;
+        podglad-gotowej)      podglad preview ;;
         konsola)              bez_sieci bash ;;
         pobierz)              z_siecia npm ci ;;
         pobierz-nowe)         pobierz_nowe "${@:2}" ;;
@@ -55,6 +56,7 @@ Bez sieci:
 
 Bez wyjścia do internetu:
 ./zbuduj podglad           podgląd aplikacji, widoczny tylko na tym komputerze (port z PORT, inaczej 5173)
+./zbuduj podglad-gotowej   to samo dla gotowej aplikacji z dist/ (najpierw buduj); tylko ona działa bez internetu
 
 Z siecią (tylko pobieranie):
 ./zbuduj pobierz           pobiera biblioteki projektu w zapisanych wersjach
@@ -102,7 +104,7 @@ podglad() {
         || podman_projektu network create --internal --disable-dns "$SIEC_PODGLADU" >/dev/null
     w_kontenerze --network="$SIEC_PODGLADU" --name "$SIEC_PODGLADU" --replace \
         -p "127.0.0.1:${PORT:-5173}:$PORT_W_KONTENERZE" "${ZMIENNE_OFFLINE[@]}" \
-        -- node_modules/.bin/vite --host 0.0.0.0 --port "$PORT_W_KONTENERZE" --strictPort
+        -- node_modules/.bin/vite "$@" --host 0.0.0.0 --port "$PORT_W_KONTENERZE" --strictPort
 }
 
 obraz_gotowy() {

@@ -4,7 +4,7 @@ import App from './App.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
 import { CALE_CIALO_15 } from './treningi';
-import { dopiszSesje, KLUCZ, zmienZapis, type Sesja } from './zapis';
+import { dopiszSesje, KLUCZ, PUSTY_ZAPIS, zmienZapis, type Sesja } from './zapis';
 
 const SESJA: Sesja = {
   treningId: 'cale-cialo-15',
@@ -38,7 +38,10 @@ function ekran(adres: string, zapis: Map<string, string> = new Map()): string {
   return render(App).body;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 test('Start pokazuje oba treningi, a bez sesji nie ma listy', () => {
   const html = ekran('');
@@ -83,6 +86,21 @@ test('uszkodzony zapis daje komunikat, a nie pustą historię', () => {
   const html = ekran('#historia', new Map([[KLUCZ, 'zepsute']]));
   expect(html).toContain('Nie udało się wczytać historii');
   expect(html).not.toContain('Tu pojawi się Twój pierwszy trening');
+});
+
+test('bez kopii od ponad miesiąca Start o niej przypomina, a Historia pokazuje jej brak', () => {
+  const zapis = new Map([[KLUCZ, JSON.stringify({ ...PUSTY_ZAPIS, sesje: [SESJA] })]]);
+  vi.useFakeTimers({ now: new Date('2027-01-20T12:00:00.000Z') });
+  expect(ekran('', zapis)).not.toContain('Zapisz kopię');
+  vi.setSystemTime(new Date('2027-01-27T12:00:00.000Z'));
+  expect(ekran('', zapis)).toContain('Zapisz kopię');
+  expect(ekran('#historia', zapis)).toContain('Jeszcze nie zapisano żadnej kopii');
+});
+
+test('nieczytelnego zapisu nie da się skopiować, ale można wczytać kopię', () => {
+  const html = ekran('#historia', new Map([[KLUCZ, 'zepsute']]));
+  expect(html).not.toContain('Zapisz kopię');
+  expect(html).toContain('Wczytaj kopię');
 });
 
 test('Podsumowanie treningu przerwanego po jednej serii', () => {

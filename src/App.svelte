@@ -1,5 +1,6 @@
 <script lang="ts">
   import Historia from './Historia.svelte';
+  import { nazwaKopii, trescKopii, zKopii } from './kopia';
   import Pasek from './Pasek.svelte';
   import Podsumowanie from './Podsumowanie.svelte';
   import {
@@ -14,10 +15,19 @@
   import Pytanie from './Pytanie.svelte';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
-  import { liczbaSlowo, postep, SERIE } from './teksty';
+  import { chronDane, pobierzPlik } from './telefon';
+  import { liczbaSlowo, postep, SERIE, TRENINGI_ODMIANA } from './teksty';
   import { TRENINGI, type Trening } from './treningi';
   import TrybTreningu from './TrybTreningu.svelte';
-  import { dopiszSesje, PUSTY_ZAPIS, wczytaj, zmienZapis, type Sesja, type Zapis } from './zapis';
+  import {
+    dopiszSesje,
+    PUSTY_ZAPIS,
+    wczytaj,
+    zastapZapis,
+    zmienZapis,
+    type Sesja,
+    type Zapis,
+  } from './zapis';
 
   const SZCZEGOLY = '#szczegoly/';
   const komunikat = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -30,6 +40,9 @@
   let zapis = $state.raw<Zapis>(PUSTY_ZAPIS);
   let bladOdczytu = $state<string | null>(null);
   let bladZapisu = $state<string | null>(null);
+  /** Wczytana z pliku kopia, która czeka na zgodę na zastąpienie danych. */
+  let doWczytania = $state.raw<Zapis | null>(null);
+  let bladKopii = $state<string | null>(null);
 
   try {
     zapis = wczytaj(localStorage);
@@ -54,6 +67,8 @@
 
   function zmianaAdresu() {
     nowy = null;
+    doWczytania = null;
+    bladKopii = null;
     if (przebieg && location.hash !== '#trening') {
       location.hash = 'trening';
       pytanie = true;
@@ -112,7 +127,9 @@
   }
 
   function zapisz(sesja: Sesja) {
-    if (utrwal('sesji', () => dopiszSesje(localStorage, sesja))) opusc('#historia');
+    if (!utrwal('sesji', () => dopiszSesje(localStorage, sesja))) return;
+    chronDane();
+    opusc('#historia');
   }
 
   function odrzuc() {
@@ -120,6 +137,39 @@
       zapis.wToku === null || utrwal('odrzucenia', () => zmienZapis(localStorage, { wToku: null }));
     if (udane) opusc('#start');
     else pytanie = false;
+  }
+
+  function zapiszKopie() {
+    const teraz = new Date();
+    bladKopii = null;
+    // Najpierw data, żeby była też w pliku i wróciła razem z nim.
+    if (!utrwal('daty kopii', () => zmienZapis(localStorage, { kopia: teraz.toISOString() }))) {
+      return;
+    }
+    pobierzPlik(nazwaKopii(teraz), trescKopii(zapis));
+  }
+
+  function odlozKopie() {
+    utrwal('odłożenia kopii', () =>
+      zmienZapis(localStorage, { kopiaOdlozona: new Date().toISOString() }),
+    );
+  }
+
+  async function wybranoKopie(plik: File) {
+    bladKopii = null;
+    try {
+      doWczytania = zKopii(await plik.text());
+    } catch (e) {
+      bladKopii = `Nie udało się wczytać pliku „${plik.name}”: ${komunikat(e)}. Dane na telefonie zostają bez zmian.`;
+    }
+  }
+
+  function wczytajKopie() {
+    const kopia = doWczytania;
+    doWczytania = null;
+    if (kopia && utrwal('wczytanej kopii', () => zastapZapis(localStorage, kopia))) {
+      bladOdczytu = null;
+    }
   }
 
   function zacznijNowy(coZPrzerwanym: 'zapisz' | 'odrzuc') {
@@ -154,9 +204,16 @@
     <p class="karta" role="alert">{bladZapisu}</p>
   {/if}
   {#if ekran === 'start'}
-    <Start treningi={TRENINGI} sesje={zapis.sesje} wToku={zapis.wToku} onwroc={wroc} />
+    <Start treningi={TRENINGI} {zapis} onwroc={wroc} onkopia={zapiszKopie} onpozniej={odlozKopie} />
   {:else if ekran === 'historia'}
-    <Historia sesje={zapis.sesje} blad={bladOdczytu !== null} />
+    <Historia
+      sesje={zapis.sesje}
+      kopia={zapis.kopia}
+      blad={bladOdczytu !== null}
+      {bladKopii}
+      onzapisz={zapiszKopie}
+      onwczytaj={wybranoKopie}
+    />
   {:else if wybrany && ekran === 'szczegoly'}
     <Szczegoly trening={wybrany} onstart={() => start(wybrany)} />
   {:else if przebieg && ekran === 'trening'}
@@ -219,5 +276,21 @@
     <button class="przycisk" onclick={() => zacznijNowy('odrzuc')}>
       Odrzuć go i zacznij nowy
     </button>
+  </Pytanie>
+{/if}
+
+{#if doWczytania}
+  {const wKopii = $derived(liczbaSlowo(doWczytania?.sesje.length ?? 0, TRENINGI_ODMIANA))}
+  {const naTelefonie = $derived(liczbaSlowo(zapis.sesje.length, TRENINGI_ODMIANA))}
+  <Pytanie
+    tytul="Wczytać kopię?"
+    opis={bladOdczytu
+      ? `W kopii: ${wKopii}. Zastąpi zapis na telefonie, którego nie da się odczytać.`
+      : `Na telefonie: ${naTelefonie}${zapis.wToku ? ' i jeden przerwany' : ''}, w kopii: ${wKopii}. ` +
+        'Kopia zastąpi wszystko, co jest teraz w aplikacji.'}
+    onwroc={() => (doWczytania = null)}
+  >
+    <button class="przycisk przycisk-glowny" onclick={wczytajKopie}>Wczytaj kopię</button>
+    <button class="przycisk" onclick={() => (doWczytania = null)}>Zostaw, jak jest</button>
   </Pytanie>
 {/if}
