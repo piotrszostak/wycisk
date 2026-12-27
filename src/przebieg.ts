@@ -1,47 +1,111 @@
 import { element } from './lista';
 import type { Trening } from './treningi';
-import type { Sesja } from './zapis';
+import type { Seria, Sesja, WToku } from './zapis';
 
-/** Trening w toku. Czasy to milisekundy z zegara (Date.now()), więc przerwa liczy się też w tle. */
+/** Trening w toku. Czasy to milisekundy z zegara (Date.now()), więc odliczanie działa też w tle. */
 export type Przebieg = {
   trening: Trening;
-  faza: 'seria' | 'przerwa' | 'koniec';
+  /** Przygotowanie to chwila na ustawienie się przed serią na czas. */
+  faza: 'przygotowanie' | 'seria' | 'przerwa' | 'koniec';
   /** Numery od zera. W czasie przerwy wskazują już następną serię. */
   cwiczenie: number;
   seria: number;
-  powtorzenia: number;
-  /** Powtórzenia zrobionych serii, osobno dla każdego ćwiczenia. */
-  wykonane: number[][];
+  /** Powtórzenia bieżącej serii, a w ćwiczeniu na czas jej sekundy z planu. */
+  ile: number;
+  /** Ciężar jednego hantla, osobno dla każdego ćwiczenia; puste bez hantli. */
+  ciezary: (number | null)[];
+  /** Zrobione serie, osobno dla każdego ćwiczenia. */
+  wykonane: Seria[][];
   poczatek: number;
   koniec: number | null;
+  /** Od kiedy liczy się czas treningu po ostatnim otwarciu i ile uzbierało się wcześniej. */
+  od: number;
+  wczesniej: number;
   fazaOd: number;
-  /** Puste także wtedy, gdy przerwa jest zatrzymana. */
-  koniecPrzerwy: number | null;
-  /** Ile milisekund przerwy zostało w chwili zatrzymania; puste, gdy nic nie jest zatrzymane. */
-  pauzaPrzerwy: number | null;
+  /** Koniec odliczania. Puste, gdy nic się nie odlicza albo odliczanie jest zatrzymane. */
+  doKiedy: number | null;
+  /** Ile milisekund zostało w chwili zatrzymania; puste, gdy nic nie jest zatrzymane. */
+  pauza: number | null;
 };
 
 // Ten sam przycisk kończy serię i zatrzymuje przerwę, więc drugie stuknięcie tuż po zmianie to pomyłka.
 const PODWOJNE_STUKNIECIE = 600;
+export const PRZYGOTOWANIE = 5_000;
+const PIERWSZY_CIEZAR = 5;
+const NAJWIEKSZY_CIEZAR = 60;
 
-export function rozpocznij(trening: Trening, teraz: number): Przebieg {
+export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: number): Przebieg {
+  return ustawSerie(
+    {
+      trening,
+      faza: 'seria',
+      cwiczenie: 0,
+      seria: 0,
+      ile: 0,
+      ciezary: trening.cwiczenia.map((c) => (c.hantle === 0 ? null : ostatniCiezar(sesje, c.id))),
+      wykonane: trening.cwiczenia.map(() => []),
+      poczatek: teraz,
+      koniec: null,
+      od: teraz,
+      wczesniej: 0,
+      fazaOd: teraz,
+      doKiedy: null,
+      pauza: null,
+    },
+    teraz,
+  );
+}
+
+function ostatniCiezar(sesje: readonly Sesja[], id: string): number {
+  for (const sesja of sesje) {
+    const kg = sesja.cwiczenia.find((c) => c.cwiczenieId === id)?.serie.at(-1)?.kg;
+    if (kg != null) return kg;
+  }
+  return PIERWSZY_CIEZAR;
+}
+
+/** Wskazuje pierwszą niezrobioną serię; gdy takiej nie ma, zwraca null. */
+function nastepnaSeria(p: Przebieg): Przebieg | null {
+  const cwiczenie = p.trening.cwiczenia.findIndex(
+    (c, i) => element(p.wykonane, i).length < c.serie,
+  );
+  if (cwiczenie === -1) return null;
   return {
-    trening,
-    faza: 'seria',
-    cwiczenie: 0,
-    seria: 0,
-    powtorzenia: element(trening.cwiczenia, 0).powtorzenia,
-    wykonane: trening.cwiczenia.map(() => []),
-    poczatek: teraz,
-    koniec: null,
-    fazaOd: teraz,
-    koniecPrzerwy: null,
-    pauzaPrzerwy: null,
+    ...p,
+    cwiczenie,
+    seria: element(p.wykonane, cwiczenie).length,
+    ile: element(p.trening.cwiczenia, cwiczenie).ile,
   };
 }
 
+function ustawSerie(p: Przebieg, teraz: number): Przebieg {
+  const nastepna = nastepnaSeria(p);
+  return nastepna ? poPrzerwie(nastepna, teraz) : zakoncz(p, teraz);
+}
+
+function naCzas(p: Przebieg): boolean {
+  return element(p.trening.cwiczenia, p.cwiczenie).rodzaj === 'czas';
+}
+
+function odliczaj(p: Przebieg, faza: Przebieg['faza'], ms: number | null, teraz: number): Przebieg {
+  return { ...p, faza, fazaOd: teraz, doKiedy: ms === null ? null : teraz + ms, pauza: null };
+}
+
+function poPrzerwie(p: Przebieg, teraz: number): Przebieg {
+  return naCzas(p)
+    ? odliczaj(p, 'przygotowanie', PRZYGOTOWANIE, teraz)
+    : odliczaj(p, 'seria', null, teraz);
+}
+
 export function zmienPowtorzenia(p: Przebieg, zmiana: number): Przebieg {
-  return { ...p, powtorzenia: Math.min(99, Math.max(1, p.powtorzenia + zmiana)) };
+  return { ...p, ile: Math.min(99, Math.max(1, p.ile + zmiana)) };
+}
+
+export function zmienCiezar(p: Przebieg, zmiana: number): Przebieg {
+  const kg = element(p.ciezary, p.cwiczenie);
+  if (kg === null) return p;
+  const nowy = Math.min(NAJWIEKSZY_CIEZAR, Math.max(1, kg + zmiana));
+  return { ...p, ciezary: p.ciezary.map((c, i) => (i === p.cwiczenie ? nowy : c)) };
 }
 
 function podwojneStukniecie(p: Przebieg, teraz: number): boolean {
@@ -52,65 +116,95 @@ function podwojneStukniecie(p: Przebieg, teraz: number): boolean {
 
 export function zakonczSerie(p: Przebieg, teraz: number): Przebieg {
   if (p.faza !== 'seria' || podwojneStukniecie(p, teraz)) return p;
-  const wykonane = p.wykonane.map((serie, i) =>
-    i === p.cwiczenie ? [...serie, p.powtorzenia] : serie,
-  );
-  const ostatniaWCwiczeniu = p.seria + 1 >= element(p.trening.cwiczenia, p.cwiczenie).serie;
-  const cwiczenie = ostatniaWCwiczeniu ? p.cwiczenie + 1 : p.cwiczenie;
-  if (cwiczenie >= p.trening.cwiczenia.length) return zakoncz({ ...p, wykonane }, teraz);
-  return {
-    ...p,
-    wykonane,
-    faza: 'przerwa',
-    cwiczenie,
-    seria: ostatniaWCwiczeniu ? 0 : p.seria + 1,
-    powtorzenia: element(p.trening.cwiczenia, cwiczenie).powtorzenia,
-    fazaOd: teraz,
-    koniecPrzerwy: teraz + p.trening.przerwa * 1000,
-  };
+  const ile = naCzas(p) ? Math.max(1, p.ile - Math.round(zostalo(p, teraz) / 1000)) : p.ile;
+  return zapiszSerie(p, ile, teraz);
 }
 
-export function minelaPrzerwa(p: Przebieg, teraz: number): Przebieg {
-  if (p.koniecPrzerwy === null || teraz < p.koniecPrzerwy) return p;
-  return zacznijSerie(p, teraz);
+function zapiszSerie(p: Przebieg, ile: number, teraz: number): Przebieg {
+  const seria: Seria = { ile, kg: element(p.ciezary, p.cwiczenie) };
+  const wykonane = p.wykonane.map((serie, i) => (i === p.cwiczenie ? [...serie, seria] : serie));
+  const nastepna = nastepnaSeria({ ...p, wykonane });
+  if (!nastepna) return zakoncz({ ...p, wykonane }, teraz);
+  return odliczaj(nastepna, 'przerwa', p.trening.przerwa * 1000, teraz);
 }
 
-export function zostaloPrzerwy(p: Przebieg, teraz: number): number {
-  return p.pauzaPrzerwy ?? Math.max(0, (p.koniecPrzerwy ?? 0) - teraz);
+/** Następna faza, gdy odliczanie się skończyło. Rusza od teraz, a nie od chwili końca odliczania:
+    inaczej po długim czasie w tle zaliczyłaby się seria, której nikt nie zrobił. */
+export function uplynelo(p: Przebieg, teraz: number): Przebieg {
+  if (p.doKiedy === null || teraz < p.doKiedy) return p;
+  if (p.faza === 'seria') return zapiszSerie(p, p.ile, teraz);
+  return nastepnaFaza(p, teraz);
+}
+
+function nastepnaFaza(p: Przebieg, teraz: number): Przebieg {
+  return p.faza === 'przygotowanie'
+    ? odliczaj(p, 'seria', p.ile * 1000, teraz)
+    : poPrzerwie(p, teraz);
+}
+
+export function zostalo(p: Przebieg, teraz: number): number {
+  return p.pauza ?? Math.max(0, (p.doKiedy ?? 0) - teraz);
 }
 
 export function przelaczPauze(p: Przebieg, teraz: number): Przebieg {
-  if (p.faza !== 'przerwa' || podwojneStukniecie(p, teraz)) return p;
-  if (p.pauzaPrzerwy !== null) {
-    return { ...p, koniecPrzerwy: teraz + p.pauzaPrzerwy, pauzaPrzerwy: null };
-  }
-  const zostalo = zostaloPrzerwy(p, teraz);
-  if (zostalo === 0) return zacznijSerie(p, teraz);
-  return { ...p, koniecPrzerwy: null, pauzaPrzerwy: zostalo };
+  if (podwojneStukniecie(p, teraz)) return p;
+  if (p.pauza !== null) return { ...p, doKiedy: teraz + p.pauza, pauza: null };
+  if (p.doKiedy === null) return p;
+  if (teraz >= p.doKiedy) return uplynelo(p, teraz);
+  return { ...p, doKiedy: null, pauza: zostalo(p, teraz) };
 }
 
-export function pominPrzerwe(p: Przebieg, teraz: number): Przebieg {
-  if (p.faza !== 'przerwa' || podwojneStukniecie(p, teraz)) return p;
-  return zacznijSerie(p, teraz);
-}
-
-function zacznijSerie(p: Przebieg, teraz: number): Przebieg {
-  return { ...p, faza: 'seria', fazaOd: teraz, koniecPrzerwy: null, pauzaPrzerwy: null };
+/** Kończy przerwę albo przygotowanie przed czasem. */
+export function pomin(p: Przebieg, teraz: number): Przebieg {
+  if ((p.faza !== 'przerwa' && p.faza !== 'przygotowanie') || podwojneStukniecie(p, teraz))
+    return p;
+  return nastepnaFaza(p, teraz);
 }
 
 export function zakoncz(p: Przebieg, teraz: number): Przebieg {
+  return { ...odliczaj(p, 'koniec', null, teraz), koniec: Math.max(p.poczatek, teraz) };
+}
+
+export function zrobioneSerie(p: Pick<Przebieg, 'wykonane'>): number {
+  return p.wykonane.reduce((suma, serie) => suma + serie.length, 0);
+}
+
+/** Czas treningu w milisekundach, bez czasu, gdy aplikacja była zamknięta. */
+export function trwanie(p: Przebieg, teraz: number): number {
+  return p.wczesniej + Math.max(0, (p.koniec ?? teraz) - p.od);
+}
+
+export function doZapisu(p: Przebieg, teraz: number): WToku {
   return {
-    ...p,
-    faza: 'koniec',
-    fazaOd: teraz,
-    koniec: Math.max(p.poczatek, teraz),
-    koniecPrzerwy: null,
-    pauzaPrzerwy: null,
+    trening: p.trening,
+    poczatek: new Date(p.poczatek).toISOString(),
+    zapisano: new Date(p.koniec ?? teraz).toISOString(),
+    sekundy: Math.round(trwanie(p, teraz) / 1000),
+    ciezary: p.ciezary,
+    wykonane: p.wykonane,
   };
 }
 
-export function zrobioneSerie(p: Przebieg): number {
-  return p.wykonane.reduce((suma, serie) => suma + serie.length, 0);
+export function wznow(w: WToku, teraz: number): Przebieg {
+  const wszystkie = w.trening.cwiczenia.every((c, i) => element(w.wykonane, i).length >= c.serie);
+  // Zrobiony do końca, ale niezapisany trening skończył się wtedy, a nie w chwili powrotu.
+  const od = wszystkie ? Date.parse(w.zapisano) : teraz;
+  return ustawSerie(
+    {
+      ...rozpocznij(w.trening, [], od),
+      ciezary: w.ciezary,
+      wykonane: w.wykonane,
+      poczatek: Date.parse(w.poczatek),
+      wczesniej: w.sekundy * 1000,
+    },
+    od,
+  );
+}
+
+/** Sesja z przerwanego treningu, do którego użytkownik już nie wraca. */
+export function sesjaZPrzerwanego(w: WToku): Sesja {
+  const kiedy = Date.parse(w.zapisano);
+  return sesjaZPrzebiegu(zakoncz(wznow(w, kiedy), kiedy), null, '');
 }
 
 export function sesjaZPrzebiegu(p: Przebieg, trudnosc: number | null, notatka: string): Sesja {
@@ -120,14 +214,16 @@ export function sesjaZPrzebiegu(p: Przebieg, trudnosc: number | null, notatka: s
     nazwa: p.trening.nazwa,
     poczatek: new Date(p.poczatek).toISOString(),
     koniec: new Date(p.koniec).toISOString(),
+    sekundy: Math.round(trwanie(p, p.koniec) / 1000),
     trudnosc,
     notatka: notatka.trim(),
     cwiczenia: p.trening.cwiczenia.map((c, i) => ({
       cwiczenieId: c.id,
       nazwa: c.nazwa,
       rodzaj: c.rodzaj,
-      plan: { serie: c.serie, powtorzenia: c.powtorzenia },
-      serie: element(p.wykonane, i).map((powtorzenia) => ({ powtorzenia })),
+      hantle: c.hantle,
+      plan: { serie: c.serie, ile: c.ile },
+      serie: element(p.wykonane, i),
     })),
   };
 }

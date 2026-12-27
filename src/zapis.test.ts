@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dopiszSesje, KLUCZ, wczytajSesje, type Sesja } from './zapis';
+import { dopiszSesje, KLUCZ, wczytaj, zmienZapis, type Sesja, type WToku } from './zapis';
 
 class Pamiec {
   dane = new Map<string, string>();
@@ -24,6 +24,7 @@ function sesja(poczatek: string): Sesja {
     nazwa: 'Próbny',
     poczatek,
     koniec: poczatek,
+    sekundy: 0,
     trudnosc: 5,
     notatka: '',
     cwiczenia: [],
@@ -31,23 +32,99 @@ function sesja(poczatek: string): Sesja {
 }
 
 test('pusta pamięć to pusta historia', () => {
-  expect(wczytajSesje(new Pamiec())).toEqual([]);
+  expect(wczytaj(new Pamiec())).toEqual({ wersja: 2, sesje: [], wToku: null, dzwiek: true });
 });
 
 test('zapis w wersji 1 dalej się wczytuje', () => {
   const pamiec = new Pamiec();
   pamiec.setItem(KLUCZ, ZAPIS_1);
-  const sesje = wczytajSesje(pamiec);
-  expect(sesje).toHaveLength(1);
-  expect(sesje[0]?.nazwa).toBe('Całe ciało 15');
-  expect(sesje[0]?.cwiczenia[0]?.serie).toEqual([{ powtorzenia: 10 }, { powtorzenia: 8 }]);
+  expect(wczytaj(pamiec)).toEqual({
+    wersja: 2,
+    sesje: [
+      {
+        treningId: 'cale-cialo-15',
+        nazwa: 'Całe ciało 15',
+        poczatek: '2026-12-27T17:02:00.000Z',
+        koniec: '2026-12-27T17:16:00.000Z',
+        sekundy: 840,
+        trudnosc: null,
+        notatka: '',
+        cwiczenia: [
+          {
+            cwiczenieId: 'przysiad',
+            nazwa: 'Przysiad',
+            rodzaj: 'powtorzenia',
+            hantle: 0,
+            plan: { serie: 3, ile: 10 },
+            serie: [
+              { ile: 10, kg: null },
+              { ile: 8, kg: null },
+            ],
+          },
+        ],
+      },
+    ],
+    wToku: null,
+    dzwiek: true,
+  });
+  // Samo wczytanie niczego nie zmienia na telefonie.
+  expect(pamiec.getItem(KLUCZ)).toBe(ZAPIS_1);
+});
+
+// Stały przykład zapisu w wersji 2. Nie zmieniaj go.
+const ZAPIS_2 =
+  '{"wersja":2,"sesje":[{"treningId":"nogi-i-posladki","nazwa":"Nogi i pośladki",' +
+  '"poczatek":"2026-12-27T18:00:00.000Z","koniec":"2026-12-27T18:20:00.000Z","sekundy":1140,' +
+  '"trudnosc":7,"notatka":"","cwiczenia":[{"cwiczenieId":"przysiad-z-hantlami",' +
+  '"nazwa":"Przysiad z hantlami","rodzaj":"powtorzenia","hantle":2,"plan":{"serie":3,"ile":12},' +
+  '"serie":[{"ile":12,"kg":6}]},{"cwiczenieId":"krzeselko","nazwa":"Krzesełko przy ścianie",' +
+  '"rodzaj":"czas","hantle":0,"plan":{"serie":3,"ile":30},"serie":[{"ile":22,"kg":null}]}]}],' +
+  '"wToku":null,"dzwiek":false}';
+
+test('zapis w wersji 2 dalej się wczytuje', () => {
+  const pamiec = new Pamiec();
+  pamiec.setItem(KLUCZ, ZAPIS_2);
+  expect(wczytaj(pamiec)).toEqual(JSON.parse(ZAPIS_2));
+});
+
+const W_TOKU: WToku = {
+  trening: {
+    id: 'probny',
+    nazwa: 'Próbny',
+    partia: '',
+    sprzet: '',
+    poziom: '',
+    przerwa: 30,
+    cwiczenia: [],
+  },
+  poczatek: '2026-12-27T10:00:00.000Z',
+  zapisano: '2026-12-27T10:05:00.000Z',
+  sekundy: 300,
+  ciezary: [],
+  wykonane: [],
+};
+
+test('trening w toku i wyłącznik dźwięku nie ruszają historii', () => {
+  const pamiec = new Pamiec();
+  pamiec.setItem(KLUCZ, ZAPIS_1);
+  zmienZapis(pamiec, { wToku: W_TOKU });
+  zmienZapis(pamiec, { dzwiek: false });
+  expect(wczytaj(pamiec)).toMatchObject({ wToku: W_TOKU, dzwiek: false });
+  expect(wczytaj(pamiec).sesje).toHaveLength(1);
+});
+
+test('dopisanie sesji usuwa trening w toku', () => {
+  const pamiec = new Pamiec();
+  zmienZapis(pamiec, { wToku: W_TOKU });
+  dopiszSesje(pamiec, sesja('2026-12-27T10:00:00.000Z'));
+  expect(wczytaj(pamiec).wToku).toBeNull();
 });
 
 test('dopisana sesja jest pierwsza po ponownym wczytaniu', () => {
   const pamiec = new Pamiec();
   dopiszSesje(pamiec, sesja('2026-12-26T10:00:00.000Z'));
   dopiszSesje(pamiec, sesja('2026-12-27T10:00:00.000Z'));
-  expect(wczytajSesje(pamiec).map((s) => s.poczatek)).toEqual([
+  expect(wczytaj(pamiec).sesje.map((s) => s.poczatek)).toEqual([
     '2026-12-27T10:00:00.000Z',
     '2026-12-26T10:00:00.000Z',
   ]);
@@ -55,13 +132,13 @@ test('dopisana sesja jest pierwsza po ponownym wczytaniu', () => {
 
 test.each([
   ['uszkodzony tekst', '{"wersja":1,'],
-  ['nowsza wersja zapisu', '{"wersja":2,"sesje":[]}'],
+  ['nowsza wersja zapisu', '{"wersja":3,"sesje":[]}'],
   ['brak listy sesji', '{"wersja":1}'],
   ['nie obiekt', 'null'],
 ])('%s: błąd zamiast pustej historii, a dopisanie niczego nie nadpisuje', (_, tekst) => {
   const pamiec = new Pamiec();
   pamiec.setItem(KLUCZ, tekst);
-  expect(() => wczytajSesje(pamiec)).toThrow();
+  expect(() => wczytaj(pamiec)).toThrow();
   expect(() => dopiszSesje(pamiec, sesja('2026-12-27T10:00:00.000Z'))).toThrow();
   expect(pamiec.getItem(KLUCZ)).toBe(tekst);
 });

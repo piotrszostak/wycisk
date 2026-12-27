@@ -1,6 +1,6 @@
 <script lang="ts">
   import { sesjaZPrzebiegu, type Przebieg } from './przebieg';
-  import { czas, czasSesji, godzina, serieSesji } from './teksty';
+  import { ciezar, czas, godzina, serieSesji, wynikSerii } from './teksty';
   import { liczbaSerii } from './treningi';
   import type { Sesja } from './zapis';
 
@@ -38,7 +38,7 @@
 <div class="kafelki">
   <div class="kafelek">
     <div class="podpis przygaszony">Czas</div>
-    <div class="liczba">{czas(czasSesji(sesja))}</div>
+    <div class="liczba">{czas(sesja.sekundy * 1000)}</div>
   </div>
   <div class="kafelek">
     <div class="podpis przygaszony">Serie</div>
@@ -51,9 +51,15 @@
 <ul class="kafelek lista">
   {#each sesja.cwiczenia as c (c.cwiczenieId)}
     <li>
-      <span>{c.nazwa}</span>
+      {const kilogramy = $derived(c.serie.flatMap((s) => s.kg ?? []))}
+      <div>
+        {c.nazwa}
+        {#if kilogramy.length > 0}
+          <div class="podpis przygaszony">{ciezar(c.hantle, kilogramy)}</div>
+        {/if}
+      </div>
       {#if c.serie.length > 0}
-        <span class="wynik">{c.serie.map((s) => s.powtorzenia).join(' · ')}</span>
+        <span class="wynik">{wynikSerii(c)}</span>
       {:else}
         <span class="przygaszony">pominięte</span>
       {/if}

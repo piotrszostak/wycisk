@@ -3,15 +3,19 @@
   import Ludzik from './Ludzik.svelte';
   import { element } from './lista';
   import {
-    minelaPrzerwa,
-    pominPrzerwe,
+    pomin,
+    PRZYGOTOWANIE,
     przelaczPauze,
+    trwanie,
+    uplynelo,
     zakonczSerie,
+    zmienCiezar,
     zmienPowtorzenia,
-    zostaloPrzerwy,
+    zostalo,
     type Przebieg,
   } from './przebieg';
-  import { czas } from './teksty';
+  import Pytanie from './Pytanie.svelte';
+  import { ciezar, czas, dawka } from './teksty';
 
   type Props = { przebieg: Przebieg; onzmiana: (p: Przebieg) => void; onzakoncz: () => void };
   let { przebieg: p, onzmiana, onzakoncz }: Props = $props();
@@ -22,7 +26,7 @@
   $effect(() => {
     const zegar = setInterval(() => {
       teraz = Date.now();
-      const nowy = minelaPrzerwa(p, teraz);
+      const nowy = uplynelo(p, teraz);
       if (nowy !== p) onzmiana(nowy);
     }, 200);
     return () => clearInterval(zegar);
@@ -31,8 +35,19 @@
   const cwiczenia = $derived(p.trening.cwiczenia);
   const cwiczenie = $derived(element(cwiczenia, p.cwiczenie));
   const przerwa = $derived(p.faza === 'przerwa');
-  const pauza = $derived(p.pauzaPrzerwy !== null);
-  const zostalo = $derived(zostaloPrzerwy(p, teraz));
+  const pauza = $derived(p.pauza !== null);
+  const odliczanie = $derived(pauza || p.doKiedy !== null);
+  const reszta = $derived(zostalo(p, teraz));
+  const kg = $derived(element(p.ciezary, p.cwiczenie));
+  const okno = $derived(
+    {
+      przerwa: { calosc: p.trening.przerwa, podpis: 'przerwa', nazwa: 'przerwę' },
+      przygotowanie: { calosc: PRZYGOTOWANIE / 1000, podpis: 'przygotuj się', nazwa: 'odliczanie' },
+      seria: { calosc: p.ile, podpis: `z ${czas(p.ile * 1000)}`, nazwa: 'serię' },
+      koniec: { calosc: 1, podpis: '', nazwa: '' },
+    }[p.faza],
+  );
+  let zmianaCiezaru = $state(false);
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
@@ -41,17 +56,17 @@
       return { ...cwiczenie, opis: `seria ${p.seria + 2} z ${cwiczenie.serie}` };
     }
     const nowe = cwiczenia[p.cwiczenie + 1];
-    return nowe ? { ...nowe, opis: `${nowe.serie} × ${nowe.powtorzenia}` } : null;
+    return nowe ? { ...nowe, opis: `${nowe.serie} × ${dawka(nowe)}` } : null;
   });
 
   function srodkowy() {
     teraz = Date.now();
-    onzmiana(przerwa ? przelaczPauze(p, teraz) : zakonczSerie(p, teraz));
+    onzmiana(odliczanie ? przelaczPauze(p, teraz) : zakonczSerie(p, teraz));
   }
 
-  function pomin() {
+  function dalej() {
     teraz = Date.now();
-    onzmiana(pominPrzerwe(p, teraz));
+    onzmiana(p.faza === 'seria' ? zakonczSerie(p, teraz) : pomin(p, teraz));
   }
 </script>
 
@@ -66,7 +81,7 @@
     <div class="nazwa">{p.trening.nazwa}</div>
   </div>
   <div class="minuty przygaszony" title="Czas treningu">
-    {Math.max(0, Math.floor((teraz - p.poczatek) / 60_000))}′
+    {Math.floor(trwanie(p, teraz) / 60_000)}′
   </div>
 </header>
 
@@ -82,11 +97,26 @@
 
 <div>
   <h1>{cwiczenie.nazwa}</h1>
-  <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
+  <div class="pod-nazwa">
+    {#if kg !== null}
+      <button
+        class="ciezar"
+        aria-label="Ciężar: {ciezar(cwiczenie.hantle, [kg])}, zmień"
+        onclick={() => (zmianaCiezaru = true)}
+      >
+        <span>{ciezar(cwiczenie.hantle, [kg])}</span>
+      </button>
+    {/if}
+    <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
+  </div>
 </div>
 
 <p class="tylko-czytnik" role="status">
-  {przerwa ? `${pauza ? 'Przerwa zatrzymana' : 'Przerwa'}. ${napisSerii}` : napisSerii}
+  {pauza ? 'Zatrzymane. ' : ''}{przerwa
+    ? 'Przerwa. '
+    : p.faza === 'przygotowanie'
+      ? 'Przygotuj się. '
+      : ''}{napisSerii}
 </p>
 
 <div class="seria" aria-hidden="true">
@@ -94,14 +124,18 @@
   <div class="postep">
     {#each { length: cwiczenie.serie }, i (i)}
       <div
-        class={{ zrobione: i < p.seria, trwa: i === p.seria, pulsuje: i === p.seria && przerwa }}
+        class={{
+          zrobione: i < p.seria,
+          trwa: i === p.seria,
+          pulsuje: i === p.seria && p.faza !== 'seria',
+        }}
       ></div>
     {/each}
   </div>
 </div>
 
 <div class="licznik">
-  {#if przerwa}
+  {#if odliczanie}
     <div class="kolo">
       <svg viewBox="0 0 176 176" aria-hidden="true">
         <circle cx="88" cy="88" r="78" stroke="var(--kolor-pasek)" />
@@ -112,11 +146,11 @@
           stroke="var(--kolor-akcent)"
           stroke-linecap="round"
           stroke-dasharray={OBWOD}
-          stroke-dashoffset={OBWOD * (1 - zostalo / (p.trening.przerwa * 1000))}
+          stroke-dashoffset={OBWOD * (1 - reszta / (okno.calosc * 1000))}
         />
       </svg>
-      <div class="liczba" role="timer">{czas(Math.ceil(zostalo / 1000) * 1000)}</div>
-      <div class="podpis przygaszony">{pauza ? 'pauza' : 'przerwa'}</div>
+      <div class="liczba" role="timer">{czas(Math.ceil(reszta / 1000) * 1000)}</div>
+      <div class="podpis przygaszony">{pauza ? 'pauza' : okno.podpis}</div>
     </div>
   {:else}
     <button
@@ -127,8 +161,8 @@
       <Ikona nazwa="minus" rozmiar={24} />
     </button>
     <div class="powtorzenia">
-      <div class="liczba" aria-live="polite">{p.powtorzenia}</div>
-      <div class="podpis przygaszony">z {cwiczenie.powtorzenia} powtórzeń</div>
+      <div class="liczba" aria-live="polite">{p.ile}</div>
+      <div class="podpis przygaszony">z {cwiczenie.ile} powtórzeń</div>
     </div>
     <button
       class="przycisk-kolo zmiana"
@@ -143,27 +177,30 @@
 <div class="sterowanie">
   <button
     class="srodkowy"
-    aria-label={przerwa ? (pauza ? 'Wznów przerwę' : 'Zatrzymaj przerwę') : undefined}
+    aria-label={odliczanie ? `${pauza ? 'Wznów' : 'Zatrzymaj'} ${okno.nazwa}` : undefined}
     onclick={srodkowy}
   >
     <span class="tarcza">
-      <Ikona nazwa={przerwa ? (pauza ? 'graj' : 'pauza') : 'zrobione'} rozmiar={32} />
+      <Ikona nazwa={odliczanie ? (pauza ? 'graj' : 'pauza') : 'zrobione'} rozmiar={32} />
     </span>
-    {#if !przerwa}<span class="napis">Zrobione</span>{/if}
+    {#if !odliczanie}<span class="napis">Zrobione</span>{/if}
   </button>
-  {#if przerwa}
-    <button class="srodkowy napis" onclick={pomin}>Pomiń przerwę</button>
+  {#if odliczanie}
+    <button class="srodkowy napis" onclick={dalej}>
+      {p.faza === 'seria' ? 'Zakończ' : 'Pomiń'}
+      {okno.nazwa}
+    </button>
   {/if}
 </div>
 
 <div class="kafelek nastepne">
   {#if potem}
     <div class="miniatura"><Ludzik id={potem.id} /></div>
-    <div>
+    <div class="opis-nastepnego">
       <div class="podpis przygaszony">
         {przerwa ? 'Po tej serii' : `Następne: przerwa ${czas(p.trening.przerwa * 1000)}, potem`}
       </div>
-      <div class="nazwa">{potem.nazwa} · {potem.opis}</div>
+      <div class="nazwa potem"><span>{potem.nazwa}</span> · {potem.opis}</div>
     </div>
   {:else}
     <div>
@@ -172,6 +209,33 @@
     </div>
   {/if}
 </div>
+
+{#if zmianaCiezaru && kg !== null}
+  <Pytanie
+    tytul={cwiczenie.hantle === 2 ? 'Ciężar jednego hantla' : 'Ciężar hantla'}
+    opis={cwiczenie.nazwa}
+    onwroc={() => (zmianaCiezaru = false)}
+  >
+    <div class="kilogramy">
+      <button
+        class="przycisk-kolo zmiana"
+        aria-label="Odejmij kilogram"
+        onclick={() => onzmiana(zmienCiezar(p, -1))}
+      >
+        <Ikona nazwa="minus" rozmiar={24} />
+      </button>
+      <div class="liczba" aria-live="polite">{kg} <span class="przygaszony">kg</span></div>
+      <button
+        class="przycisk-kolo zmiana"
+        aria-label="Dodaj kilogram"
+        onclick={() => onzmiana(zmienCiezar(p, 1))}
+      >
+        <Ikona nazwa="plus" rozmiar={24} />
+      </button>
+    </div>
+    <button class="przycisk przycisk-glowny" onclick={() => (zmianaCiezaru = false)}>Gotowe</button>
+  </Pytanie>
+{/if}
 
 <style>
   header {
@@ -251,15 +315,64 @@
     padding: var(--odstep-xs);
   }
 
+  /* Najdłuższe nazwy mieszczą się w jednym wierszu także na ekranie 360 px. */
   h1 {
-    font-size: 28px;
+    font-size: clamp(22px, 7vw, 28px);
     font-weight: 700;
     line-height: 1.1;
   }
 
+  .pod-nazwa {
+    margin-top: var(--odstep-s);
+    display: flex;
+    align-items: center;
+    gap: var(--odstep-s);
+  }
+
   .wskazowka {
-    margin-top: var(--odstep-xs);
     font-size: 14px;
+  }
+
+  /* Pole dotyku ma 44 px, ale nie rozpycha ekranu: wystaje poza widoczny znaczek. */
+  .ciezar {
+    min-height: 44px;
+    margin-block: calc(-1 * var(--odstep-m));
+    padding: 0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    background: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .ciezar span {
+    padding: var(--odstep-xs) var(--odstep-m);
+    border-radius: var(--rog-kolo);
+    background: var(--kolor-pole);
+  }
+
+  .ciezar:active {
+    opacity: 0.75;
+  }
+
+  .kilogramy {
+    margin-bottom: var(--odstep-m);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .kilogramy .zmiana {
+    background: var(--kolor-pole);
+  }
+
+  .kilogramy .liczba {
+    font-size: 48px;
+  }
+
+  .kilogramy .liczba span {
+    font-size: 18px;
   }
 
   .seria {
@@ -382,6 +495,21 @@
     display: flex;
     align-items: center;
     gap: var(--odstep-m);
+  }
+
+  .opis-nastepnego {
+    min-width: 0;
+  }
+
+  .potem {
+    display: flex;
+    gap: var(--odstep-xs);
+    white-space: nowrap;
+  }
+
+  .potem span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .miniatura {

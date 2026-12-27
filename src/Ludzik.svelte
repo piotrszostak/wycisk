@@ -48,6 +48,10 @@
   {#if ruch}
     <line x1="6" y1="188" x2="194" y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
   {/if}
+  {#if ludzik.sciana}
+    {const x = $derived(ludzik.sciana)}
+    <line x1={x} y1="20" x2={x} y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
+  {/if}
   {#each [1, 0] as strona (strona)}
     {const noga = $derived(element(cialo.nogi, strona))}
     {const stopa = $derived(noga[2])}
@@ -58,6 +62,11 @@
     </g>
   {/each}
   <polyline points={linia(cialo.tulow)} />
+  {#if ludzik.hantle}
+    {#each cialo.rece as [, , dlon], i (i)}
+      <rect class="hantel" x={dlon[0] - 10} y={dlon[1] - 5} width="20" height="10" rx="3" />
+    {/each}
+  {/if}
   <circle cx={cialo.glowa[0]} cy={cialo.glowa[1]} r="12" />
 </svg>
 
@@ -66,6 +75,12 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  .hantel {
+    fill: var(--kolor-akcent);
+    stroke: var(--kolor-akcent);
+    stroke-width: 3;
   }
 
   .dalsza {

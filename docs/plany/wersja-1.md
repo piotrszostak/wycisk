@@ -50,18 +50,18 @@ Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commi
 
 1. **Założenie projektu.** Użytkownik uruchamia `zaloz-projekt`, agent dopasowuje projekt. Osobne karty: narzędzie do ekranów i biblioteki. Ustalenia z tego planu trafiają do `docs/decyzje.md`.
 2. **Jeden trening od początku do końca.** (zrobione 2026-12-27) „Całe ciało 15”: Start → Szczegóły → Tryb treningu → Podsumowanie → wpis w Historii. *Sprawdzenie:* po zamknięciu i otwarciu strony wpis dalej jest.
-3. **Pełny Tryb treningu.** Ciężar, ćwiczenia na czas, pomijanie i cofanie, sygnał, niegasnący ekran, powrót do przerwanego treningu. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
+3. **Pełny Tryb treningu.** Drugi trening „Nogi i pośladki”, ciężar, ćwiczenia na czas, sygnał, niegasnący ekran, powrót do przerwanego treningu. Bez pomijania i cofania serii. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
+   - **Zaraz potem: 4 pozostałe gotowe treningi** z ludzikami, skład do zatwierdzenia (część kroku 5 przeniesiona przed krok 4).
 4. **Bez internetu i kopia danych.** Dodanie do ekranu telefonu, zapis i wczytanie kopii. *Sprawdzenie:* tryb samolotowy; kopia wczytana na pustej aplikacji. Od tego kroku można ćwiczyć z aplikacją na co dzień.
-5. **Biblioteka.** Skład 6 treningów do zatwierdzenia, potem ćwiczenia, ludziki i filtry. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
+5. **Biblioteka.** Lista ćwiczeń i treningów z filtrami; treningi są już po kroku 3. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
 6. **Kreator.** Nowy trening, zmiana gotowego, przestawianie, własne ćwiczenie. *Sprawdzenie:* ułożony trening da się przejść do końca.
 7. **Planer.** Tydzień, kopiowanie, szablony, dodanie do kalendarza. *Sprawdzenie:* wpis pojawia się w kalendarzu telefonu o dobrej godzinie.
 8. **Start i Historia w całości.** Seria tygodni, ten tydzień, wykres 8 tygodni, postęp ciężaru. *Sprawdzenie:* liczby policzone testami na stałych przykładach, także na przełomie roku.
 
 ## Do rozstrzygnięcia po drodze
 
-- Krok 3: co ile kilogramów zmienia się ciężar.
 - Krok 4: skąd telefon pobiera aplikację. Działanie bez internetu wymaga strony z bezpiecznym adresem (https), np. z darmowego hostingu.
-- Krok 5: dokładny skład pozostałych 5 treningów i lista ćwiczeń („Całe ciało 15” ustalone w kroku 2).
+- Po kroku 3: dokładny skład pozostałych 4 treningów i lista ćwiczeń.
 - Krok 8: czy „Objętość” liczy oba hantle, czy jeden.
 
 ## Poza wersją 1

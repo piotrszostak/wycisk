@@ -1,9 +1,12 @@
 import { expect, test } from 'vitest';
 import {
-  minelaPrzerwa,
-  pominPrzerwe,
+  doZapisu,
+  wznow,
+  zmienCiezar,
+  uplynelo,
+  pomin,
   przelaczPauze,
-  zostaloPrzerwy,
+  zostalo,
   rozpocznij,
   sesjaZPrzebiegu,
   zakoncz,
@@ -12,6 +15,7 @@ import {
   type Przebieg,
 } from './przebieg';
 import type { Trening } from './treningi';
+import type { Sesja } from './zapis';
 
 const PROBNY: Trening = {
   id: 'probny',
@@ -27,9 +31,18 @@ const PROBNY: Trening = {
       wskazowka: '',
       rodzaj: 'powtorzenia',
       serie: 2,
-      powtorzenia: 10,
+      ile: 10,
+      hantle: 2,
     },
-    { id: 'most', nazwa: 'Most', wskazowka: '', rodzaj: 'powtorzenia', serie: 1, powtorzenia: 12 },
+    {
+      id: 'most',
+      nazwa: 'Most',
+      wskazowka: '',
+      rodzaj: 'powtorzenia',
+      serie: 1,
+      ile: 12,
+      hantle: 0,
+    },
   ],
 };
 
@@ -37,94 +50,94 @@ const START = Date.UTC(2026, 11, 27, 17, 0, 0);
 const poSekundach = (s: number) => START + s * 1000;
 
 test('trening zaczyna się od pierwszej serii z liczbą powtórzeń z planu', () => {
-  const p = rozpocznij(PROBNY, START);
-  expect(p).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 0, powtorzenia: 10 });
+  const p = rozpocznij(PROBNY, [], START);
+  expect(p).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 0, ile: 10 });
 });
 
 test('−/+ zmienia powtórzenia, ale nie poniżej 1 i nie powyżej 99', () => {
-  let p = rozpocznij(PROBNY, START);
+  let p = rozpocznij(PROBNY, [], START);
   p = zmienPowtorzenia(p, -2);
-  expect(p.powtorzenia).toBe(8);
-  expect(zmienPowtorzenia(p, -50).powtorzenia).toBe(1);
-  expect(zmienPowtorzenia(p, 500).powtorzenia).toBe(99);
+  expect(p.ile).toBe(8);
+  expect(zmienPowtorzenia(p, -50).ile).toBe(1);
+  expect(zmienPowtorzenia(p, 500).ile).toBe(99);
 });
 
 test('koniec serii zapisuje powtórzenia i włącza 30 s przerwy przed następną serią', () => {
-  let p = zmienPowtorzenia(rozpocznij(PROBNY, START), -2);
+  let p = zmienPowtorzenia(rozpocznij(PROBNY, [], START), -2);
   p = zakonczSerie(p, poSekundach(20));
-  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 0, seria: 1, powtorzenia: 10 });
-  expect(p.koniecPrzerwy).toBe(poSekundach(50));
-  expect(p.wykonane).toEqual([[8], []]);
+  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 0, seria: 1, ile: 10 });
+  expect(p.doKiedy).toBe(poSekundach(50));
+  expect(p.wykonane).toEqual([[{ ile: 8, kg: 5 }], []]);
 });
 
 test('przerwa kończy się sama dopiero po czasie, także gdy ekran był długo w tle', () => {
-  const p = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
-  expect(minelaPrzerwa(p, poSekundach(49)).faza).toBe('przerwa');
-  expect(minelaPrzerwa(p, poSekundach(50)).faza).toBe('seria');
-  expect(minelaPrzerwa(p, poSekundach(900))).toMatchObject({ faza: 'seria', seria: 1 });
+  const p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  expect(uplynelo(p, poSekundach(49)).faza).toBe('przerwa');
+  expect(uplynelo(p, poSekundach(50)).faza).toBe('seria');
+  expect(uplynelo(p, poSekundach(900))).toMatchObject({ faza: 'seria', seria: 1 });
 });
 
 test('po ostatniej serii ćwiczenia przychodzi następne ćwiczenie z własną liczbą powtórzeń', () => {
-  let p = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
-  p = pominPrzerwe(p, poSekundach(30));
+  let p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  p = pomin(p, poSekundach(30));
   p = zakonczSerie(p, poSekundach(50));
-  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 1, seria: 0, powtorzenia: 12 });
+  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 1, seria: 0, ile: 12 });
 });
 
 test('podwójne stuknięcie nie pomija przerwy ani nie zalicza następnej serii', () => {
-  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
-  expect(pominPrzerwe(przerwa, poSekundach(20.3)).faza).toBe('przerwa');
-  const seria = pominPrzerwe(przerwa, poSekundach(25));
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  expect(pomin(przerwa, poSekundach(20.3)).faza).toBe('przerwa');
+  const seria = pomin(przerwa, poSekundach(25));
   expect(seria.faza).toBe('seria');
-  expect(zakonczSerie(seria, poSekundach(25.3)).wykonane).toEqual([[10], []]);
+  expect(zakonczSerie(seria, poSekundach(25.3)).wykonane).toEqual([[{ ile: 10, kg: 5 }], []]);
 });
 
 test('zatrzymana przerwa stoi, a po wznowieniu liczy dalej od tego samego miejsca', () => {
-  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
   const pauza = przelaczPauze(przerwa, poSekundach(30));
-  expect(zostaloPrzerwy(pauza, poSekundach(500))).toBe(20_000);
-  expect(minelaPrzerwa(pauza, poSekundach(500)).faza).toBe('przerwa');
+  expect(zostalo(pauza, poSekundach(500))).toBe(20_000);
+  expect(uplynelo(pauza, poSekundach(500)).faza).toBe('przerwa');
   const wznowiona = przelaczPauze(pauza, poSekundach(500));
-  expect(zostaloPrzerwy(wznowiona, poSekundach(505))).toBe(15_000);
-  expect(minelaPrzerwa(wznowiona, poSekundach(519)).faza).toBe('przerwa');
-  expect(minelaPrzerwa(wznowiona, poSekundach(520)).faza).toBe('seria');
+  expect(zostalo(wznowiona, poSekundach(505))).toBe(15_000);
+  expect(uplynelo(wznowiona, poSekundach(519)).faza).toBe('przerwa');
+  expect(uplynelo(wznowiona, poSekundach(520)).faza).toBe('seria');
 });
 
 test('zatrzymaną przerwę można pominąć, a następna przerwa rusza od pełnych 30 s', () => {
-  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
-  const seria = pominPrzerwe(przelaczPauze(przerwa, poSekundach(30)), poSekundach(40));
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  const seria = pomin(przelaczPauze(przerwa, poSekundach(30)), poSekundach(40));
   expect(seria.faza).toBe('seria');
   const nastepna = zakonczSerie(seria, poSekundach(60));
-  expect(zostaloPrzerwy(nastepna, poSekundach(65))).toBe(25_000);
+  expect(zostalo(nastepna, poSekundach(65))).toBe(25_000);
 });
 
 test('podwójne stuknięcie „Zrobione” nie zatrzymuje przerwy, a w serii pauza nic nie robi', () => {
-  const seria = rozpocznij(PROBNY, START);
+  const seria = rozpocznij(PROBNY, [], START);
   expect(przelaczPauze(seria, poSekundach(10))).toBe(seria);
   const przerwa = zakonczSerie(seria, poSekundach(20));
   expect(przelaczPauze(przerwa, poSekundach(20.3))).toBe(przerwa);
 });
 
 test('stuknięcie pauzy w chwili, gdy przerwa już minęła, zaczyna serię', () => {
-  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
   expect(przelaczPauze(przerwa, poSekundach(50.1)).faza).toBe('seria');
 });
 
 test('cofnięcie zegara w telefonie nie blokuje przycisku', () => {
-  const przerwa = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
-  expect(pominPrzerwe(przerwa, poSekundach(-3600)).faza).toBe('seria');
-  expect(zakonczSerie(rozpocznij(PROBNY, START), poSekundach(-3600)).faza).toBe('przerwa');
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  expect(pomin(przerwa, poSekundach(-3600)).faza).toBe('seria');
+  expect(zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(-3600)).faza).toBe('przerwa');
 });
 
 test('cofnięcie zegara nie daje sesji z końcem przed początkiem', () => {
-  const p = zakoncz(rozpocznij(PROBNY, START), poSekundach(-3600));
+  const p = zakoncz(rozpocznij(PROBNY, [], START), poSekundach(-3600));
   expect(sesjaZPrzebiegu(p, null, '').koniec).toBe('2026-12-27T17:00:00.000Z');
 });
 
 function calyPrzebieg(): Przebieg {
-  let p = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
-  p = zakonczSerie(pominPrzerwe(p, poSekundach(30)), poSekundach(50));
-  return zakonczSerie(pominPrzerwe(p, poSekundach(60)), poSekundach(90));
+  let p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  p = zakonczSerie(pomin(p, poSekundach(30)), poSekundach(50));
+  return zakonczSerie(pomin(p, poSekundach(60)), poSekundach(90));
 }
 
 test('ostatnia seria kończy trening od razu, bez przerwy', () => {
@@ -137,6 +150,7 @@ test('sesja zawiera pełną treść treningu, trudność i notatkę', () => {
     nazwa: 'Próbny',
     poczatek: '2026-12-27T17:00:00.000Z',
     koniec: '2026-12-27T17:01:30.000Z',
+    sekundy: 90,
     trudnosc: 6,
     notatka: 'dobrze poszło',
     cwiczenia: [
@@ -144,25 +158,158 @@ test('sesja zawiera pełną treść treningu, trudność i notatkę', () => {
         cwiczenieId: 'przysiad',
         nazwa: 'Przysiad',
         rodzaj: 'powtorzenia',
-        plan: { serie: 2, powtorzenia: 10 },
-        serie: [{ powtorzenia: 10 }, { powtorzenia: 10 }],
+        hantle: 2,
+        plan: { serie: 2, ile: 10 },
+        serie: [
+          { ile: 10, kg: 5 },
+          { ile: 10, kg: 5 },
+        ],
       },
       {
         cwiczenieId: 'most',
         nazwa: 'Most',
         rodzaj: 'powtorzenia',
-        plan: { serie: 1, powtorzenia: 12 },
-        serie: [{ powtorzenia: 12 }],
+        hantle: 0,
+        plan: { serie: 1, ile: 12 },
+        serie: [{ ile: 12, kg: null }],
       },
     ],
   });
 });
 
 test('trening zakończony wcześniej zapisuje tylko zrobione serie', () => {
-  let p = zakonczSerie(rozpocznij(PROBNY, START), poSekundach(20));
+  let p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
   p = zakoncz(p, poSekundach(35));
   const sesja = sesjaZPrzebiegu(p, null, '');
   expect(sesja.koniec).toBe('2026-12-27T17:00:35.000Z');
   expect(sesja.trudnosc).toBeNull();
   expect(sesja.cwiczenia.map((c) => c.serie.length)).toEqual([1, 0]);
+});
+
+test('ciężar zmienia się co 1 kg, w granicach 1–60, i zostaje na następne serie ćwiczenia', () => {
+  let p = zmienCiezar(rozpocznij(PROBNY, [], START), 2);
+  p = zakonczSerie(p, poSekundach(20));
+  p = zakonczSerie(pomin(zmienCiezar(p, 1), poSekundach(30)), poSekundach(50));
+  expect(p.wykonane[0]).toEqual([
+    { ile: 10, kg: 7 },
+    { ile: 10, kg: 8 },
+  ]);
+  expect(zmienCiezar(rozpocznij(PROBNY, [], START), -50).ciezary[0]).toBe(1);
+  expect(zmienCiezar(rozpocznij(PROBNY, [], START), 500).ciezary[0]).toBe(60);
+});
+
+test('ćwiczenie bez hantli nie ma ciężaru', () => {
+  const p = pomin(calyPrzebiegDoMostu(), poSekundach(60));
+  expect(zmienCiezar(p, 1)).toBe(p);
+  expect(p.ciezary[1]).toBeNull();
+});
+
+function calyPrzebiegDoMostu(): Przebieg {
+  const p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  return zakonczSerie(pomin(p, poSekundach(30)), poSekundach(50));
+}
+
+test('nowy trening startuje od ciężaru z ostatniej serii najnowszej sesji', () => {
+  const sesja = (kg: number[]): Sesja => ({
+    ...sesjaZPrzebiegu(calyPrzebieg(), null, ''),
+    cwiczenia: [
+      {
+        cwiczenieId: 'przysiad',
+        nazwa: 'Przysiad',
+        rodzaj: 'powtorzenia',
+        hantle: 2,
+        plan: { serie: 2, ile: 10 },
+        serie: kg.map((k) => ({ ile: 10, kg: k })),
+      },
+    ],
+  });
+  // Najnowsza sesja jest pierwsza, ale w niej przysiad został pominięty.
+  const historia = [sesja([]), sesja([8, 9]), sesja([20])];
+  expect(rozpocznij(PROBNY, historia, START).ciezary).toEqual([9, null]);
+});
+
+const NA_CZAS: Trening = {
+  ...PROBNY,
+  cwiczenia: [
+    {
+      id: 'krzeselko',
+      nazwa: 'Krzesełko',
+      wskazowka: '',
+      rodzaj: 'czas',
+      serie: 2,
+      ile: 30,
+      hantle: 0,
+    },
+  ],
+};
+
+test('seria na czas: 5 s przygotowania, 30 s odliczania i sama przerwa', () => {
+  let p = rozpocznij(NA_CZAS, [], START);
+  expect(p.faza).toBe('przygotowanie');
+  expect(zostalo(p, START)).toBe(5_000);
+  p = uplynelo(p, poSekundach(5));
+  expect(p.faza).toBe('seria');
+  expect(zostalo(p, poSekundach(5))).toBe(30_000);
+  expect(uplynelo(p, poSekundach(34)).faza).toBe('seria');
+  p = uplynelo(p, poSekundach(35));
+  expect(p).toMatchObject({ faza: 'przerwa', seria: 1, wykonane: [[{ ile: 30, kg: null }]] });
+  expect(uplynelo(p, poSekundach(65)).faza).toBe('przygotowanie');
+});
+
+test('długi czas w tle nie zalicza serii na czas, której nikt nie zrobił', () => {
+  let p = uplynelo(rozpocznij(NA_CZAS, [], START), poSekundach(5));
+  p = uplynelo(p, poSekundach(35));
+  p = uplynelo(p, poSekundach(900));
+  expect(p.faza).toBe('przygotowanie');
+  expect(zostalo(p, poSekundach(900))).toBe(5_000);
+  expect(p.wykonane[0]).toHaveLength(1);
+});
+
+test('serię na czas można zatrzymać, a zakończona wcześniej zapisuje prawdziwy czas', () => {
+  let p = uplynelo(rozpocznij(NA_CZAS, [], START), poSekundach(5));
+  p = przelaczPauze(p, poSekundach(15));
+  expect(uplynelo(p, poSekundach(500))).toBe(p);
+  expect(zakonczSerie(p, poSekundach(500)).wykonane).toEqual([[{ ile: 10, kg: null }]]);
+  p = przelaczPauze(p, poSekundach(500));
+  p = zakonczSerie(p, poSekundach(512));
+  expect(p).toMatchObject({ faza: 'przerwa', wykonane: [[{ ile: 22, kg: null }]] });
+});
+
+test('przygotowanie można zatrzymać i pominąć', () => {
+  const p = rozpocznij(NA_CZAS, [], START);
+  expect(zostalo(przelaczPauze(p, poSekundach(2)), poSekundach(99))).toBe(3_000);
+  const seria = pomin(p, poSekundach(2));
+  expect(seria.faza).toBe('seria');
+  expect(zostalo(seria, poSekundach(2))).toBe(30_000);
+});
+
+test('pominąć można tylko przerwę i przygotowanie, nie serię na czas', () => {
+  const p = uplynelo(rozpocznij(NA_CZAS, [], START), poSekundach(5));
+  expect(pomin(p, poSekundach(20))).toBe(p);
+});
+
+test('powrót do przerwanego treningu: ta sama seria i ciężar, bez czasu poza aplikacją', () => {
+  let p = zakonczSerie(zmienCiezar(rozpocznij(PROBNY, [], START), 3), poSekundach(20));
+  const zapis: unknown = JSON.parse(JSON.stringify(doZapisu(p, poSekundach(40))));
+  p = wznow(zapis as ReturnType<typeof doZapisu>, poSekundach(4000));
+  expect(p).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1, ile: 10, ciezary: [8, null] });
+  p = zakonczSerie(p, poSekundach(4010));
+  p = zakonczSerie(pomin(p, poSekundach(4020)), poSekundach(4030));
+  const sesja = sesjaZPrzebiegu(p, null, '');
+  expect(sesja.poczatek).toBe('2026-12-27T17:00:00.000Z');
+  expect(sesja.sekundy).toBe(70);
+  expect(sesja.cwiczenia[0]?.serie).toHaveLength(2);
+});
+
+test('powrót do ćwiczenia na czas zaczyna się od przygotowania', () => {
+  let p = uplynelo(rozpocznij(NA_CZAS, [], START), poSekundach(5));
+  p = uplynelo(p, poSekundach(35));
+  expect(wznow(doZapisu(p, poSekundach(40)), poSekundach(900)).faza).toBe('przygotowanie');
+});
+
+test('powrót po ostatniej serii prowadzi od razu do podsumowania', () => {
+  const p = wznow(doZapisu(calyPrzebieg(), poSekundach(300)), poSekundach(4000));
+  expect(p.faza).toBe('koniec');
+  expect(sesjaZPrzebiegu(p, null, '').sekundy).toBe(90);
+  expect(sesjaZPrzebiegu(p, null, '').koniec).toBe('2026-12-27T17:01:30.000Z');
 });

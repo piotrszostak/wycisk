@@ -1,10 +1,15 @@
+export type Rodzaj = 'powtorzenia' | 'czas';
+
 export type Cwiczenie = {
   id: string;
   nazwa: string;
   wskazowka: string;
-  rodzaj: 'powtorzenia';
+  rodzaj: Rodzaj;
   serie: number;
-  powtorzenia: number;
+  /** Powtórzenia albo sekundy, zależnie od rodzaju. */
+  ile: number;
+  /** Ile hantli naraz; 0 to ćwiczenie bez ciężaru. */
+  hantle: 0 | 1 | 2;
 };
 
 export type Trening = {
@@ -32,7 +37,8 @@ export const CALE_CIALO_15: Trening = {
       wskazowka: 'plecy proste, kolana nad stopami',
       rodzaj: 'powtorzenia',
       serie: 3,
-      powtorzenia: 10,
+      ile: 10,
+      hantle: 0,
     },
     {
       id: 'pompki-na-kolanach',
@@ -40,7 +46,8 @@ export const CALE_CIALO_15: Trening = {
       wskazowka: 'ciało w linii od kolan do głowy',
       rodzaj: 'powtorzenia',
       serie: 3,
-      powtorzenia: 8,
+      ile: 8,
+      hantle: 0,
     },
     {
       id: 'wykroki-naprzemienne',
@@ -48,7 +55,8 @@ export const CALE_CIALO_15: Trening = {
       wskazowka: 'raz lewa, raz prawa noga; licz każdy krok',
       rodzaj: 'powtorzenia',
       serie: 3,
-      powtorzenia: 8,
+      ile: 8,
+      hantle: 0,
     },
     {
       id: 'most-biodrowy',
@@ -56,7 +64,8 @@ export const CALE_CIALO_15: Trening = {
       wskazowka: 'biodra w górę, na szczycie spnij pośladki',
       rodzaj: 'powtorzenia',
       serie: 3,
-      powtorzenia: 12,
+      ile: 12,
+      hantle: 0,
     },
     {
       id: 'martwy-robak',
@@ -64,10 +73,69 @@ export const CALE_CIALO_15: Trening = {
       wskazowka: 'przeciwna ręka i noga, plecy przy podłodze',
       rodzaj: 'powtorzenia',
       serie: 3,
-      powtorzenia: 8,
+      ile: 8,
+      hantle: 0,
     },
   ],
 };
+
+export const NOGI_I_POSLADKI: Trening = {
+  id: 'nogi-i-posladki',
+  nazwa: 'Nogi i pośladki',
+  partia: 'nogi i pośladki',
+  sprzet: 'hantle',
+  poziom: 'średni',
+  przerwa: 45,
+  cwiczenia: [
+    {
+      id: 'przysiad-z-hantlami',
+      nazwa: 'Przysiad z hantlami',
+      wskazowka: 'plecy proste, pięty na podłodze',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'wykroki-w-tyl-z-hantlami',
+      nazwa: 'Wykroki w tył z hantlami',
+      wskazowka: 'na zmianę nogi; licz każdy krok',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 2,
+    },
+    {
+      id: 'martwy-ciag-z-hantlami',
+      nazwa: 'Martwy ciąg z hantlami',
+      wskazowka: 'biodra w tył, plecy proste',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'most-biodrowy-z-hantlem',
+      nazwa: 'Most biodrowy z hantlem',
+      wskazowka: 'hantel na biodrach, trzymaj go',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 1,
+    },
+    {
+      id: 'krzeselko-przy-scianie',
+      nazwa: 'Krzesełko przy ścianie',
+      wskazowka: 'plecy na ścianie, uda poziomo',
+      rodzaj: 'czas',
+      serie: 3,
+      ile: 30,
+      hantle: 0,
+    },
+  ],
+};
+
+export const TRENINGI: readonly Trening[] = [CALE_CIALO_15, NOGI_I_POSLADKI];
 
 const SEKUNDY_NA_POWTORZENIE = 3;
 
@@ -77,7 +145,7 @@ export function liczbaSerii(trening: Trening): number {
 
 export function szacowaneMinuty(trening: Trening): number {
   const praca = trening.cwiczenia.reduce(
-    (suma, c) => suma + c.serie * c.powtorzenia * SEKUNDY_NA_POWTORZENIE,
+    (suma, c) => suma + c.serie * c.ile * (c.rodzaj === 'czas' ? 1 : SEKUNDY_NA_POWTORZENIE),
     0,
   );
   return Math.round((praca + trening.przerwa * (liczbaSerii(trening) - 1)) / 60);

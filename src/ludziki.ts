@@ -22,6 +22,10 @@ export type Ludzik = {
   pozy: readonly Poza[];
   /** Czy rysować stopy skierowane w prawo. */
   stoi: boolean;
+  /** Czy trzyma w dłoniach hantle. */
+  hantle?: boolean;
+  /** Położenie ściany za plecami. */
+  sciana?: number;
 };
 
 type Konczyna = readonly [Punkt, Punkt, Punkt];
@@ -48,6 +52,13 @@ const STOI: Poza = {
   dlonie: oba([94, 104]),
   stopy: oba([90, 180]),
 };
+const STOI_Z_HANTLAMI: Poza = {
+  biodro: [120, 102],
+  bark: [120, 50],
+  dlonie: oba([124, 104]),
+  stopy: oba([120, 180]),
+};
+const WYKROK_W_TYL = { biodro: [82, 130], bark: [82, 78], dlonie: oba([86, 130]) } as const;
 const WYKROK = { biodro: [86, 130], bark: [86, 78], dlonie: oba([90, 132]) } as const;
 
 export const LUDZIKI: Record<string, Ludzik> = {
@@ -144,6 +155,73 @@ export const LUDZIKI: Record<string, Ludzik> = {
           [189, 160],
         ],
       },
+    ],
+  },
+  'przysiad-z-hantlami': {
+    stoi: true,
+    hantle: true,
+    pozy: [
+      { biodro: [100, 102], bark: [100, 50], dlonie: oba([104, 104]), stopy: oba([100, 180]) },
+      { biodro: [72, 146], bark: [100, 102], dlonie: oba([106, 156]), stopy: oba([100, 180]) },
+    ],
+  },
+  'wykroki-w-tyl-z-hantlami': {
+    stoi: true,
+    hantle: true,
+    pozy: [
+      STOI_Z_HANTLAMI,
+      {
+        ...WYKROK_W_TYL,
+        stopy: [
+          [120, 180],
+          [42, 176],
+        ],
+      },
+      STOI_Z_HANTLAMI,
+      {
+        ...WYKROK_W_TYL,
+        stopy: [
+          [42, 176],
+          [120, 180],
+        ],
+      },
+    ],
+  },
+  'martwy-ciag-z-hantlami': {
+    stoi: true,
+    hantle: true,
+    pozy: [
+      STOI,
+      { biodro: [64, 116], bark: [108, 88], dlonie: oba([110, 142]), stopy: oba([90, 180]) },
+    ],
+  },
+  'most-biodrowy-z-hantlem': {
+    stoi: true,
+    hantle: true,
+    pozy: [
+      {
+        biodro: [102, 172],
+        bark: [50, 172],
+        glowa: [28, 168],
+        dlonie: oba([96, 158]),
+        stopy: oba([140, 180]),
+      },
+      {
+        biodro: [92, 140],
+        bark: [50, 172],
+        glowa: [28, 168],
+        dlonie: oba([84, 130]),
+        stopy: oba([140, 180]),
+      },
+    ],
+  },
+  // Pozycja stoi w miejscu, więc rusza się tylko oddech.
+  'krzeselko-przy-scianie': {
+    stoi: true,
+    sciana: 60,
+    pozy: [
+      { biodro: [76, 140], bark: [76, 85], dlonie: oba([102, 132]), stopy: oba([116, 180]) },
+      { biodro: [76, 140], bark: [76, 88], dlonie: oba([102, 134]), stopy: oba([116, 180]) },
     ],
   },
 };

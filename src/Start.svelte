@@ -3,11 +3,17 @@
   import { element } from './lista';
   import ListaSesji from './ListaSesji.svelte';
   import Ludzik from './Ludzik.svelte';
-  import { CWICZENIA, dzienTygodnia, liczbaSlowo } from './teksty';
+  import { CWICZENIA, dzienTygodnia, liczbaSlowo, postep } from './teksty';
   import { szacowaneMinuty, type Trening } from './treningi';
-  import type { Sesja } from './zapis';
+  import type { Sesja, WToku } from './zapis';
 
-  let { trening, sesje }: { trening: Trening; sesje: Sesja[] } = $props();
+  type Props = {
+    treningi: readonly Trening[];
+    sesje: Sesja[];
+    wToku: WToku | null;
+    onwroc: () => void;
+  };
+  let { treningi, sesje, wToku, onwroc }: Props = $props();
 
   let dzis = $state(new Date());
 </script>
@@ -20,25 +26,42 @@
   <h1 class="naglowek">Cześć, ćwiczymy?</h1>
 </header>
 
-<section class="karta trening">
-  <div class="gora">
+{#if wToku}
+  <section class="karta trening">
     <div>
-      <h2>{trening.nazwa}</h2>
+      <div class="nadtytul">Przerwany trening</div>
+      <h2>{wToku.trening.nazwa}</h2>
       <div class="opis przygaszony">
-        {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
+        {postep(wToku)}
       </div>
     </div>
-    <div class="ludzik"><Ludzik id={element(trening.cwiczenia, 0).id} /></div>
-  </div>
-  <div class="dol">
-    <div>
-      <span class="liczba">{szacowaneMinuty(trening)}</span> <span class="przygaszony">min</span>
+    <button class="przycisk przycisk-glowny" onclick={onwroc}>
+      <Ikona nazwa="graj" rozmiar={16} />Wróć do treningu
+    </button>
+  </section>
+{/if}
+
+{#each treningi as trening (trening.id)}
+  <section class="karta trening">
+    <div class="gora">
+      <div>
+        <h2>{trening.nazwa}</h2>
+        <div class="opis przygaszony">
+          {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
+        </div>
+      </div>
+      <div class="ludzik"><Ludzik id={element(trening.cwiczenia, 0).id} /></div>
     </div>
-    <a class="przycisk przycisk-glowny" href="#szczegoly">
-      <Ikona nazwa="graj" rozmiar={16} />Start
-    </a>
-  </div>
-</section>
+    <div class="dol">
+      <div>
+        <span class="liczba">{szacowaneMinuty(trening)}</span> <span class="przygaszony">min</span>
+      </div>
+      <a class="przycisk przycisk-glowny" href="#szczegoly/{trening.id}">
+        <Ikona nazwa="graj" rozmiar={16} />Start
+      </a>
+    </div>
+  </section>
+{/each}
 
 {#if sesje.length > 0}
   <div class="tytul-listy">

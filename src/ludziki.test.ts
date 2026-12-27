@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import { LUDZIKI, szkielet, type Punkt } from './ludziki';
-import { CALE_CIALO_15 } from './treningi';
+import { TRENINGI } from './treningi';
 
 const odleglosc = (a: Punkt, b: Punkt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 test('każde ćwiczenie ma ludzika', () => {
-  for (const c of CALE_CIALO_15.cwiczenia) expect(LUDZIKI[c.id], c.nazwa).toBeDefined();
+  for (const c of TRENINGI.flatMap((t) => t.cwiczenia))
+    expect(LUDZIKI[c.id], c.nazwa).toBeDefined();
 });
 
 test.each(Object.entries(LUDZIKI))(

@@ -15,7 +15,7 @@
 {:else if !blad}
   <div class="karta pusto">
     <p>Tu pojawi się Twój pierwszy trening.</p>
-    <a class="przycisk przycisk-glowny" href="#szczegoly">Zobacz trening</a>
+    <a class="przycisk przycisk-glowny" href="#start">Wybierz trening</a>
   </div>
 {/if}
 

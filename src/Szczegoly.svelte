@@ -1,7 +1,7 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
   import Ludzik from './Ludzik.svelte';
-  import { CWICZENIA, liczbaSlowo, odmien, SERIE } from './teksty';
+  import { CWICZENIA, dawka, liczbaSlowo, odmien, SERIE } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Trening } from './treningi';
 
   let { trening, onstart }: { trening: Trening; onstart: () => void } = $props();
@@ -36,9 +36,15 @@
       <div class="miniatura"><Ludzik id={c.id} /></div>
       <div class="opis">
         <div class="nazwa">{c.nazwa}</div>
-        <div class="podpis przygaszony">{liczbaSlowo(c.serie, SERIE)} · {trening.sprzet}</div>
+        <div class="podpis przygaszony">
+          {liczbaSlowo(c.serie, SERIE)} · {c.hantle === 0
+            ? 'bez sprzętu'
+            : c.hantle === 1
+              ? 'hantel'
+              : 'hantle'}
+        </div>
       </div>
-      <div class="dawka">{c.serie}×{c.powtorzenia}</div>
+      <div class="dawka">{c.serie}×{dawka(c)}</div>
     </li>
   {/each}
   <li class="podpis przygaszony">przerwy {trening.przerwa} s włączają się same</li>
@@ -108,6 +114,7 @@
   }
 
   .dawka {
+    white-space: nowrap;
     font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;

@@ -48,3 +48,15 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Czcionka Space Grotesk** z pakietu `@fontsource-variable/space-grotesk` 5.3.1 (licencja OFL 1.1, autor Florian Karsten). Wersja 6.0.1 wyszła w dniu wyboru, więc pominięta. *Odrzucone:* pliki wpisane ręcznie; czcionka telefonu.
 - **Podsumowanie:** trudność i notatka opcjonalne, bez „Objętości”, dopóki nie ma ciężaru; „Odrzuć” najpierw pyta.
 - **Założenia agenta:** seria ma od 1 do 99 powtórzeń; drugie stuknięcie środkowego przycisku w ciągu 0,6 s jest pomijane; „wstecz” w telefonie w trakcie treningu pyta, zamiast go zgubić; ludzik stoi w miejscu, gdy telefon ma włączone ograniczenie ruchu.
+
+## 2026-12-27 – Krok 3: pełny Tryb treningu
+
+- **Kolejność:** po Trybie treningu od razu 4 pozostałe gotowe treningi, dopiero potem działanie bez internetu. Powód: najważniejsze są gotowe treningi. *Odrzucone:* wszystkie treningi naraz; kolejność z planu.
+- **Bez przycisków ⏮ i ⏭** (cofanie i pomijanie serii), na razie. *Odrzucone:* przeskok o serię; przeskok o ćwiczenie.
+- **Skład „Nogi i pośladki”:** średni, hantle, przerwa 45 s, po 3 serie: Przysiad z hantlami 12, Wykroki w tył z hantlami 10, Martwy ciąg z hantlami 12, Most biodrowy z hantlem 12, Krzesełko przy ścianie 30 s. *Odrzucone:* 4 ćwiczenia; 6 ćwiczeń z łydkami.
+- **Ciężar:** zmiana co 1 kg w małym oknie po stuknięciu, pierwszy raz 5 kg na hantel, potem ostatnia wartość tego ćwiczenia z Historii. *Odrzucone:* co 0,5 kg; co 2 kg; −/+ rozwijane w miejscu; „Ustaw ciężar” bez liczby. Zakres 1–60 kg. (zakres: założenie)
+- **Ćwiczenie na czas:** po przerwie 5 s „Przygotuj się”, potem samo odliczanie. Środkowy przycisk to pauza, a „Zakończ serię” pod nim zapisuje krótszy czas. *Odrzucone:* start po ▶; start od razu po przerwie.
+- **Sygnał:** dźwięk i wibracja na koniec przerwy i serii na czas; wspólny wyłącznik obok minut, wybór zostaje. *Odrzucone:* wyłącznik na ekranie Szczegóły.
+- **Start:** karty treningów jedna pod drugą, przerwany trening nad nimi. *Odrzucone:* jedna karta z przełącznikiem.
+- **Zapis danych, wersja 2:** serie mają liczbę i ciężar, sesja ma własną długość, a obok Historii leży trening w toku i wyłącznik dźwięku. Wersja 1 wczytuje się i przechodzi na nową przy pierwszym zapisie. *Odrzucone:* trening w toku w osobnym miejscu pamięci.
+- **Założenia agenta:** przerwana seria na czas zaczyna się po powrocie od nowa; czas przy zamkniętej aplikacji nie liczy się do długości treningu; naraz czeka jeden przerwany trening, a start innego pyta, co z nim zrobić; trening bez żadnej zrobionej serii nie czeka na powrót; „Przygotuj się” można pominąć.
