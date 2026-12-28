@@ -1,3 +1,4 @@
+import { dataDnia, poniedzialek } from './plan';
 import { PARTIE } from './treningi';
 import { odczytaj, type Zapis } from './zapis';
 
@@ -73,6 +74,29 @@ function toWlasneCwiczenie(c: Nieznane): boolean {
   return toCwiczenie(c) && (PARTIE as readonly unknown[]).includes(c?.partia);
 }
 
+function toDni(dni: unknown): boolean {
+  return (
+    Array.isArray(dni) &&
+    dni.length === 7 &&
+    dni.every(
+      (p: Nieznane) =>
+        p === null ||
+        (saTeksty(p, 'treningId', 'nazwa') &&
+          (p?.godzina === undefined || /^([01]\d|2[0-3]):[0-5]\d$/.test(p.godzina as string))),
+    )
+  );
+}
+
+function toTydzien(t: Nieznane): boolean {
+  const start = t?.poniedzialek;
+  return (
+    typeof start === 'string' &&
+    // Data, której nie ma, albo inny dzień tygodnia dają inny poniedziałek.
+    poniedzialek(dataDnia(start, 0)) === start &&
+    toDni(t?.dni)
+  );
+}
+
 const brakAlboLista = (lista: unknown, dobry: (e: Nieznane) => boolean) =>
   lista === undefined || (Array.isArray(lista) && lista.every(dobry));
 
@@ -93,6 +117,8 @@ export function zKopii(tekst: string): Zapis {
     kopiaOdlozona,
     treningi,
     cwiczenia,
+    plan,
+    szablony,
   }: Record<string, unknown> = zapis;
   const cale =
     (sesje as Nieznane[]).every(toSesja) &&
@@ -100,7 +126,9 @@ export function zKopii(tekst: string): Zapis {
     (wToku === null || toPrzerwany(wToku as Nieznane)) &&
     [kopia, kopiaOdlozona].every((d) => d === undefined || toData(d)) &&
     brakAlboLista(treningi, toTrening) &&
-    brakAlboLista(cwiczenia, toWlasneCwiczenie);
+    brakAlboLista(cwiczenia, toWlasneCwiczenie) &&
+    brakAlboLista(plan, toTydzien) &&
+    brakAlboLista(szablony, (s) => saTeksty(s, 'id', 'nazwa') && toDni(s?.dni));
   if (!cale) throw new Error('w pliku brakuje części danych');
   return zapis;
 }

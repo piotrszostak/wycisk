@@ -2,12 +2,13 @@
   type Props = {
     nazwa: string;
     wartosc: string;
-    limit: number;
+    typ?: 'text' | 'time';
+    limit?: number;
     podpowiedz?: string;
     blad?: string | null;
     onzmiana: (tekst: string) => void;
   };
-  let { nazwa, wartosc, limit, podpowiedz, blad = null, onzmiana }: Props = $props();
+  let { nazwa, wartosc, typ = 'text', limit, podpowiedz, blad = null, onzmiana }: Props = $props();
   const id = $props.id();
 </script>
 
@@ -15,6 +16,7 @@
   <label class="kafelek">
     <span class="nazwa przygaszony">{nazwa}</span>
     <input
+      type={typ}
       value={wartosc}
       maxlength={limit}
       placeholder={podpowiedz}

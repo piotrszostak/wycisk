@@ -1,11 +1,12 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
 
-  let { ekran }: { ekran: 'start' | 'biblioteka' | 'historia' } = $props();
+  let { ekran }: { ekran: 'start' | 'biblioteka' | 'plan' | 'historia' } = $props();
 
   const POZYCJE = [
     { id: 'start', nazwa: 'Start', adres: '#start' },
     { id: 'biblioteka', nazwa: 'Biblioteka', adres: '#biblioteka' },
+    { id: 'plan', nazwa: 'Plan', adres: '#plan' },
     { id: 'historia', nazwa: 'Historia', adres: '#historia' },
   ] as const;
 </script>

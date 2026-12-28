@@ -51,6 +51,17 @@ test('własne treningi i ćwiczenia wracają z kopii', () => {
   expect(zKopii(KOPIA_Z_KREATOREM)).toEqual(JSON.parse(KOPIA_Z_KREATOREM));
 });
 
+// Stały przykład kopii z Planerem. Nie zmieniaj go.
+const KOPIA_Z_PLANEM =
+  '{"wersja":2,"sesje":[],"wToku":null,"dzwiek":true,"plan":[{"poniedzialek":"2026-12-28",' +
+  '"dni":[{"treningId":"nogi-i-posladki","nazwa":"Nogi i pośladki"},null,{"treningId":"core-20",' +
+  '"nazwa":"Core 20","godzina":"18:00"},null,null,null,null]}],"szablony":[{"id":"szablon-1",' +
+  '"nazwa":"Lekki","dni":[null,{"treningId":"core-20","nazwa":"Core 20"},null,null,null,null,null]}]}';
+
+test('plan i szablony wracają z kopii', () => {
+  expect(zKopii(KOPIA_Z_PLANEM)).toEqual(JSON.parse(KOPIA_Z_PLANEM));
+});
+
 function zPrzerwanym(zmiana: object): string {
   const start = Date.UTC(2026, 11, 27, 17);
   const p = zakonczSerie(rozpocznij(CALE_CIALO_15, [], start), start + 30_000);
@@ -77,6 +88,12 @@ test.each([
   ['trening bez ćwiczeń', KOPIA_Z_KREATOREM.replace(/"cwiczenia":\[\{.*?\}\]/, '"cwiczenia":[]')],
   ['trening bez liczby serii', KOPIA_Z_KREATOREM.replace('"serie":4,', '')],
   ['ćwiczenie z nieznaną partią', KOPIA_Z_KREATOREM.replace('"Nogi"', '"Uszy"')],
+  ['tydzień planu nie od poniedziałku', KOPIA_Z_PLANEM.replace('2026-12-28', '2026-12-29')],
+  ['tydzień planu z datą, której nie ma', KOPIA_Z_PLANEM.replace('2026-12-28', '2026-02-30')],
+  ['tydzień planu bez niedzieli', KOPIA_Z_PLANEM.replace('null,null,null,null]', 'null]')],
+  ['plan ze złą godziną', KOPIA_Z_PLANEM.replace('18:00', '25:00')],
+  ['plan bez treningu', KOPIA_Z_PLANEM.replace('"treningId":"core-20",', '')],
+  ['szablon bez nazwy', KOPIA_Z_PLANEM.replace('"nazwa":"Lekki",', '')],
   ['przerwany ze złą datą', zPrzerwanym({ zapisano: 'x' })],
 ])('%s: błąd zamiast wczytania', (_, tekst) => {
   expect(() => zKopii(tekst)).toThrow();

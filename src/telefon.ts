@@ -11,8 +11,8 @@ export function sygnal() {
 }
 
 /** Zapisuje plik w pobranych; o wyniku przeglądarka mówi tylko użytkownikowi. */
-export function pobierzPlik(nazwa: string, tresc: string) {
-  const adres = URL.createObjectURL(new Blob([tresc], { type: 'application/json' }));
+export function pobierzPlik(nazwa: string, tresc: string, typ = 'application/json') {
+  const adres = URL.createObjectURL(new Blob([tresc], { type: typ }));
   const odnosnik = document.createElement('a');
   odnosnik.href = adres;
   odnosnik.download = nazwa;

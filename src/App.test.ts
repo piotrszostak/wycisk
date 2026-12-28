@@ -84,6 +84,56 @@ test('Start pokazuje przerwany trening z liczbą zrobionych serii', () => {
   expect(html).toContain('1 z 15 serii');
 });
 
+const Z_PLANEM = {
+  ...PUSTY_ZAPIS,
+  plan: [
+    {
+      poniedzialek: '2026-12-28',
+      dni: [
+        { treningId: 'cale-cialo-15', nazwa: 'Całe ciało 15' },
+        null,
+        { treningId: 'core-20', nazwa: 'Core 20', godzina: '18:00' },
+        null,
+        { treningId: 'gora-push', nazwa: 'Góra – push' },
+        null,
+        null,
+      ],
+    },
+  ],
+};
+
+test('Start pokazuje trening z planu: dzisiejszy, zaległy, a bez planu zwykłą propozycję', () => {
+  const zapis = new Map([[KLUCZ, JSON.stringify(Z_PLANEM)]]);
+  vi.useFakeTimers({ now: new Date(2026, 11, 30, 12) });
+  const sroda = ekran('', zapis);
+  expect(sroda).toContain('Z planu · dziś, 18:00');
+  expect(sroda).toContain('href="#szczegoly/core-20"');
+  vi.setSystemTime(new Date(2026, 11, 31, 12));
+  expect(ekran('', zapis)).toContain('Z planu · zaległy z poniedziałku');
+  vi.setSystemTime(new Date(2027, 0, 4, 12));
+  expect(ekran('', zapis)).not.toContain('Z planu');
+});
+
+test('przerwany trening zastępuje na Starcie propozycję', () => {
+  const start = Date.UTC(2026, 11, 27, 17, 0, 0);
+  const p = zakonczSerie(rozpocznij(CALE_CIALO_15, [], start), start + 30_000);
+  const zapis = { ...Z_PLANEM, wToku: doZapisu(p, start + 40_000) };
+  const html = ekran('', new Map([[KLUCZ, JSON.stringify(zapis)]]));
+  expect(html).toContain('Wróć do treningu');
+  expect(html).not.toContain('#szczegoly/');
+  expect(html).toContain('Wszystkie treningi');
+});
+
+test('Plan pokazuje tydzień na przełomie roku i zrobiony trening', () => {
+  vi.useFakeTimers({ now: new Date(2026, 11, 30, 12) });
+  const sesja = { ...SESJA, poczatek: new Date(2026, 11, 29, 9).toISOString() };
+  const html = ekran('#plan', new Map([[KLUCZ, JSON.stringify({ ...Z_PLANEM, sesje: [sesja] })]]));
+  expect(html).toContain('28 gru – 3 sty');
+  expect(html).toContain('poniedziałek: Całe ciało 15, zrobiony, zmień');
+  expect(html).toContain('środa: Core 20, zmień');
+  expect(html).toContain('niedziela: dodaj trening');
+});
+
 test('Szczegóły pokazują trening z adresu, z dawką na czas', () => {
   const html = ekran('#szczegoly/nogi-i-posladki');
   expect(html).toContain('Krzesełko przy ścianie');

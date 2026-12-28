@@ -1,3 +1,4 @@
+import type { Szablon, Tydzien } from './plan';
 import type { Opor, Rodzaj, Trening, WlasneCwiczenie } from './treningi';
 
 /** Jedna zrobiona seria: powtórzenia albo sekundy, ciężar jednego hantla i opór gumy, jeśli była. */
@@ -49,6 +50,10 @@ export type Zapis = {
   treningi?: Trening[];
   /** Własne ćwiczenia; brak w zapisach sprzed Kreatora. */
   cwiczenia?: WlasneCwiczenie[];
+  /** Tygodnie z planem; brak w zapisach sprzed Planera. */
+  plan?: Tydzien[];
+  /** Własne szablony tygodnia; brak w zapisach sprzed Planera. */
+  szablony?: Szablon[];
 };
 
 type SesjaV1 = Omit<Sesja, 'sekundy' | 'cwiczenia'> & {

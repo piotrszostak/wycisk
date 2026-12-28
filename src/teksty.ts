@@ -1,3 +1,5 @@
+import { element } from './lista';
+import { dataDnia, poniedzialek, type ZPlanu } from './plan';
 import { zrobioneSerie } from './przebieg';
 import { liczbaSerii, OPORY, type Cwiczenie, type Opor } from './treningi';
 import type { Sesja, WToku } from './zapis';
@@ -6,6 +8,7 @@ type Odmiana = readonly [jeden: string, kilka: string, wiele: string];
 
 export const SERIE: Odmiana = ['seria', 'serie', 'serii'];
 export const CWICZENIA: Odmiana = ['ćwiczenie', 'ćwiczenia', 'ćwiczeń'];
+export const TYGODNIE: Odmiana = ['tydzień', 'tygodnie', 'tygodni'];
 export const TRENINGI_ODMIANA: Odmiana = ['trening', 'treningi', 'treningów'];
 
 /** Samo słowo w formie pasującej do liczby, np. 2 → „serie”. */
@@ -83,6 +86,8 @@ const formatDniaZRokiem = new Intl.DateTimeFormat('pl-PL', {
   year: 'numeric',
 });
 const formatMiesiaca = new Intl.DateTimeFormat('pl-PL', { month: 'short' });
+const formatSkrotuDnia = new Intl.DateTimeFormat('pl-PL', { weekday: 'short' });
+const formatKrotkiejDaty = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' });
 const formatGodziny = new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' });
 
 export function dzienTygodnia(data: Date): string {
@@ -92,6 +97,40 @@ export function dzienTygodnia(data: Date): string {
 /** Dzień z rokiem, np. „27 grudnia 2026”. */
 export function dzien(data: Date): string {
   return formatDniaZRokiem.format(data);
+}
+
+export function skrotDnia(data: Date): string {
+  return formatSkrotuDnia.format(data).replace('.', '');
+}
+
+export function nazwaDnia(data: Date): string {
+  return formatDnia.format(data);
+}
+
+/** Np. „28 gru – 3 sty”. */
+export function zakresDni(od: Date, do_: Date): string {
+  return `${formatKrotkiejDaty.format(od)} – ${formatKrotkiejDaty.format(do_)}`;
+}
+
+const Z_DNIA = [
+  'z poniedziałku',
+  'z wtorku',
+  'ze środy',
+  'z czwartku',
+  'z piątku',
+  'z soboty',
+  'z niedzieli',
+];
+
+/** Skąd trening na Starcie, np. „Z planu · dziś, 18:00” albo „Z planu · zaległy ze środy”. */
+export function opisZPlanu(
+  { kiedy, dzien: numer, pozycja }: Pick<ZPlanu, 'kiedy' | 'dzien' | 'pozycja'>,
+  dzis: Date,
+): string {
+  if (kiedy === 'zalegly') return `Z planu · zaległy ${element(Z_DNIA, numer)}`;
+  const data = dataDnia(poniedzialek(dzis), numer);
+  const dzienPlanu = kiedy === 'dzis' ? 'dziś' : nazwaDnia(data);
+  return `Z planu · ${dzienPlanu}${pozycja.godzina ? `, ${pozycja.godzina}` : ''}`;
 }
 
 export function skrotMiesiaca(data: Date): string {

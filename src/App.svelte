@@ -16,6 +16,8 @@
     zTreningiem,
   } from './kreator';
   import Pasek from './Pasek.svelte';
+  import Plan from './Plan.svelte';
+  import { bezTreninguWPlanie, jestWPlanie } from './plan';
   import Podsumowanie from './Podsumowanie.svelte';
   import {
     doZapisu,
@@ -89,12 +91,15 @@
     if (szkic && adres === KREATOR) return 'kreator';
     if (wybrany) return 'szczegoly';
     if (adres === '#biblioteka') return 'biblioteka';
+    if (adres === '#plan') return 'plan';
     if (adres === '#historia') return 'historia';
     return 'start';
   });
 
   const zakladka = $derived(
-    ekran === 'start' || ekran === 'biblioteka' || ekran === 'historia' ? ekran : null,
+    ekran === 'start' || ekran === 'biblioteka' || ekran === 'plan' || ekran === 'historia'
+      ? ekran
+      : null,
   );
 
   $effect(() => {
@@ -169,7 +174,13 @@
   function cofnijTrening() {
     const id = szkic?.trening.id;
     const wracaOryginal = zapisany !== undefined && zmieniony(zapisany);
-    if (id && zmienWlasne('zmiany', (z) => bezTreningu(z, id))) {
+    if (
+      id &&
+      zmienWlasne('zmiany', (z) => ({
+        ...bezTreningu(z, id),
+        ...(!wracaOryginal && bezTreninguWPlanie(z, id, new Date())),
+      }))
+    ) {
       zamknijKreator(wracaOryginal ? SZCZEGOLY + id : '#biblioteka');
     } else pytanieKreatora = null;
   }
@@ -311,6 +322,13 @@
       oncwiczenie={zapiszCwiczenie}
       onusuncwiczenie={usunCwiczenie}
     />
+  {:else if ekran === 'plan'}
+    <Plan
+      {treningi}
+      {zapis}
+      blad={bladZapisu}
+      onzmiana={(zmiana) => zmienWlasne('planu', zmiana)}
+    />
   {:else if ekran === 'historia'}
     <Historia
       sesje={zapis.sesje}
@@ -439,7 +457,9 @@
     tytul="{cofniecie}?"
     opis="{zmieniony(zapisany)
       ? 'Twoje zmiany w tym treningu znikną.'
-      : 'Treningu nie da się odzyskać.'} Zrobione sesje zostają w Historii."
+      : `Treningu nie da się odzyskać.${
+          jestWPlanie(zapis, zapisany.id, new Date()) ? ' Zniknie też z planu i szablonów.' : ''
+        }`} Zrobione sesje zostają w Historii."
     onwroc={() => (pytanieKreatora = null)}
   >
     <button class="przycisk przycisk-glowny" onclick={() => (pytanieKreatora = null)}>
@@ -457,7 +477,7 @@
     opis={bladOdczytu
       ? `W kopii: ${wKopii}. Zastąpi zapis na telefonie, którego nie da się odczytać.`
       : `Na telefonie: ${naTelefonie}${zapis.wToku ? ' i jeden przerwany' : ''}, w kopii: ${wKopii}. ` +
-        'Kopia zastąpi wszystko, co jest teraz w aplikacji, także treningi i ćwiczenia z Kreatora.'}
+        'Kopia zastąpi wszystko, co jest teraz w aplikacji, także plan oraz treningi i ćwiczenia z Kreatora.'}
     onwroc={() => (doWczytania = null)}
   >
     <button class="przycisk przycisk-glowny" onclick={wczytajKopie}>Wczytaj kopię</button>

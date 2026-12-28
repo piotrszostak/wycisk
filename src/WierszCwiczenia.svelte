@@ -1,13 +1,14 @@
 <script lang="ts">
   import Ludzik from './Ludzik.svelte';
 
-  type Props = { id: string; nazwa: string; podpis: string };
-  let { id, nazwa, podpis }: Props = $props();
+  /** Ludzik jest z ćwiczenia; `tytul` podmienia napis, np. na nazwę treningu. */
+  type Props = { id: string; nazwa: string; podpis: string; tytul?: string };
+  let { id, nazwa, podpis, tytul = nazwa }: Props = $props();
 </script>
 
 <div class="miniatura"><Ludzik {id} {nazwa} /></div>
 <div class="opis">
-  <div class="nazwa">{nazwa}</div>
+  <div class="nazwa">{tytul}</div>
   <div class="podpis przygaszony">{podpis}</div>
 </div>
 

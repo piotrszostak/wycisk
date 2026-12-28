@@ -6,7 +6,8 @@
   import ListaSesji from './ListaSesji.svelte';
   import Ludzik from './Ludzik.svelte';
   import { przypomniecOKopii } from './kopia';
-  import { CWICZENIA, dzien, dzienTygodnia, liczbaSlowo, postep } from './teksty';
+  import { zPlanu } from './plan';
+  import { CWICZENIA, dzien, dzienTygodnia, liczbaSlowo, opisZPlanu, postep } from './teksty';
   import { szacowaneMinuty, type Trening } from './treningi';
   import type { Zapis } from './zapis';
 
@@ -19,13 +20,14 @@
   };
   let { treningi, zapis, onwroc, onkopia, onpozniej }: Props = $props();
   const { sesje, wToku } = $derived(zapis);
-  const trening = $derived(proponowany(treningi, sesje));
   const pierwsze = $derived.by(() => {
     const { id, nazwa } = element(trening.cwiczenia, 0);
     return { id, nazwa };
   });
 
   let dzis = $state(new Date());
+  const planowany = $derived(zPlanu(zapis.plan ?? [], treningi, sesje, dzis));
+  const trening = $derived(planowany?.trening ?? proponowany(treningi, sesje));
 </script>
 
 <!-- Strona potrafi leżeć w tle do następnego dnia. -->
@@ -69,25 +71,28 @@
   </section>
 {/if}
 
-<section class="karta trening">
-  <div class="gora">
-    <div>
-      <h2>{trening.nazwa}</h2>
-      <div class="opis przygaszony">
-        {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
+{#if !wToku}
+  <section class="karta trening">
+    <div class="gora">
+      <div>
+        {#if planowany}<div class="nadtytul">{opisZPlanu(planowany, dzis)}</div>{/if}
+        <h2>{trening.nazwa}</h2>
+        <div class="opis przygaszony">
+          {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
+        </div>
       </div>
+      <div class="ludzik"><Ludzik {...pierwsze} /></div>
     </div>
-    <div class="ludzik"><Ludzik {...pierwsze} /></div>
-  </div>
-  <div class="dol">
-    <div>
-      <span class="liczba">{szacowaneMinuty(trening)}</span> <span class="przygaszony">min</span>
+    <div class="dol">
+      <div>
+        <span class="liczba">{szacowaneMinuty(trening)}</span> <span class="przygaszony">min</span>
+      </div>
+      <a class="przycisk przycisk-glowny" href="#szczegoly/{trening.id}">
+        <Ikona nazwa="graj" rozmiar={16} />Start
+      </a>
     </div>
-    <a class="przycisk przycisk-glowny" href="#szczegoly/{trening.id}">
-      <Ikona nazwa="graj" rozmiar={16} />Start
-    </a>
-  </div>
-</section>
+  </section>
+{/if}
 <a class="wszystkie przygaszony" href="#biblioteka" onclick={pokazWszystkieTreningi}>
   Wszystkie treningi
 </a>

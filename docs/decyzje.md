@@ -112,3 +112,17 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Zapis danych:** dochodzą opcjonalne listy `treningi` (własne oraz zmienione gotowe pod ich id) i `cwiczenia`; wersja zapisu zostaje 2, a kopia obejmuje wszystko. *Odrzucone:* osobne miejsce w pamięci.
 - **Założenia potwierdzone w streszczeniu:** zmiany wchodzą po „Zapisz”, a wyjście bez zapisu pyta; ćwiczenie najwyżej raz w treningu; nazwa do 23 znaków; serie 1–10, powtórzenia 1–99, czas 5–300 s i przerwa 0–180 s co 5 s; własny trening można usunąć, gotowy tylko przywrócić; własne ćwiczenie da się usunąć, gdy nie ma go w żadnym treningu; Historia i przerwany trening się nie zmieniają.
 - **Założenia agenta:** przy widoku „Ćwiczenia” przycisk „+” dodaje własne ćwiczenie; wskazówka do 30 znaków; przerwa 0 s od razu zaczyna następną serię; niezapisany szkic znika po zamknięciu aplikacji; długa nazwa treningu jest w Trybie treningu ucięta wielokropkiem.
+
+## 2026-12-28 – Krok 7: Planer
+
+- **Tydzień to siedem wierszy, najwyżej jeden trening dziennie.** Powód: cały tydzień widać naraz. *Odrzucone:* pasek dni z jednym dniem; kilka treningów dziennie.
+- **Trening zalicza się w dowolnym dniu tego samego tygodnia.** Powód: przesunięcie o dzień nie psuje planu ani kafelka „Seria”. *Odrzucone:* tylko zaplanowany dzień.
+- **Start:** trening dzisiejszy, potem zaległy, potem najbliższy z tego tygodnia; bez planu albo po całym planie zwykła propozycja. *Odrzucone:* „Dziś wolne”; zwykła propozycja w dniu bez treningu.
+- **Czeka przerwany trening: Start pokazuje tylko jego**, bez drugiej propozycji. *Odrzucone:* następny trening pod spodem.
+- **„Wypełnij tydzień” to jedno okno** z kopiowaniem poprzedniego i szablonami; pyta, zanim zastąpi tydzień. *Odrzucone:* dwa osobne przyciski.
+- **Gotowe szablony:** 3 treningi (pon Nogi i pośladki, śr Góra – push, pt Core 20) i 4 treningi (pon Nogi i pośladki, wt Góra – push, czw Core 20, sob Plecy z gumą). *Odrzucone:* trzy bez sprzętu.
+- **Kalendarz: każdy trening osobno**, plikiem `.ics` z okna dnia, z przypomnieniem 15 minut wcześniej; wymaga godziny. Zmiana planu nie zmienia wpisu, który już jest w kalendarzu. *Odrzucone:* cały tydzień w jednym pliku.
+- **Usunięcie własnego treningu** wyjmuje go po ostrzeżeniu z planu od bieżącego tygodnia i z szablonów; zrobione i minione zostają. *Odrzucone:* blokada usunięcia.
+- **Zapis danych:** dochodzą opcjonalne listy `plan` (tygodnie pod datą poniedziałku) i `szablony`; wersja zapisu zostaje 2, a kopia obejmuje obie. *Odrzucone:* osobne miejsce w pamięci.
+- **Założenia potwierdzone w streszczeniu:** minione tygodnie tylko do wglądu; kopiowanie przenosi też godziny; godzina jest nieobowiązkowa.
+- **Założenia agenta:** jedna sesja zalicza jeden trening, najpierw ten z jej dnia; zalicza też sesja zakończona przed czasem; zakładka „Plan” stoi między Biblioteką a Historią; szablon usuwa się po pytaniu; ikona kalendarza jest z Wikimedia Commons (CC0).
