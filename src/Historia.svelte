@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pokazWszystkieTreningi } from './Biblioteka.svelte';
   import ListaSesji from './ListaSesji.svelte';
   import { dzien } from './teksty';
   import type { Sesja } from './zapis';
@@ -33,7 +34,9 @@
 {:else if !blad}
   <div class="karta pusto">
     <p>Tu pojawi się Twój pierwszy trening.</p>
-    <a class="przycisk przycisk-glowny" href="#biblioteka">Wybierz trening</a>
+    <a class="przycisk przycisk-glowny" href="#biblioteka" onclick={pokazWszystkieTreningi}>
+      Wybierz trening
+    </a>
   </div>
 {/if}
 
