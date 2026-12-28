@@ -53,7 +53,7 @@ Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commi
 3. **Pełny Tryb treningu.** (zrobione 2026-12-27, bez próby na telefonie) Drugi trening „Nogi i pośladki”, ciężar, ćwiczenia na czas, sygnał, niegasnący ekran, powrót do przerwanego treningu. Bez pomijania i cofania serii. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
    - **Zaraz potem: 4 pozostałe gotowe treningi** z ludzikami (część kroku 5 przeniesiona przed krok 4). (zrobione 2026-12-27)
 4. **Bez internetu i kopia danych.** (zrobione i opublikowane 2026-12-27, bez próby na telefonie) Dodanie do ekranu telefonu, zapis i wczytanie kopii. *Sprawdzenie:* tryb samolotowy; kopia wczytana na pustej aplikacji. Od tego kroku można ćwiczyć z aplikacją na co dzień.
-5. **Biblioteka.** Lista ćwiczeń i treningów z filtrami; treningi są już po kroku 3. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
+5. **Biblioteka.** (zrobione 2026-12-28, bez próby na telefonie) Lista ćwiczeń i treningów z filtrami; treningi są już po kroku 3. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
 6. **Kreator.** Nowy trening, zmiana gotowego, przestawianie, własne ćwiczenie. *Sprawdzenie:* ułożony trening da się przejść do końca.
 7. **Planer.** Tydzień, kopiowanie, szablony, dodanie do kalendarza. *Sprawdzenie:* wpis pojawia się w kalendarzu telefonu o dobrej godzinie.
 8. **Start i Historia w całości.** Seria tygodni, ten tydzień, wykres 8 tygodni, postęp ciężaru. *Sprawdzenie:* liczby policzone testami na stałych przykładach, także na przełomie roku.

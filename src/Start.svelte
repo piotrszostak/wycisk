@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { proponowany } from './biblioteka';
+  import { pokazWszystkieTreningi } from './Biblioteka.svelte';
   import Ikona from './Ikona.svelte';
   import { element } from './lista';
   import ListaSesji from './ListaSesji.svelte';
@@ -17,6 +19,7 @@
   };
   let { treningi, zapis, onwroc, onkopia, onpozniej }: Props = $props();
   const { sesje, wToku } = $derived(zapis);
+  const trening = $derived(proponowany(treningi, sesje));
 
   let dzis = $state(new Date());
 </script>
@@ -62,27 +65,28 @@
   </section>
 {/if}
 
-{#each treningi as trening (trening.id)}
-  <section class="karta trening">
-    <div class="gora">
-      <div>
-        <h2>{trening.nazwa}</h2>
-        <div class="opis przygaszony">
-          {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
-        </div>
+<section class="karta trening">
+  <div class="gora">
+    <div>
+      <h2>{trening.nazwa}</h2>
+      <div class="opis przygaszony">
+        {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
       </div>
-      <div class="ludzik"><Ludzik id={element(trening.cwiczenia, 0).id} /></div>
     </div>
-    <div class="dol">
-      <div>
-        <span class="liczba">{szacowaneMinuty(trening)}</span> <span class="przygaszony">min</span>
-      </div>
-      <a class="przycisk przycisk-glowny" href="#szczegoly/{trening.id}">
-        <Ikona nazwa="graj" rozmiar={16} />Start
-      </a>
+    <div class="ludzik"><Ludzik id={element(trening.cwiczenia, 0).id} /></div>
+  </div>
+  <div class="dol">
+    <div>
+      <span class="liczba">{szacowaneMinuty(trening)}</span> <span class="przygaszony">min</span>
     </div>
-  </section>
-{/each}
+    <a class="przycisk przycisk-glowny" href="#szczegoly/{trening.id}">
+      <Ikona nazwa="graj" rozmiar={16} />Start
+    </a>
+  </div>
+</section>
+<a class="wszystkie przygaszony" href="#biblioteka" onclick={pokazWszystkieTreningi}>
+  Wszystkie treningi
+</a>
 
 {#if sesje.length > 0}
   <div class="tytul-listy">
@@ -165,6 +169,12 @@
     font-weight: 600;
   }
 
+  .wszystkie {
+    align-self: center;
+    padding: 0 var(--odstep-l);
+  }
+
+  .wszystkie,
   .tytul-listy a {
     min-height: 44px;
     display: flex;

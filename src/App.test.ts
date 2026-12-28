@@ -44,12 +44,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test('Start pokazuje oba treningi, a bez sesji nie ma listy', () => {
+test('Start proponuje jeden trening i prowadzi do wszystkich, a bez sesji nie ma listy', () => {
   const html = ekran('');
   expect(html).toContain('Całe ciało 15');
-  expect(html).toContain('Nogi i pośladki');
+  expect(html).not.toContain('Nogi i pośladki');
+  expect(html).toContain('Wszystkie treningi');
   expect(html).not.toContain('Wróć do treningu');
   expect(html).not.toContain('Ostatnie sesje');
+});
+
+test('po zrobionym treningu Start proponuje następny nierobiony', () => {
+  const html = ekran('', new Map([[KLUCZ, JSON.stringify({ ...PUSTY_ZAPIS, sesje: [SESJA] })]]));
+  expect(html).toContain('href="#szczegoly/nogi-i-posladki"');
+  expect(html).not.toContain('href="#szczegoly/cale-cialo-15"');
 });
 
 test('zapisana sesja jest w Historii po ponownym otwarciu strony', () => {

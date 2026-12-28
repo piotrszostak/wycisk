@@ -5,6 +5,12 @@
   let wybrane = $state.raw<Wybrane>({});
   let widok = $state<'treningi' | 'cwiczenia'>('treningi');
 
+  /** Bez tego link „Wszystkie treningi” trafiałby na ostatnie filtry albo na listę ćwiczeń. */
+  export function pokazWszystkieTreningi() {
+    widok = 'treningi';
+    wybrane = {};
+  }
+
   const WIDOKI = [
     { id: 'treningi', nazwa: 'Treningi' },
     { id: 'cwiczenia', nazwa: 'Ćwiczenia' },
