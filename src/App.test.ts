@@ -82,6 +82,13 @@ test('Szczegóły pokazują trening z adresu, z dawką na czas', () => {
   expect(html).toContain('3×30 s');
 });
 
+test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {
+  const html = ekran('#biblioteka');
+  expect(html.match(/href="#szczegoly\//g)).toHaveLength(6);
+  expect(html).toContain('6 treningów');
+  expect(html).not.toContain('Wyczyść filtry');
+});
+
 test('uszkodzony zapis daje komunikat, a nie pustą historię', () => {
   const html = ekran('#historia', new Map([[KLUCZ, 'zepsute']]));
   expect(html).toContain('Nie udało się wczytać historii');

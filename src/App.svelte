@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Biblioteka from './Biblioteka.svelte';
   import Historia from './Historia.svelte';
   import { nazwaKopii, trescKopii, zKopii } from './kopia';
   import Pasek from './Pasek.svelte';
@@ -33,6 +34,8 @@
   const komunikat = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
   let adres = $state(location.hash);
+  /** Skąd otwarto Szczegóły: tam prowadzi „Wróć”. */
+  let powrot = $state<'#start' | '#biblioteka'>('#start');
   let przebieg = $state.raw<Przebieg | null>(null);
   let pytanie = $state(false);
   /** Trening, który czeka na decyzję, co zrobić z przerwanym. */
@@ -55,11 +58,14 @@
   const ekran = $derived.by(() => {
     if (przebieg) return przebieg.faza === 'koniec' ? 'podsumowanie' : 'trening';
     if (wybrany) return 'szczegoly';
+    if (adres === '#biblioteka') return 'biblioteka';
     if (adres === '#historia') return 'historia';
     return 'start';
   });
 
-  const zPaskiem = $derived(ekran === 'start' || ekran === 'historia');
+  const zakladka = $derived(
+    ekran === 'start' || ekran === 'biblioteka' || ekran === 'historia' ? ekran : null,
+  );
 
   $effect(() => {
     if (ekran) window.scrollTo(0, 0);
@@ -72,6 +78,9 @@
     if (przebieg && location.hash !== '#trening') {
       location.hash = 'trening';
       pytanie = true;
+    }
+    if (location.hash.startsWith(SZCZEGOLY) && !adres.startsWith(SZCZEGOLY)) {
+      powrot = adres === '#biblioteka' ? '#biblioteka' : '#start';
     }
     adres = location.hash;
   }
@@ -194,8 +203,8 @@
   }}
 />
 
-<main class={['ekran', { 'ekran-z-paskiem': zPaskiem }]}>
-  {#if bladOdczytu && zPaskiem}
+<main class={['ekran', { 'ekran-z-paskiem': zakladka }]}>
+  {#if bladOdczytu && zakladka}
     <p class="karta" role="alert">
       Nie udało się wczytać historii: {bladOdczytu}. Zapis na telefonie zostaje nietknięty.
     </p>
@@ -205,6 +214,8 @@
   {/if}
   {#if ekran === 'start'}
     <Start treningi={TRENINGI} {zapis} onwroc={wroc} onkopia={zapiszKopie} onpozniej={odlozKopie} />
+  {:else if ekran === 'biblioteka'}
+    <Biblioteka treningi={TRENINGI} />
   {:else if ekran === 'historia'}
     <Historia
       sesje={zapis.sesje}
@@ -215,7 +226,7 @@
       onwczytaj={wybranoKopie}
     />
   {:else if wybrany && ekran === 'szczegoly'}
-    <Szczegoly trening={wybrany} onstart={() => start(wybrany)} />
+    <Szczegoly trening={wybrany} {powrot} onstart={() => start(wybrany)} />
   {:else if przebieg && ekran === 'trening'}
     <TrybTreningu
       {przebieg}
@@ -235,7 +246,7 @@
   {/if}
 </main>
 
-{#if ekran === 'start' || ekran === 'historia'}<Pasek {ekran} />{/if}
+{#if zakladka}<Pasek ekran={zakladka} />{/if}
 
 {#if pytanie && przebieg}
   {const zrobione = $derived(przebieg ? zrobioneSerie(przebieg) : 0)}

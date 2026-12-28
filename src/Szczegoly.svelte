@@ -4,7 +4,8 @@
   import { CWICZENIA, dawka, liczbaSlowo, odmien, SERIE, sprzetCwiczenia } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Trening } from './treningi';
 
-  let { trening, onstart }: { trening: Trening; onstart: () => void } = $props();
+  type Props = { trening: Trening; powrot: string; onstart: () => void };
+  let { trening, powrot, onstart }: Props = $props();
 
   const serie = $derived(liczbaSerii(trening));
   const kafelki = $derived([
@@ -14,7 +15,7 @@
   ]);
 </script>
 
-<a class="przycisk-kolo" href="#start" aria-label="Wróć"><Ikona nazwa="wroc" /></a>
+<a class="przycisk-kolo" href={powrot} aria-label="Wróć"><Ikona nazwa="wroc" /></a>
 
 <header>
   <div class="nadtytul">{trening.partia} · {trening.sprzet} · {trening.poziom}</div>
