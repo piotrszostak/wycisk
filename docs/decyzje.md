@@ -92,3 +92,8 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Kafelek treningu ma ludzika** obok minut, jak karta na Starcie. *Odrzucone:* bez ludzika, jak w makiecie.
 - **Start pokazuje jedną propozycję:** najpierw trening jeszcze nierobiony, potem najdawniej robiony; pod nią link do Biblioteki. W kroku 7 to miejsce zajmie trening z planu. *Odrzucone:* ostatnio robiony; wszystkie sześć kart.
 - **Założenia agenta:** partie leżą osobno od treningów, więc zapis danych się nie zmienia; oba martwe ciągi to „Nogi”, a „Unoszenie tułowia” to „Core”; „Wróć” w Szczegółach prowadzi tam, skąd się przyszło; link „Wszystkie treningi” na Starcie zdejmuje filtry i przełącza na treningi; „Wybierz trening” w pustej Historii prowadzi do Biblioteki, bo Start pokazuje już tylko jeden; strzałka w wierszu ćwiczenia to odbicie ikony „Wróć” z makiety.
+
+## 2026-12-28 – zasady ogólne tylko w jednym miejscu
+
+- Z `CLAUDE.md` usunięte zasady, które są też w ogólnych (`~/.claude/CLAUDE.md`); zostały dodatki projektu, a z linii różniących się tylko różnica. Wybór użytkownika, powód: ok. 4,5 tys. tokenów mniej w każdej sesji i jedno źródło zasad. Skutek: bez zasad ogólnych (np. na innym komputerze) projekt nie ma ich kompletu; pełny zestaw jest we wzorze centrali.
+- Aktualizacja z centrali a2b7100 → 3c305e3 (z sesji centrali): nowa zasada (przed dużym zadaniem najpierw `/wypytaj`) działa z ogólnych.
