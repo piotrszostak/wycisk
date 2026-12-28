@@ -1,7 +1,20 @@
 <script lang="ts">
   import Biblioteka from './Biblioteka.svelte';
   import Historia from './Historia.svelte';
+  import Kreator from './Kreator.svelte';
   import { nazwaKopii, trescKopii, zKopii } from './kopia';
+  import {
+    bezCwiczenia,
+    bezTreningu,
+    dodaj,
+    noweId,
+    nowyTrening,
+    rozne,
+    wszystkieTreningi,
+    zCwiczeniem,
+    zmieniony,
+    zTreningiem,
+  } from './kreator';
   import Pasek from './Pasek.svelte';
   import Podsumowanie from './Podsumowanie.svelte';
   import {
@@ -18,8 +31,9 @@
   import Szczegoly from './Szczegoly.svelte';
   import { chronDane, pobierzPlik } from './telefon';
   import { liczbaSlowo, postep, SERIE, TRENINGI_ODMIANA } from './teksty';
-  import { TRENINGI, type Trening } from './treningi';
+  import type { Trening, WlasneCwiczenie } from './treningi';
   import TrybTreningu from './TrybTreningu.svelte';
+  import WyborCwiczen from './WyborCwiczen.svelte';
   import {
     dopiszSesje,
     PUSTY_ZAPIS,
@@ -31,6 +45,8 @@
   } from './zapis';
 
   const SZCZEGOLY = '#szczegoly/';
+  const KREATOR = '#kreator';
+  const WYBOR = '#kreator/dodaj';
   const komunikat = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
   let adres = $state(location.hash);
@@ -40,6 +56,9 @@
   let pytanie = $state(false);
   /** Trening, który czeka na decyzję, co zrobić z przerwanym. */
   let nowy = $state.raw<Trening | null>(null);
+  /** Trening układany w Kreatorze; na telefon trafia dopiero po „Zapisz”. */
+  let szkic = $state.raw<{ trening: Trening; poczatkowy: Trening } | null>(null);
+  let pytanieKreatora = $state<'wyjscie' | 'cofniecie' | null>(null);
   let zapis = $state.raw<Zapis>(PUSTY_ZAPIS);
   let bladOdczytu = $state<string | null>(null);
   let bladZapisu = $state<string | null>(null);
@@ -53,10 +72,21 @@
     bladOdczytu = komunikat(e);
   }
 
+  const treningi = $derived(wszystkieTreningi(zapis));
+  const wlasne = $derived(zapis.cwiczenia ?? []);
+  /** Zapisana na telefonie wersja układanego treningu; brak przy nowym. */
+  const zapisany = $derived(treningi.find((t) => t.id === szkic?.trening.id));
+  const wybrany = $derived(treningi.find((t) => adres === SZCZEGOLY + t.id));
+  const cofniecie = $derived.by(() => {
+    if (!zapisany) return null;
+    if (zmieniony(zapisany)) return 'Przywróć oryginał';
+    return zapis.treningi?.includes(zapisany) ? 'Usuń trening' : null;
+  });
   // Trwający trening wygrywa z adresem, żeby przycisk „wstecz” w telefonie go nie zgubił.
-  const wybrany = $derived(TRENINGI.find((t) => adres === SZCZEGOLY + t.id));
   const ekran = $derived.by(() => {
     if (przebieg) return przebieg.faza === 'koniec' ? 'podsumowanie' : 'trening';
+    if (szkic && adres === WYBOR) return 'wybor';
+    if (szkic && adres === KREATOR) return 'kreator';
     if (wybrany) return 'szczegoly';
     if (adres === '#biblioteka') return 'biblioteka';
     if (adres === '#historia') return 'historia';
@@ -79,7 +109,17 @@
       location.hash = 'trening';
       pytanie = true;
     }
-    if (location.hash.startsWith(SZCZEGOLY) && !adres.startsWith(SZCZEGOLY)) {
+    if (szkic && !location.hash.startsWith(KREATOR)) {
+      if (rozne(szkic.trening, szkic.poczatkowy)) {
+        location.hash = KREATOR;
+        pytanieKreatora = 'wyjscie';
+      } else szkic = null;
+    }
+    if (
+      location.hash.startsWith(SZCZEGOLY) &&
+      !adres.startsWith(SZCZEGOLY) &&
+      !adres.startsWith(KREATOR)
+    ) {
       powrot = adres === '#biblioteka' ? '#biblioteka' : '#start';
     }
     adres = location.hash;
@@ -89,6 +129,54 @@
     przebieg = p;
     location.hash = 'trening';
   }
+
+  function otworzKreator(trening: Trening) {
+    bladZapisu = null;
+    szkic = { trening, poczatkowy: trening };
+    location.hash = KREATOR;
+  }
+
+  function zacznijUkladac() {
+    powrot = '#biblioteka';
+    otworzKreator(nowyTrening(noweId('wlasny')));
+  }
+
+  function zmienSzkic(trening: Trening) {
+    if (szkic) szkic = { ...szkic, trening };
+  }
+
+  function zamknijKreator(dokad: string) {
+    szkic = null;
+    pytanieKreatora = null;
+    bladZapisu = null;
+    location.replace(dokad);
+  }
+
+  /** Zmienia własne treningi i ćwiczenia; gdy się nie uda, zwraca false. */
+  function zmienWlasne(co: string, zmiana: (z: Zapis) => Partial<Omit<Zapis, 'wersja'>>): boolean {
+    const udane = utrwal(co, () => zmienZapis(localStorage, zmiana(wczytaj(localStorage))));
+    if (udane) chronDane();
+    return udane;
+  }
+
+  function zapiszSzkic() {
+    const trening = szkic?.trening;
+    if (trening && zmienWlasne('treningu', (z) => zTreningiem(z, trening))) {
+      zamknijKreator(SZCZEGOLY + trening.id);
+    }
+  }
+
+  function cofnijTrening() {
+    const id = szkic?.trening.id;
+    const wracaOryginal = zapisany !== undefined && zmieniony(zapisany);
+    if (id && zmienWlasne('zmiany', (z) => bezTreningu(z, id))) {
+      zamknijKreator(wracaOryginal ? SZCZEGOLY + id : '#biblioteka');
+    } else pytanieKreatora = null;
+  }
+
+  const zapiszCwiczenie = (c: WlasneCwiczenie) =>
+    zmienWlasne('ćwiczenia', (z) => zCwiczeniem(z, c));
+  const usunCwiczenie = (id: string) => zmienWlasne('zmiany', (z) => bezCwiczenia(z, id));
 
   function start(trening: Trening) {
     if (zapis.wToku) nowy = trening;
@@ -209,13 +297,20 @@
       Nie udało się wczytać historii: {bladOdczytu}. Zapis na telefonie zostaje nietknięty.
     </p>
   {/if}
-  {#if bladZapisu && ekran !== 'podsumowanie'}
+  {#if bladZapisu && ekran !== 'podsumowanie' && ekran !== 'kreator'}
     <p class="karta" role="alert">{bladZapisu}</p>
   {/if}
   {#if ekran === 'start'}
-    <Start treningi={TRENINGI} {zapis} onwroc={wroc} onkopia={zapiszKopie} onpozniej={odlozKopie} />
+    <Start {treningi} {zapis} onwroc={wroc} onkopia={zapiszKopie} onpozniej={odlozKopie} />
   {:else if ekran === 'biblioteka'}
-    <Biblioteka treningi={TRENINGI} />
+    <Biblioteka
+      {treningi}
+      {wlasne}
+      blad={bladZapisu}
+      onnowy={zacznijUkladac}
+      oncwiczenie={zapiszCwiczenie}
+      onusuncwiczenie={usunCwiczenie}
+    />
   {:else if ekran === 'historia'}
     <Historia
       sesje={zapis.sesje}
@@ -226,7 +321,38 @@
       onwczytaj={wybranoKopie}
     />
   {:else if wybrany && ekran === 'szczegoly'}
-    <Szczegoly trening={wybrany} {powrot} onstart={() => start(wybrany)} />
+    <Szczegoly
+      trening={wybrany}
+      {powrot}
+      onstart={() => start(wybrany)}
+      onzmien={() => otworzKreator(wybrany)}
+    />
+  {:else if szkic && ekran === 'kreator'}
+    <Kreator
+      trening={szkic.trening}
+      {wlasne}
+      tytul={zapisany ? 'Zmień trening' : 'Nowy trening'}
+      powrot={zapisany ? SZCZEGOLY + zapisany.id : '#biblioteka'}
+      {cofniecie}
+      blad={bladZapisu}
+      onzmiana={zmienSzkic}
+      ondodaj={() => (location.hash = WYBOR)}
+      onzapisz={zapiszSzkic}
+      oncofnij={() => (pytanieKreatora = 'cofniecie')}
+    />
+  {:else if szkic && ekran === 'wybor'}
+    {const trening = $derived(szkic.trening)}
+    <WyborCwiczen
+      {trening}
+      {wlasne}
+      blad={bladZapisu}
+      oncwiczenie={zapiszCwiczenie}
+      ondodaj={(nowe) => {
+        zmienSzkic(dodaj(trening, nowe));
+        history.back();
+      }}
+      onwroc={() => history.back()}
+    />
   {:else if przebieg && ekran === 'trening'}
     <TrybTreningu
       {przebieg}
@@ -290,6 +416,39 @@
   </Pytanie>
 {/if}
 
+{#if szkic && pytanieKreatora === 'wyjscie'}
+  <Pytanie
+    tytul="Wyjść bez zapisu?"
+    opis="Zmiany w treningu znikną."
+    onwroc={() => (pytanieKreatora = null)}
+  >
+    <button class="przycisk przycisk-glowny" onclick={() => (pytanieKreatora = null)}>
+      Wróć do układania
+    </button>
+    <button
+      class="przycisk"
+      onclick={() => zamknijKreator(zapisany ? SZCZEGOLY + zapisany.id : '#biblioteka')}
+    >
+      Wyjdź bez zapisu
+    </button>
+  </Pytanie>
+{/if}
+
+{#if pytanieKreatora === 'cofniecie' && zapisany}
+  <Pytanie
+    tytul="{cofniecie}?"
+    opis="{zmieniony(zapisany)
+      ? 'Twoje zmiany w tym treningu znikną.'
+      : 'Treningu nie da się odzyskać.'} Zrobione sesje zostają w Historii."
+    onwroc={() => (pytanieKreatora = null)}
+  >
+    <button class="przycisk przycisk-glowny" onclick={() => (pytanieKreatora = null)}>
+      Zostaw, jak jest
+    </button>
+    <button class="przycisk" onclick={cofnijTrening}>{cofniecie}</button>
+  </Pytanie>
+{/if}
+
 {#if doWczytania}
   {const wKopii = $derived(liczbaSlowo(doWczytania?.sesje.length ?? 0, TRENINGI_ODMIANA))}
   {const naTelefonie = $derived(liczbaSlowo(zapis.sesje.length, TRENINGI_ODMIANA))}
@@ -298,7 +457,7 @@
     opis={bladOdczytu
       ? `W kopii: ${wKopii}. Zastąpi zapis na telefonie, którego nie da się odczytać.`
       : `Na telefonie: ${naTelefonie}${zapis.wToku ? ' i jeden przerwany' : ''}, w kopii: ${wKopii}. ` +
-        'Kopia zastąpi wszystko, co jest teraz w aplikacji.'}
+        'Kopia zastąpi wszystko, co jest teraz w aplikacji, także treningi i ćwiczenia z Kreatora.'}
     onwroc={() => (doWczytania = null)}
   >
     <button class="przycisk przycisk-glowny" onclick={wczytajKopie}>Wczytaj kopię</button>

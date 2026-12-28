@@ -115,7 +115,7 @@
 </div>
 
 <div class="karta scena">
-  <Ludzik id={cwiczenie.id} ruch opis="Animacja: {cwiczenie.nazwa}" />
+  <Ludzik id={cwiczenie.id} nazwa={cwiczenie.nazwa} ruch opis="Animacja: {cwiczenie.nazwa}" />
 </div>
 
 <div>
@@ -223,10 +223,14 @@
 
 <div class="kafelek nastepne">
   {#if potem}
-    <div class="miniatura"><Ludzik id={potem.id} /></div>
+    <div class="miniatura"><Ludzik id={potem.id} nazwa={potem.nazwa} /></div>
     <div class="opis-nastepnego">
       <div class="podpis przygaszony">
-        {przerwa ? 'Po tej serii' : `Następne: przerwa ${czas(p.trening.przerwa * 1000)}, potem`}
+        {przerwa
+          ? 'Po tej serii'
+          : p.trening.przerwa === 0
+            ? 'Następne, bez przerwy'
+            : `Następne: przerwa ${czas(p.trening.przerwa * 1000)}, potem`}
       </div>
       <div class="nazwa potem"><span>{potem.nazwa}</span> · {potem.opis}</div>
     </div>
@@ -292,7 +296,15 @@
 
   .postep-tekst {
     flex: 1;
+    min-width: 0;
     text-align: center;
+  }
+
+  /* Długa nazwa własnego treningu w dwóch wierszach przewijałaby ekran 360 × 640. */
+  .postep-tekst .nazwa {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .gdzie {

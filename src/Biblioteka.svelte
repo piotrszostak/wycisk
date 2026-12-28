@@ -21,17 +21,41 @@
   import { FILTRY_TRENINGOW, przefiltruj } from './biblioteka';
   import Cwiczenia from './Cwiczenia.svelte';
   import Filtry from './Filtry.svelte';
+  import FormularzCwiczenia from './FormularzCwiczenia.svelte';
+  import Ikona from './Ikona.svelte';
+  import { noweCwiczenie, noweId, zmieniony } from './kreator';
   import { element } from './lista';
   import Ludzik from './Ludzik.svelte';
   import { liczbaSlowo, TRENINGI_ODMIANA } from './teksty';
-  import { szacowaneMinuty, type Trening } from './treningi';
+  import { szacowaneMinuty, type Trening, type WlasneCwiczenie } from './treningi';
 
-  let { treningi }: { treningi: readonly Trening[] } = $props();
+  type Props = {
+    treningi: readonly Trening[];
+    wlasne: readonly WlasneCwiczenie[];
+    blad: string | null;
+    onnowy: () => void;
+    /** Zwraca false, gdy zapis się nie udał. */
+    oncwiczenie: (c: WlasneCwiczenie) => boolean;
+    onusuncwiczenie: (id: string) => boolean;
+  };
+  let { treningi, wlasne, blad, onnowy, oncwiczenie, onusuncwiczenie }: Props = $props();
+
+  let edytowane = $state.raw<WlasneCwiczenie | null>(null);
 
   const pasujace = $derived(przefiltruj(treningi, FILTRY_TRENINGOW, wybrane));
 </script>
 
-<h1 class="naglowek">Biblioteka</h1>
+<header>
+  <h1 class="naglowek">Biblioteka</h1>
+  <button
+    class="przycisk-kolo"
+    aria-label={widok === 'treningi' ? 'Nowy trening' : 'Nowe ćwiczenie'}
+    onclick={() =>
+      widok === 'treningi' ? onnowy() : (edytowane = noweCwiczenie(noweId('wlasne')))}
+  >
+    <Ikona nazwa="plus" />
+  </button>
+</header>
 
 <div class="przelacznik" role="group" aria-label="Co pokazać">
   {#each WIDOKI as w (w.id)}
@@ -53,6 +77,7 @@
   {#if pasujace.length > 0}
     <ul class="kafelki">
       {#each pasujace as t (t.id)}
+        {const pierwsze = $derived(element(t.cwiczenia, 0))}
         <li>
           <a class="karta" href="#szczegoly/{t.id}">
             <div class="gora">
@@ -60,11 +85,13 @@
                 <span class="liczba">{szacowaneMinuty(t)}</span>
                 <span class="podpis przygaszony">min</span>
               </div>
-              <div class="ludzik"><Ludzik id={element(t.cwiczenia, 0).id} /></div>
+              <div class="ludzik"><Ludzik id={pierwsze.id} nazwa={pierwsze.nazwa} /></div>
             </div>
             <div>
               <h2>{t.nazwa}</h2>
-              <div class="podpis przygaszony">{t.sprzet} · {t.poziom}</div>
+              <div class="podpis przygaszony">
+                {t.sprzet} · {t.poziom}{zmieniony(t) ? ' · zmieniony' : ''}
+              </div>
             </div>
           </a>
         </li>
@@ -74,7 +101,18 @@
     <p class="pusto przygaszony">Brak treningów dla tych filtrów.</p>
   {/if}
 {:else}
-  <Cwiczenia {treningi} />
+  <Cwiczenia {treningi} {wlasne} {blad} onzmien={(c) => (edytowane = c)} onusun={onusuncwiczenie} />
+{/if}
+
+{#if edytowane}
+  <FormularzCwiczenia
+    cwiczenie={edytowane}
+    {blad}
+    onzapisz={(c) => {
+      if (oncwiczenie(c)) edytowane = null;
+    }}
+    onwroc={() => (edytowane = null)}
+  />
 {/if}
 
 <style>
@@ -101,6 +139,12 @@
   .przelacznik .wybrany {
     background: var(--kolor-akcent);
     color: var(--kolor-tlo);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .naglowek {

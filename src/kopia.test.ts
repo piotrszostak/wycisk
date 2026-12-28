@@ -39,6 +39,18 @@ test('to, co zapisane w kopii, wraca bez zmian', () => {
   expect(zKopii(trescKopii(zapis))).toEqual(zapis);
 });
 
+// Stały przykład kopii z Kreatorem. Nie zmieniaj go.
+const KOPIA_Z_KREATOREM =
+  '{"wersja":2,"sesje":[],"wToku":null,"dzwiek":true,"treningi":[{"id":"wlasny-1",' +
+  '"nazwa":"Poranny","partia":"nogi","sprzet":"guma","poziom":"łatwy","przerwa":0,' +
+  '"cwiczenia":[{"id":"wlasne-1","nazwa":"Pajacyki","wskazowka":"","rodzaj":"czas","serie":4,' +
+  '"ile":40,"hantle":0,"guma":true}]}],"cwiczenia":[{"id":"wlasne-1","nazwa":"Pajacyki",' +
+  '"wskazowka":"","rodzaj":"czas","serie":3,"ile":30,"hantle":0,"guma":true,"partia":"Nogi"}]}';
+
+test('własne treningi i ćwiczenia wracają z kopii', () => {
+  expect(zKopii(KOPIA_Z_KREATOREM)).toEqual(JSON.parse(KOPIA_Z_KREATOREM));
+});
+
 function zPrzerwanym(zmiana: object): string {
   const start = Date.UTC(2026, 11, 27, 17);
   const p = zakonczSerie(rozpocznij(CALE_CIALO_15, [], start), start + 30_000);
@@ -62,6 +74,9 @@ test.each([
   ['przerwany bez treningu', zPrzerwanym({ trening: undefined })],
   ['przerwany bez serii ćwiczenia', zPrzerwanym({ wykonane: [] })],
   ['przerwany bez ciężarów', zPrzerwanym({ ciezary: [] })],
+  ['trening bez ćwiczeń', KOPIA_Z_KREATOREM.replace(/"cwiczenia":\[\{.*?\}\]/, '"cwiczenia":[]')],
+  ['trening bez liczby serii', KOPIA_Z_KREATOREM.replace('"serie":4,', '')],
+  ['ćwiczenie z nieznaną partią', KOPIA_Z_KREATOREM.replace('"Nogi"', '"Uszy"')],
   ['przerwany ze złą datą', zPrzerwanym({ zapisano: 'x' })],
 ])('%s: błąd zamiast wczytania', (_, tekst) => {
   expect(() => zKopii(tekst)).toThrow();

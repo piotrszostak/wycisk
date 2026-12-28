@@ -183,6 +183,29 @@ button {
   opacity: 0.75;
 }
 
+.przycisk:disabled,
+.przycisk-kolo:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Główny przycisk ekranu, zawsze widoczny nad przewijaną treścią. */
+.dol-przyklejony {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(-1 * var(--odstep-ekranu)) calc(-1 * var(--dol-ekranu));
+  padding: var(--odstep-xxl) var(--odstep-ekranu) var(--dol-ekranu);
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-s);
+  background: linear-gradient(to bottom, var(--kolor-tlo-przezroczyste), var(--kolor-tlo) 45%);
+}
+
+.blad {
+  color: var(--kolor-akcent);
+  font-size: 14px;
+}
+
 .tylko-czytnik {
   position: absolute;
   width: 1px;

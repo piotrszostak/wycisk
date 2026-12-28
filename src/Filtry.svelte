@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Wybrane } from './biblioteka';
+  import Opcje from './Opcje.svelte';
 
   type Props = {
     filtry: readonly { nazwa: string; opcje: readonly { nazwa: string }[] }[];
@@ -16,23 +17,14 @@
   }
 </script>
 
-<div>
+<div class="filtry">
   {#each filtry as f (f.nazwa)}
-    <div class="rzad" role="group" aria-label={f.nazwa}>
-      <div class="nazwa przygaszony" aria-hidden="true">{f.nazwa}</div>
-      <div class="opcje">
-        {#each f.opcje as o (o.nazwa)}
-          {const wybrana = $derived(wybrane[f.nazwa] === o.nazwa)}
-          <button
-            class={{ wybrana }}
-            aria-pressed={wybrana}
-            onclick={() => przelacz(f.nazwa, o.nazwa)}
-          >
-            <span>{o.nazwa}</span>
-          </button>
-        {/each}
-      </div>
-    </div>
+    <Opcje
+      nazwa={f.nazwa}
+      opcje={f.opcje.map((o) => o.nazwa)}
+      wybrana={wybrane[f.nazwa]}
+      onwybor={(opcja) => przelacz(f.nazwa, opcja)}
+    />
   {/each}
   <div class="podsumowanie przygaszony">
     <span role="status">{wynik}</span>
@@ -43,61 +35,13 @@
 </div>
 
 <style>
-  .rzad {
+  .filtry {
     padding-left: var(--odstep-xs);
-    display: flex;
-    gap: var(--odstep-xs);
-  }
-
-  .nazwa {
-    width: 50px;
-    height: 44px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    font-size: 12px;
-  }
-
-  .opcje {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--odstep-xs);
-  }
-
-  /* Pole dotyku ma 44 px, a widoczny znaczek jest niższy, jak przy ciężarze w Trybie treningu. */
-  button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    background: none;
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  button span {
-    padding: var(--odstep-s) var(--odstep-m);
-    border: 1px solid var(--kolor-ramka);
-    border-radius: var(--rog-kolo);
-    background: var(--kolor-karta);
-  }
-
-  .wybrana span {
-    border-color: var(--kolor-akcent);
-    background: var(--kolor-akcent);
-    color: var(--kolor-tlo);
-    font-weight: 700;
-  }
-
-  button:active {
-    opacity: 0.75;
   }
 
   .podsumowanie {
     min-height: 44px;
-    padding: 0 var(--odstep-xs);
+    padding-right: var(--odstep-xs);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -105,7 +49,15 @@
   }
 
   .wyczysc {
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    font-size: 13px;
     color: var(--kolor-akcent);
     font-weight: 600;
+  }
+
+  .wyczysc:active {
+    opacity: 0.75;
   }
 </style>

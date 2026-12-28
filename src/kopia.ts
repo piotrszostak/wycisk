@@ -1,3 +1,4 @@
+import { PARTIE } from './treningi';
 import { odczytaj, type Zapis } from './zapis';
 
 const MIESIAC_MS = 30 * 24 * 60 * 60 * 1000;
@@ -45,6 +46,36 @@ function toSesja(s: Nieznane): boolean {
   );
 }
 
+const saTeksty = (o: Nieznane, ...pola: string[]) => pola.every((p) => typeof o?.[p] === 'string');
+const toLiczba = (n: unknown, od: number) => Number.isInteger(n) && (n as number) >= od;
+
+function toCwiczenie(c: Nieznane): boolean {
+  return (
+    saTeksty(c, 'id', 'nazwa', 'wskazowka') &&
+    ['powtorzenia', 'czas'].includes(c?.rodzaj as string) &&
+    [0, 1, 2].includes(c?.hantle as number) &&
+    toLiczba(c?.serie, 1) &&
+    toLiczba(c?.ile, 1)
+  );
+}
+
+function toTrening(t: Nieznane): boolean {
+  return (
+    saTeksty(t, 'id', 'nazwa', 'partia', 'sprzet', 'poziom') &&
+    toLiczba(t?.przerwa, 0) &&
+    Array.isArray(t?.cwiczenia) &&
+    t.cwiczenia.length > 0 &&
+    t.cwiczenia.every(toCwiczenie)
+  );
+}
+
+function toWlasneCwiczenie(c: Nieznane): boolean {
+  return toCwiczenie(c) && (PARTIE as readonly unknown[]).includes(c?.partia);
+}
+
+const brakAlboLista = (lista: unknown, dobry: (e: Nieznane) => boolean) =>
+  lista === undefined || (Array.isArray(lista) && lista.every(dobry));
+
 /** Dane z pliku kopii. Rzuca błąd, gdy to nie jest kopia wycisku. */
 export function zKopii(tekst: string): Zapis {
   let zapis: Zapis;
@@ -54,12 +85,22 @@ export function zKopii(tekst: string): Zapis {
     if (e instanceof SyntaxError) throw new Error('to nie jest plik kopii', { cause: e });
     throw e;
   }
-  const { sesje, wToku, dzwiek, kopia, kopiaOdlozona }: Record<string, unknown> = zapis;
+  const {
+    sesje,
+    wToku,
+    dzwiek,
+    kopia,
+    kopiaOdlozona,
+    treningi,
+    cwiczenia,
+  }: Record<string, unknown> = zapis;
   const cale =
     (sesje as Nieznane[]).every(toSesja) &&
     typeof dzwiek === 'boolean' &&
     (wToku === null || toPrzerwany(wToku as Nieznane)) &&
-    [kopia, kopiaOdlozona].every((d) => d === undefined || toData(d));
+    [kopia, kopiaOdlozona].every((d) => d === undefined || toData(d)) &&
+    brakAlboLista(treningi, toTrening) &&
+    brakAlboLista(cwiczenia, toWlasneCwiczenie);
   if (!cale) throw new Error('w pliku brakuje części danych');
   return zapis;
 }

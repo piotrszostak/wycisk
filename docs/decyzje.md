@@ -98,3 +98,17 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - Z `CLAUDE.md` usunięte zasady, które są też w ogólnych (`~/.claude/CLAUDE.md`); zostały dodatki projektu, a z linii różniących się tylko różnica. Wybór użytkownika, powód: ok. 4,5 tys. tokenów mniej w każdej sesji i jedno źródło zasad. Skutek: bez zasad ogólnych (np. na innym komputerze) projekt nie ma ich kompletu; pełny zestaw jest we wzorze centrali.
 - Aktualizacja z centrali a2b7100 → 3c305e3 (z sesji centrali): nowa zasada (przed dużym zadaniem najpierw `/wypytaj`) działa z ogólnych.
 - Aktualizacja z centrali 3c305e3 → cac44d5 (z sesji centrali, za zgodą użytkownika). Skill `aktualizuj-projekt` usuwa teraz `.centrala-aktualizacja/` przed sprawdzeniem projektu, a nie po nim, żeby narzędzia nie zgłaszały błędów z tego folderu.
+
+## 2026-12-28 – Krok 6: Kreator
+
+- **Zmiana gotowego treningu zostaje w nim samym**, z przyciskiem „Przywróć oryginał”; w Bibliotece ma dopisek „zmieniony”. Powód: brak dubli na liście. *Odrzucone:* osobna kopia obok gotowego.
+- **Kolejność strzałkami w górę i w dół.** Powód: treningi mają 5–6 ćwiczeń, a przeciąganie myli się z przewijaniem. *Odrzucone:* przeciąganie za uchwyt.
+- **Serie i liczby w oknie po stuknięciu ćwiczenia**, jak ciężar w Trybie treningu; tam też „Usuń z treningu”. *Odrzucone:* −/+ od razu na liście.
+- **Wejście:** „Zmień” w prawym górnym rogu Szczegółów, „+” obok tytułu Biblioteki. Powód: „Start treningu” zostaje jedynym dużym przyciskiem. *Odrzucone:* przyciski pod listami.
+- **Partię, sprzęt i minuty aplikacja liczy z ćwiczeń**; użytkownik podaje nazwę, poziom i przerwę. Różne partie to „całe ciało”. *Odrzucone:* wybieranie wszystkiego. Gotowy trening z niezmienionym zestawem ćwiczeń zachowuje swój opis. (ostatnie zdanie: założenie)
+- **Własne ćwiczenie** ma nazwę, partię, rodzaj, sprzęt i opcjonalną wskazówkę. Powód: bez sprzętu nie zapisałby się ciężar. *Odrzucone:* same trzy pola z planu.
+- **Litera nazwy zamiast ludzika** przy własnym ćwiczeniu. *Odrzucone:* stojący ludzik.
+- **Kilka ćwiczeń dodaje się naraz**, w kolejności zaznaczania. *Odrzucone:* po jednym.
+- **Zapis danych:** dochodzą opcjonalne listy `treningi` (własne oraz zmienione gotowe pod ich id) i `cwiczenia`; wersja zapisu zostaje 2, a kopia obejmuje wszystko. *Odrzucone:* osobne miejsce w pamięci.
+- **Założenia potwierdzone w streszczeniu:** zmiany wchodzą po „Zapisz”, a wyjście bez zapisu pyta; ćwiczenie najwyżej raz w treningu; nazwa do 23 znaków; serie 1–10, powtórzenia 1–99, czas 5–300 s i przerwa 0–180 s co 5 s; własny trening można usunąć, gotowy tylko przywrócić; własne ćwiczenie da się usunąć, gdy nie ma go w żadnym treningu; Historia i przerwany trening się nie zmieniają.
+- **Założenia agenta:** przy widoku „Ćwiczenia” przycisk „+” dodaje własne ćwiczenie; wskazówka do 30 znaków; przerwa 0 s od razu zaczyna następną serię; niezapisany szkic znika po zamknięciu aplikacji; długa nazwa treningu jest w Trybie treningu ucięta wielokropkiem.

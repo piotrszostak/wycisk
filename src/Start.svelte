@@ -20,6 +20,10 @@
   let { treningi, zapis, onwroc, onkopia, onpozniej }: Props = $props();
   const { sesje, wToku } = $derived(zapis);
   const trening = $derived(proponowany(treningi, sesje));
+  const pierwsze = $derived.by(() => {
+    const { id, nazwa } = element(trening.cwiczenia, 0);
+    return { id, nazwa };
+  });
 
   let dzis = $state(new Date());
 </script>
@@ -73,7 +77,7 @@
         {liczbaSlowo(trening.cwiczenia.length, CWICZENIA)} · {trening.sprzet} · {trening.poziom}
       </div>
     </div>
-    <div class="ludzik"><Ludzik id={element(trening.cwiczenia, 0).id} /></div>
+    <div class="ludzik"><Ludzik {...pierwsze} /></div>
   </div>
   <div class="dol">
     <div>

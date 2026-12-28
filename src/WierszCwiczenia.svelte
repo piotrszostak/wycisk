@@ -5,7 +5,7 @@
   let { id, nazwa, podpis }: Props = $props();
 </script>
 
-<div class="miniatura"><Ludzik {id} /></div>
+<div class="miniatura"><Ludzik {id} {nazwa} /></div>
 <div class="opis">
   <div class="nazwa">{nazwa}</div>
   <div class="podpis przygaszony">{podpis}</div>

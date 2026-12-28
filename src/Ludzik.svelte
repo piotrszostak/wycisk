@@ -1,28 +1,24 @@
 <script lang="ts">
   import { element } from './lista';
-  import { kadr, LUDZIKI, szkielet, type Ludzik, type Punkt } from './ludziki';
+  import { kadr, LUDZIKI, szkielet, type Punkt } from './ludziki';
 
-  type Props = { id: string; ruch?: boolean; opis?: string };
-  let { id, ruch = false, opis }: Props = $props();
+  /** Ćwiczenie bez ludzika (własne) pokazuje pierwszą literę nazwy. */
+  type Props = { id: string; nazwa: string; ruch?: boolean; opis?: string };
+  let { id, nazwa, ruch = false, opis }: Props = $props();
 
   const MS_NA_POZE = 1200;
   // Druga poza najlepiej pokazuje ćwiczenie, więc od niej zaczyna się ruch i jej używa miniatura.
   const NAJLEPSZA_POZA = 1;
 
-  function znajdz(nazwa: string): Ludzik {
-    const l = LUDZIKI[nazwa];
-    if (!l) throw new Error(`Brak ludzika dla ćwiczenia „${nazwa}”`);
-    return l;
-  }
-
   let faza = $state(NAJLEPSZA_POZA);
-  const ludzik = $derived(znajdz(id));
-  const cialo = $derived(szkielet(ludzik, faza));
-  const widok = $derived(ruch ? ([0, 0, 200] as const) : kadr(cialo));
+  const ludzik = $derived(LUDZIKI[id]);
+  const cialo = $derived(ludzik && szkielet(ludzik, faza));
+  const widok = $derived(ruch || !cialo ? ([0, 0, 200] as const) : kadr(cialo));
   const grubosc = $derived(ruch ? 7 : widok[2] / 18);
   const linia = (punkty: readonly Punkt[]) => punkty.map((p) => p.join(',')).join(' ');
 
   $effect(() => {
+    if (!ludzik) return;
     const { pozy } = ludzik;
     faza = NAJLEPSZA_POZA;
     if (!ruch || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -35,51 +31,70 @@
   });
 </script>
 
-<svg
-  viewBox="{widok[0]} {widok[1]} {widok[2]} {widok[2]}"
-  fill="none"
-  stroke="currentColor"
-  stroke-width={grubosc}
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  role={opis ? 'img' : undefined}
-  aria-label={opis}
-  aria-hidden={opis ? undefined : 'true'}
->
-  {#if ruch}
-    <line x1="6" y1="188" x2="194" y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
-  {/if}
-  {#if ludzik.sciana}
-    {const x = $derived(ludzik.sciana)}
-    <line x1={x} y1="20" x2={x} y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
-  {/if}
-  {#each [1, 0] as strona (strona)}
-    {const noga = $derived(element(cialo.nogi, strona))}
-    {const stopa = $derived(noga[2])}
-    {const palce = $derived(element(cialo.palce, strona))}
-    <g class={{ dalsza: strona === 1 && !ludzik.przodem }}>
-      <polyline points={linia(noga)} />
-      <polyline points={linia(element(cialo.rece, strona))} />
-      {#if ludzik.stoi}<line x1={stopa[0]} y1={stopa[1]} x2={palce[0]} y2={palce[1]} />{/if}
-    </g>
-  {/each}
-  <polyline points={linia(cialo.tulow)} />
-  {#each cialo.guma as kawalek, i (i)}
-    <polyline class="guma" points={linia(kawalek)} stroke-width={grubosc / 2} />
-  {/each}
-  {#if ludzik.hantle}
-    {#each cialo.rece as [, , dlon], i (i)}
-      <rect class="hantel" x={dlon[0] - 10} y={dlon[1] - 5} width="20" height="10" rx="3" />
+{#if ludzik && cialo}
+  <svg
+    viewBox="{widok[0]} {widok[1]} {widok[2]} {widok[2]}"
+    fill="none"
+    stroke="currentColor"
+    stroke-width={grubosc}
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    role={opis ? 'img' : undefined}
+    aria-label={opis}
+    aria-hidden={opis ? undefined : 'true'}
+  >
+    {#if ruch}
+      <line x1="6" y1="188" x2="194" y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
+    {/if}
+    {#if ludzik.sciana}
+      {const x = $derived(ludzik.sciana)}
+      <line x1={x} y1="20" x2={x} y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
+    {/if}
+    {#each [1, 0] as strona (strona)}
+      {const noga = $derived(element(cialo.nogi, strona))}
+      {const stopa = $derived(noga[2])}
+      {const palce = $derived(element(cialo.palce, strona))}
+      <g class={{ dalsza: strona === 1 && !ludzik.przodem }}>
+        <polyline points={linia(noga)} />
+        <polyline points={linia(element(cialo.rece, strona))} />
+        {#if ludzik.stoi}<line x1={stopa[0]} y1={stopa[1]} x2={palce[0]} y2={palce[1]} />{/if}
+      </g>
     {/each}
-  {/if}
-  <circle cx={cialo.glowa[0]} cy={cialo.glowa[1]} r="12" />
-</svg>
+    <polyline points={linia(cialo.tulow)} />
+    {#each cialo.guma as kawalek, i (i)}
+      <polyline class="guma" points={linia(kawalek)} stroke-width={grubosc / 2} />
+    {/each}
+    {#if ludzik.hantle}
+      {#each cialo.rece as [, , dlon], i (i)}
+        <rect class="hantel" x={dlon[0] - 10} y={dlon[1] - 5} width="20" height="10" rx="3" />
+      {/each}
+    {/if}
+    <circle cx={cialo.glowa[0]} cy={cialo.glowa[1]} r="12" />
+  </svg>
+{:else}
+  <svg
+    viewBox="0 0 200 200"
+    role={opis ? 'img' : undefined}
+    aria-label={opis ? nazwa : undefined}
+    aria-hidden={opis ? undefined : 'true'}
+  >
+    <text x="100" y="104" text-anchor="middle" dominant-baseline="central">
+      {[...nazwa][0]?.toUpperCase()}
+    </text>
+  </svg>
+{/if}
 
 <style>
   svg {
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  text {
+    fill: var(--kolor-akcent);
+    font-size: 150px;
+    font-weight: 700;
   }
 
   .hantel {

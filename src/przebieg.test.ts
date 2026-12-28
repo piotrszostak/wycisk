@@ -368,3 +368,8 @@ test('powrót po ostatniej serii prowadzi od razu do podsumowania', () => {
   expect(sesjaZPrzebiegu(p, null, '').sekundy).toBe(90);
   expect(sesjaZPrzebiegu(p, null, '').koniec).toBe('2026-12-27T17:01:30.000Z');
 });
+
+test('przy przerwie 0 s następna seria zaczyna się od razu', () => {
+  const p = zakonczSerie(rozpocznij({ ...PROBNY, przerwa: 0 }, [], START), poSekundach(10));
+  expect(p).toMatchObject({ faza: 'seria', seria: 1, doKiedy: null });
+});

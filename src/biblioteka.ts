@@ -1,6 +1,14 @@
 import { element } from './lista';
 import { sprzetCwiczenia } from './teksty';
-import { szacowaneMinuty, type Cwiczenie, type Trening } from './treningi';
+import {
+  PARTIE,
+  szacowaneMinuty,
+  TRENINGI,
+  type Cwiczenie,
+  type Partia,
+  type Trening,
+  type WlasneCwiczenie,
+} from './treningi';
 
 /** Rząd filtra: w jednym rzędzie wybrana jest najwyżej jedna opcja. */
 export type Filtr<T> = {
@@ -11,21 +19,25 @@ export type Filtr<T> = {
 /** Nazwa rzędu → nazwa wybranej opcji. */
 export type Wybrane = Readonly<Record<string, string>>;
 
-export type CwiczenieZTreningami = Cwiczenie & { treningi: readonly Trening[] };
-
-type PartiaCwiczenia = 'Nogi' | 'Góra' | 'Core';
-
-// Partie leżą tu, a nie w treningach, bo treść treningu trafia do zapisu na telefonie.
-const PARTIE_TRENINGOW: Record<string, PartiaCwiczenia | 'Całe ciało'> = {
-  'cale-cialo-15': 'Całe ciało',
-  'nogi-i-posladki': 'Nogi',
-  'przysiady-i-wykroki': 'Nogi',
-  'gora-push': 'Góra',
-  'plecy-z-guma': 'Góra',
-  'core-20': 'Core',
+export type CwiczenieZTreningami = Cwiczenie & {
+  partia: Partia | undefined;
+  treningi: readonly Trening[];
 };
 
-const PARTIE_CWICZEN: Record<string, PartiaCwiczenia> = {
+/** Opis partii z treningu → opcja filtra. Opisy pisane małymi literami jak opcja daje Kreator. */
+const PARTIE_TRENINGOW: Record<string, Partia | 'Całe ciało'> = {
+  'całe ciało': 'Całe ciało',
+  nogi: 'Nogi',
+  góra: 'Góra',
+  core: 'Core',
+  'nogi i pośladki': 'Nogi',
+  'klatka, barki, triceps': 'Góra',
+  plecy: 'Góra',
+  'brzuch i plecy': 'Core',
+};
+
+// Partie leżą tu, a nie w ćwiczeniach, bo treść treningu trafia do zapisu na telefonie.
+const PARTIE_CWICZEN: Record<string, Partia> = {
   przysiad: 'Nogi',
   'pompki-na-kolanach': 'Góra',
   'wykroki-naprzemienne': 'Nogi',
@@ -57,13 +69,17 @@ const PARTIE_CWICZEN: Record<string, PartiaCwiczenia> = {
   wspinaczka: 'Core',
 };
 
-function filtrPartii<T extends { id: string }>(
-  partie: Record<string, string>,
-  nazwy: readonly string[],
-): Filtr<T> {
+export function partiaCwiczenia(
+  id: string,
+  wlasne: readonly WlasneCwiczenie[],
+): Partia | undefined {
+  return PARTIE_CWICZEN[id] ?? wlasne.find((c) => c.id === id)?.partia;
+}
+
+function filtrPartii<T>(partia: (t: T) => string | undefined, nazwy: readonly string[]): Filtr<T> {
   return {
     nazwa: 'Partia',
-    opcje: nazwy.map((nazwa) => ({ nazwa, pasuje: (t) => partie[t.id] === nazwa })),
+    opcje: nazwy.map((nazwa) => ({ nazwa, pasuje: (t) => partia(t) === nazwa })),
   };
 }
 
@@ -72,14 +88,14 @@ function filtrSprzetu<T>(sprzet: (t: T) => string): Filtr<T> {
     nazwa: 'Sprzęt',
     opcje: [
       { nazwa: 'Bez sprzętu', pasuje: (t) => sprzet(t) === 'bez sprzętu' },
-      { nazwa: 'Hantle', pasuje: (t) => ['hantel', 'hantle'].includes(sprzet(t)) },
-      { nazwa: 'Guma', pasuje: (t) => sprzet(t) === 'guma' },
+      { nazwa: 'Hantle', pasuje: (t) => sprzet(t).includes('hant') },
+      { nazwa: 'Guma', pasuje: (t) => sprzet(t).includes('guma') },
     ],
   };
 }
 
 export const FILTRY_TRENINGOW: readonly Filtr<Trening>[] = [
-  filtrPartii(PARTIE_TRENINGOW, ['Całe ciało', 'Nogi', 'Góra', 'Core']),
+  filtrPartii((t) => PARTIE_TRENINGOW[t.partia], ['Całe ciało', ...PARTIE]),
   {
     nazwa: 'Czas',
     opcje: [
@@ -102,7 +118,7 @@ export const FILTRY_TRENINGOW: readonly Filtr<Trening>[] = [
 ];
 
 export const FILTRY_CWICZEN: readonly Filtr<CwiczenieZTreningami>[] = [
-  filtrPartii(PARTIE_CWICZEN, ['Nogi', 'Góra', 'Core']),
+  filtrPartii((c) => c.partia, PARTIE),
   filtrSprzetu(sprzetCwiczenia),
 ];
 
@@ -116,11 +132,16 @@ export function przefiltruj<T>(
   return lista.filter((t) => warunki.every((o) => o.pasuje(t)));
 }
 
-/** Ćwiczenia bez powtórek, każde z treningami, w których jest. */
-export function cwiczeniaZTreningow(treningi: readonly Trening[]): CwiczenieZTreningami[] {
-  const wszystkie = new Map(treningi.flatMap((t) => t.cwiczenia).map((c) => [c.id, c]));
-  return [...wszystkie.values()].map((c) => ({
+/** Wszystkie ćwiczenia, gotowe i własne, bez powtórek; każde z podanymi treningami, w których jest. */
+export function cwiczeniaZTreningow(
+  treningi: readonly Trening[],
+  wlasne: readonly WlasneCwiczenie[] = [],
+): CwiczenieZTreningami[] {
+  // Gotowe z oryginałów: ćwiczenie usunięte ze zmienionego treningu dalej da się dodać.
+  const gotowe = new Map(TRENINGI.flatMap((t) => t.cwiczenia).map((c) => [c.id, c]));
+  return [...gotowe.values(), ...wlasne].map((c) => ({
     ...c,
+    partia: partiaCwiczenia(c.id, wlasne),
     treningi: treningi.filter((t) => t.cwiczenia.some(({ id }) => id === c.id)),
   }));
 }

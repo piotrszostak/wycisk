@@ -104,6 +104,34 @@ test('lista ćwiczeń w Bibliotece pokazuje każde raz, ze sprzętem', () => {
   expect(html).toContain('hantel');
 });
 
+const Z_KREATORA = {
+  ...PUSTY_ZAPIS,
+  treningi: [
+    { ...CALE_CIALO_15, nazwa: 'Całe ciało po mojemu' },
+    {
+      ...CALE_CIALO_15,
+      id: 'wlasny-1',
+      nazwa: 'Poranny',
+      cwiczenia: [{ ...CALE_CIALO_15.cwiczenia[0]!, id: 'wlasne-1', nazwa: 'żuraw' }],
+    },
+  ],
+};
+
+test('Biblioteka pokazuje zmieniony gotowy trening na jego miejscu i własny z literą', () => {
+  const html = ekran('#biblioteka', new Map([[KLUCZ, JSON.stringify(Z_KREATORA)]]));
+  expect(html).toContain('7 treningów');
+  expect(html).toContain('Całe ciało po mojemu');
+  expect(html).not.toContain('Całe ciało 15');
+  expect(html.match(/zmieniony/g)).toHaveLength(1);
+  expect(html).toMatch(/>\s*Ż\s*</);
+});
+
+test('Szczegóły własnego treningu działają po ponownym otwarciu strony', () => {
+  const html = ekran('#szczegoly/wlasny-1', new Map([[KLUCZ, JSON.stringify(Z_KREATORA)]]));
+  expect(html).toContain('Poranny');
+  expect(html).toContain('żuraw');
+});
+
 test('uszkodzony zapis daje komunikat, a nie pustą historię', () => {
   const html = ekran('#historia', new Map([[KLUCZ, 'zepsute']]));
   expect(html).toContain('Nie udało się wczytać historii');

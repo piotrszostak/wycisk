@@ -1,4 +1,4 @@
-import type { Opor, Rodzaj, Trening } from './treningi';
+import type { Opor, Rodzaj, Trening, WlasneCwiczenie } from './treningi';
 
 /** Jedna zrobiona seria: powtórzenia albo sekundy, ciężar jednego hantla i opór gumy, jeśli była. */
 export type Seria = { ile: number; kg: number | null; opor?: Opor };
@@ -45,6 +45,10 @@ export type Zapis = {
   kopia?: string;
   /** Kiedy odłożono przypomnienie o kopii. */
   kopiaOdlozona?: string;
+  /** Własne treningi oraz zmienione gotowe, pod ich id; brak w zapisach sprzed Kreatora. */
+  treningi?: Trening[];
+  /** Własne ćwiczenia; brak w zapisach sprzed Kreatora. */
+  cwiczenia?: WlasneCwiczenie[];
 };
 
 type SesjaV1 = Omit<Sesja, 'sekundy' | 'cwiczenia'> & {

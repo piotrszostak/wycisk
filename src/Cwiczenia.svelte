@@ -6,24 +6,36 @@
 </script>
 
 <script lang="ts">
-  import {
-    cwiczeniaZTreningow,
-    FILTRY_CWICZEN,
-    przefiltruj,
-    type CwiczenieZTreningami,
-  } from './biblioteka';
+  import { cwiczeniaZTreningow, FILTRY_CWICZEN, przefiltruj } from './biblioteka';
   import Filtry from './Filtry.svelte';
   import Ikona from './Ikona.svelte';
   import Ludzik from './Ludzik.svelte';
   import Pytanie from './Pytanie.svelte';
   import { CWICZENIA, liczbaSlowo, sprzetCwiczenia } from './teksty';
-  import type { Trening } from './treningi';
+  import type { Trening, WlasneCwiczenie } from './treningi';
   import WierszCwiczenia from './WierszCwiczenia.svelte';
 
-  let { treningi }: { treningi: readonly Trening[] } = $props();
+  type Props = {
+    treningi: readonly Trening[];
+    wlasne?: readonly WlasneCwiczenie[];
+    blad?: string | null;
+    onzmien?: (c: WlasneCwiczenie) => void;
+    /** Zwraca false, gdy zapis się nie udał. */
+    onusun?: (id: string) => boolean;
+  };
+  let { treningi, wlasne = [], blad = null, onzmien, onusun }: Props = $props();
 
-  const pasujace = $derived(przefiltruj(cwiczeniaZTreningow(treningi), FILTRY_CWICZEN, wybrane));
-  let otwarte = $state.raw<CwiczenieZTreningami | null>(null);
+  const wszystkie = $derived(cwiczeniaZTreningow(treningi, wlasne));
+  const pasujace = $derived(przefiltruj(wszystkie, FILTRY_CWICZEN, wybrane));
+  let otwarteId = $state<string | null>(null);
+  let usuwanie = $state(false);
+  const otwarte = $derived(wszystkie.find((c) => c.id === otwarteId));
+  const wlasneOtwarte = $derived(wlasne.find((c) => c.id === otwarteId));
+
+  function zamknij() {
+    otwarteId = null;
+    usuwanie = false;
+  }
 </script>
 
 <Filtry
@@ -37,7 +49,7 @@
   <ul class="karta lista">
     {#each pasujace as c (c.id)}
       <li>
-        <button aria-haspopup="dialog" onclick={() => (otwarte = c)}>
+        <button aria-haspopup="dialog" onclick={() => (otwarteId = c.id)}>
           <WierszCwiczenia id={c.id} nazwa={c.nazwa} podpis={sprzetCwiczenia(c)} />
           <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
         </button>
@@ -48,16 +60,52 @@
   <p class="pusto przygaszony">Brak ćwiczeń dla tych filtrów.</p>
 {/if}
 
-{#if otwarte}
-  <Pytanie tytul={otwarte.nazwa} opis={otwarte.wskazowka} onwroc={() => (otwarte = null)}>
+{#if otwarte && usuwanie}
+  <Pytanie
+    tytul="Usunąć „{otwarte.nazwa}”?"
+    opis="Ćwiczenia nie da się odzyskać. Zrobione serie zostają w Historii."
+    onwroc={zamknij}
+  >
+    {#if blad}<p class="blad" role="alert">{blad}</p>{/if}
+    <button class="przycisk przycisk-glowny" onclick={zamknij}>Zostaw</button>
+    <button
+      class="przycisk"
+      onclick={() => {
+        if (onusun?.(otwarte.id)) zamknij();
+      }}
+    >
+      Usuń ćwiczenie
+    </button>
+  </Pytanie>
+{:else if otwarte}
+  <Pytanie tytul={otwarte.nazwa} opis={otwarte.wskazowka} onwroc={zamknij}>
     <div class="kafelek scena">
-      <Ludzik id={otwarte.id} ruch opis="Animacja: {otwarte.nazwa}" />
+      <Ludzik id={otwarte.id} nazwa={otwarte.nazwa} ruch opis="Animacja: {otwarte.nazwa}" />
     </div>
-    <h3 class="nadtytul">{otwarte.treningi.length === 1 ? 'W treningu' : 'W treningach'}</h3>
+    {#if otwarte.treningi.length > 0}
+      <h3 class="nadtytul">{otwarte.treningi.length === 1 ? 'W treningu' : 'W treningach'}</h3>
+    {/if}
     {#each otwarte.treningi as t (t.id)}
       <a class="przycisk" href="#szczegoly/{t.id}">{t.nazwa}</a>
     {/each}
-    <button class="przycisk przycisk-glowny" onclick={() => (otwarte = null)}>Zamknij</button>
+    {#if wlasneOtwarte}
+      <h3 class="nadtytul">Własne ćwiczenie</h3>
+      <button
+        class="przycisk"
+        onclick={() => {
+          onzmien?.(wlasneOtwarte);
+          zamknij();
+        }}
+      >
+        Zmień
+      </button>
+      {#if otwarte.treningi.length === 0}
+        <button class="przycisk" onclick={() => (usuwanie = true)}>Usuń</button>
+      {:else}
+        <p class="podpowiedz przygaszony">Da się usunąć, gdy nie ma go w żadnym treningu.</p>
+      {/if}
+    {/if}
+    <button class="przycisk przycisk-glowny" onclick={zamknij}>Zamknij</button>
   </Pytanie>
 {/if}
 
@@ -95,6 +143,10 @@
 
   .nadtytul {
     margin: var(--odstep-s) 0 0;
+  }
+
+  .podpowiedz {
+    font-size: 13px;
   }
 
   .pusto {

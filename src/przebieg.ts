@@ -140,6 +140,7 @@ function zapiszSerie(p: Przebieg, ile: number, teraz: number): Przebieg {
   const wykonane = p.wykonane.map((serie, i) => (i === p.cwiczenie ? [...serie, seria] : serie));
   const nastepna = nastepnaSeria({ ...p, wykonane });
   if (!nastepna) return zakoncz({ ...p, wykonane }, teraz);
+  if (p.trening.przerwa === 0) return poPrzerwie(nastepna, teraz);
   return odliczaj(nastepna, 'przerwa', p.trening.przerwa * 1000, teraz);
 }
 

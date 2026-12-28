@@ -17,6 +17,12 @@ export type Cwiczenie = {
   guma?: true;
 };
 
+export const PARTIE = ['Nogi', 'Góra', 'Core'] as const;
+export type Partia = (typeof PARTIE)[number];
+
+/** Ćwiczenie dodane w Kreatorze. Serie i liczba to wartości, z którymi trafia do nowego treningu. */
+export type WlasneCwiczenie = Cwiczenie & { partia: Partia };
+
 export type Trening = {
   id: string;
   nazwa: string;

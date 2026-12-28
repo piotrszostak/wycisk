@@ -4,8 +4,8 @@
   import { liczbaSerii, szacowaneMinuty, type Trening } from './treningi';
   import WierszCwiczenia from './WierszCwiczenia.svelte';
 
-  type Props = { trening: Trening; powrot: string; onstart: () => void };
-  let { trening, powrot, onstart }: Props = $props();
+  type Props = { trening: Trening; powrot: string; onstart: () => void; onzmien: () => void };
+  let { trening, powrot, onstart, onzmien }: Props = $props();
 
   const serie = $derived(liczbaSerii(trening));
   const kafelki = $derived([
@@ -15,7 +15,10 @@
   ]);
 </script>
 
-<a class="przycisk-kolo" href={powrot} aria-label="Wróć"><Ikona nazwa="wroc" /></a>
+<div class="gora">
+  <a class="przycisk-kolo" href={powrot} aria-label="Wróć"><Ikona nazwa="wroc" /></a>
+  <button class="przycisk zmien" onclick={onzmien}>Zmień</button>
+</div>
 
 <header>
   <div class="nadtytul">{trening.partia} · {trening.sprzet} · {trening.poziom}</div>
@@ -45,13 +48,24 @@
   <li class="podpis przygaszony">przerwy {trening.przerwa} s włączają się same</li>
 </ul>
 
-<div class="dol">
+<div class="dol-przyklejony">
   <button class="przycisk przycisk-glowny przycisk-duzy" onclick={onstart}>
     <Ikona nazwa="graj" />Start treningu
   </button>
 </div>
 
 <style>
+  .gora {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .zmien {
+    min-height: 44px;
+    background: var(--kolor-karta);
+    font-size: 14px;
+  }
+
   header {
     padding: 0 var(--odstep-xs);
   }
@@ -94,17 +108,5 @@
     font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-  }
-
-  .dol {
-    position: sticky;
-    bottom: 0;
-    margin: auto calc(-1 * var(--odstep-ekranu)) calc(-1 * var(--dol-ekranu));
-    padding: var(--odstep-xxl) var(--odstep-ekranu) var(--dol-ekranu);
-    background: linear-gradient(to bottom, var(--kolor-tlo-przezroczyste), var(--kolor-tlo) 45%);
-  }
-
-  .dol .przycisk {
-    width: 100%;
   }
 </style>

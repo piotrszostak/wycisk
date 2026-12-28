@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  type Props = { tytul: string; opis: string; onwroc: () => void; children: Snippet };
+  type Props = { tytul: string; opis?: string; onwroc: () => void; children: Snippet };
   let { tytul, opis, onwroc, children }: Props = $props();
 
   let okno: HTMLDialogElement;
@@ -11,11 +11,11 @@
 <dialog
   bind:this={okno}
   aria-labelledby="pytanie-tytul"
-  aria-describedby="pytanie-opis"
+  aria-describedby={opis ? 'pytanie-opis' : undefined}
   onclose={onwroc}
 >
   <h2 id="pytanie-tytul">{tytul}</h2>
-  <p id="pytanie-opis" class="przygaszony">{opis}</p>
+  {#if opis}<p id="pytanie-opis" class="przygaszony">{opis}</p>{/if}
   <div class="przyciski">{@render children()}</div>
 </dialog>
 
