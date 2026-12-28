@@ -97,3 +97,4 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 
 - Z `CLAUDE.md` usunięte zasady, które są też w ogólnych (`~/.claude/CLAUDE.md`); zostały dodatki projektu, a z linii różniących się tylko różnica. Wybór użytkownika, powód: ok. 4,5 tys. tokenów mniej w każdej sesji i jedno źródło zasad. Skutek: bez zasad ogólnych (np. na innym komputerze) projekt nie ma ich kompletu; pełny zestaw jest we wzorze centrali.
 - Aktualizacja z centrali a2b7100 → 3c305e3 (z sesji centrali): nowa zasada (przed dużym zadaniem najpierw `/wypytaj`) działa z ogólnych.
+- Aktualizacja z centrali 3c305e3 → cac44d5 (z sesji centrali, za zgodą użytkownika). Skill `aktualizuj-projekt` usuwa teraz `.centrala-aktualizacja/` przed sprawdzeniem projektu, a nie po nim, żeby narzędzia nie zgłaszały błędów z tego folderu.
