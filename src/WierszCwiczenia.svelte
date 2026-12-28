@@ -1,0 +1,38 @@
+<script lang="ts">
+  import Ludzik from './Ludzik.svelte';
+
+  type Props = { id: string; nazwa: string; podpis: string };
+  let { id, nazwa, podpis }: Props = $props();
+</script>
+
+<div class="miniatura"><Ludzik {id} /></div>
+<div class="opis">
+  <div class="nazwa">{nazwa}</div>
+  <div class="podpis przygaszony">{podpis}</div>
+</div>
+
+<style>
+  .miniatura {
+    width: 44px;
+    height: 44px;
+    padding: var(--odstep-xs);
+    flex-shrink: 0;
+    border-radius: var(--rog-pole);
+    background: var(--kolor-pole);
+  }
+
+  .opis {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nazwa {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .podpis {
+    margin-top: var(--odstep-xs);
+    font-size: 12px;
+  }
+</style>

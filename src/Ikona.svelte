@@ -3,6 +3,7 @@
   const LINIE = {
     zamknij: 'M6 6l12 12M18 6L6 18',
     wroc: 'M15 5l-7 7 7 7',
+    dalej: 'M9 5l7 7-7 7',
     zrobione: 'M5 12.5l4.5 4.5L19 7.5',
     start: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
     biblioteka:

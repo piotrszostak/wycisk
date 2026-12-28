@@ -1,8 +1,8 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
-  import Ludzik from './Ludzik.svelte';
   import { CWICZENIA, dawka, liczbaSlowo, odmien, SERIE, sprzetCwiczenia } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Trening } from './treningi';
+  import WierszCwiczenia from './WierszCwiczenia.svelte';
 
   type Props = { trening: Trening; powrot: string; onstart: () => void };
   let { trening, powrot, onstart }: Props = $props();
@@ -34,13 +34,11 @@
 <ul class="karta lista">
   {#each trening.cwiczenia as c (c.id)}
     <li>
-      <div class="miniatura"><Ludzik id={c.id} /></div>
-      <div class="opis">
-        <div class="nazwa">{c.nazwa}</div>
-        <div class="podpis przygaszony">
-          {liczbaSlowo(c.serie, SERIE)} · {sprzetCwiczenia(c)}
-        </div>
-      </div>
+      <WierszCwiczenia
+        id={c.id}
+        nazwa={c.nazwa}
+        podpis="{liczbaSlowo(c.serie, SERIE)} · {sprzetCwiczenia(c)}"
+      />
       <div class="dawka">{c.serie}×{dawka(c)}</div>
     </li>
   {/each}
@@ -89,25 +87,6 @@
     display: flex;
     align-items: center;
     gap: var(--odstep-m);
-  }
-
-  .miniatura {
-    width: 44px;
-    height: 44px;
-    padding: var(--odstep-xs);
-    flex-shrink: 0;
-    border-radius: var(--rog-pole);
-    background: var(--kolor-pole);
-  }
-
-  .opis {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .nazwa {
-    font-size: 15px;
-    font-weight: 600;
   }
 
   .dawka {

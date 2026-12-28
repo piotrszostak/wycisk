@@ -1,12 +1,19 @@
 <script lang="ts" module>
   import type { Wybrane } from './biblioteka';
 
-  // Poza ekranem, żeby filtry przetrwały przejście do Szczegółów i z powrotem.
+  // Poza ekranem, żeby filtry i przełącznik przetrwały przejście do Szczegółów i z powrotem.
   let wybrane = $state.raw<Wybrane>({});
+  let widok = $state<'treningi' | 'cwiczenia'>('treningi');
+
+  const WIDOKI = [
+    { id: 'treningi', nazwa: 'Treningi' },
+    { id: 'cwiczenia', nazwa: 'Ćwiczenia' },
+  ] as const;
 </script>
 
 <script lang="ts">
   import { FILTRY_TRENINGOW, przefiltruj } from './biblioteka';
+  import Cwiczenia from './Cwiczenia.svelte';
   import Filtry from './Filtry.svelte';
   import { element } from './lista';
   import Ludzik from './Ludzik.svelte';
@@ -20,38 +27,76 @@
 
 <h1 class="naglowek">Biblioteka</h1>
 
-<Filtry
-  filtry={FILTRY_TRENINGOW}
-  {wybrane}
-  wynik={liczbaSlowo(pasujace.length, TRENINGI_ODMIANA)}
-  onzmiana={(w) => (wybrane = w)}
-/>
+<div class="przelacznik" role="group" aria-label="Co pokazać">
+  {#each WIDOKI as w (w.id)}
+    {const wybrany = $derived(w.id === widok)}
+    <button class={{ wybrany }} aria-pressed={wybrany} onclick={() => (widok = w.id)}>
+      {w.nazwa}
+    </button>
+  {/each}
+</div>
 
-{#if pasujace.length > 0}
-  <ul class="kafelki">
-    {#each pasujace as t (t.id)}
-      <li>
-        <a class="karta" href="#szczegoly/{t.id}">
-          <div class="gora">
-            <div>
-              <span class="liczba">{szacowaneMinuty(t)}</span>
-              <span class="podpis przygaszony">min</span>
+{#if widok === 'treningi'}
+  <Filtry
+    filtry={FILTRY_TRENINGOW}
+    {wybrane}
+    wynik={liczbaSlowo(pasujace.length, TRENINGI_ODMIANA)}
+    onzmiana={(w) => (wybrane = w)}
+  />
+
+  {#if pasujace.length > 0}
+    <ul class="kafelki">
+      {#each pasujace as t (t.id)}
+        <li>
+          <a class="karta" href="#szczegoly/{t.id}">
+            <div class="gora">
+              <div>
+                <span class="liczba">{szacowaneMinuty(t)}</span>
+                <span class="podpis przygaszony">min</span>
+              </div>
+              <div class="ludzik"><Ludzik id={element(t.cwiczenia, 0).id} /></div>
             </div>
-            <div class="ludzik"><Ludzik id={element(t.cwiczenia, 0).id} /></div>
-          </div>
-          <div>
-            <h2>{t.nazwa}</h2>
-            <div class="podpis przygaszony">{t.sprzet} · {t.poziom}</div>
-          </div>
-        </a>
-      </li>
-    {/each}
-  </ul>
+            <div>
+              <h2>{t.nazwa}</h2>
+              <div class="podpis przygaszony">{t.sprzet} · {t.poziom}</div>
+            </div>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <p class="pusto przygaszony">Brak treningów dla tych filtrów.</p>
+  {/if}
 {:else}
-  <p class="pusto przygaszony">Brak treningów dla tych filtrów.</p>
+  <Cwiczenia {treningi} />
 {/if}
 
 <style>
+  /* Wzór: dolny pasek aplikacji. */
+  .przelacznik {
+    padding: var(--odstep-xs);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--odstep-xs);
+    border: 1px solid var(--kolor-ramka);
+    border-radius: var(--rog-kolo);
+    background: var(--kolor-pasek);
+  }
+
+  .przelacznik button {
+    min-height: 44px;
+    border-radius: var(--rog-kolo);
+    background: none;
+    color: var(--kolor-przygaszony);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .przelacznik .wybrany {
+    background: var(--kolor-akcent);
+    color: var(--kolor-tlo);
+  }
+
   .naglowek {
     padding: var(--odstep-xs);
   }

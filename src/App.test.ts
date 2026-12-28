@@ -1,9 +1,10 @@
 import { render } from 'svelte/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
+import Cwiczenia from './Cwiczenia.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
-import { CALE_CIALO_15 } from './treningi';
+import { CALE_CIALO_15, TRENINGI } from './treningi';
 import { dopiszSesje, KLUCZ, PUSTY_ZAPIS, zmienZapis, type Sesja } from './zapis';
 
 const SESJA: Sesja = {
@@ -87,6 +88,13 @@ test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {
   expect(html.match(/href="#szczegoly\//g)).toHaveLength(6);
   expect(html).toContain('6 treningów');
   expect(html).not.toContain('Wyczyść filtry');
+});
+
+test('lista ćwiczeń w Bibliotece pokazuje każde raz, ze sprzętem', () => {
+  const html = render(Cwiczenia, { props: { treningi: TRENINGI } }).body;
+  expect(html).toContain('29 ćwiczeń');
+  expect(html.match(/>Przysiad</g)).toHaveLength(1);
+  expect(html).toContain('hantel');
 });
 
 test('uszkodzony zapis daje komunikat, a nie pustą historię', () => {
