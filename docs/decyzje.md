@@ -83,3 +83,12 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Zapis danych:** dochodzą opcjonalne daty ostatniej kopii i odłożenia przypomnienia; wersja zapisu zostaje 2. Plik kopii to ten sam zapis, więc stare kopie wczytują się tak jak stare dane.
 - **Bez internetu bez nowej biblioteki:** własny krótki plik `src/sw.js` trzyma wszystkie pliki aplikacji w telefonie. Nowa wersja włącza się po zamknięciu i ponownym otwarciu, nigdy w trakcie treningu. (założenie potwierdzone w streszczeniu)
 - **Założenia agenta:** ikona aplikacji to ludzik z „Wyciskania nad głowę” (`narzedzia/ikona.mjs`); nieczytelnego zapisu nie da się skopiować, ale kopia może go zastąpić po pytaniu; po zapisaniu treningu aplikacja prosi przeglądarkę, żeby nie kasowała danych przy braku miejsca; dźwięk sygnału jest wbudowany w aplikację, żeby grał bez internetu.
+
+## 2026-12-27 – Krok 5: Biblioteka
+
+- **Przełącznik „Treningi / Ćwiczenia”** na górze Biblioteki. Powód: krótki ekran, a lista ćwiczeń przyda się w Kreatorze. *Odrzucone:* jedna długa lista; same treningi jak w makiecie.
+- **Cztery filtry z makiety:** Partia, Czas, Sprzęt, Poziom. *Odrzucone:* tylko Partia i Sprzęt (dziś wszystkie treningi trwają do 20 minut i żaden nie jest trudny). W rzędzie jeden wybór, drugie stuknięcie go zdejmuje; ćwiczenia mają tylko Partię i Sprzęt, bo nie mają czasu ani poziomu; filtry zostają po powrocie ze Szczegółów, a znikają po zamknięciu aplikacji. (drugie zdanie: założenie potwierdzone w streszczeniu)
+- **Stuknięcie ćwiczenia otwiera okno** z dużym ruszającym się ludzikiem, wskazówką i treningami, w których jest. *Odrzucone:* osobny ekran; wskazówka w wierszu bez okna.
+- **Kafelek treningu ma ludzika** obok minut, jak karta na Starcie. *Odrzucone:* bez ludzika, jak w makiecie.
+- **Start pokazuje jedną propozycję:** najpierw trening jeszcze nierobiony, potem najdawniej robiony; pod nią link do Biblioteki. W kroku 7 to miejsce zajmie trening z planu. *Odrzucone:* ostatnio robiony; wszystkie sześć kart.
+- **Założenia agenta:** partie leżą osobno od treningów, więc zapis danych się nie zmienia; oba martwe ciągi to „Nogi”, a „Unoszenie tułowia” to „Core”; „Wróć” w Szczegółach prowadzi tam, skąd się przyszło.
