@@ -1,5 +1,7 @@
 # Plan: poprawki progresji po porównaniu z wytycznymi
 
+**Zbudowane 2026-12-29**, wszystkie sześć punktów; otwarte zostaje tylko „Zostaje otwarte” na końcu.
+
 Przegląd treningów z 2026-12-29. Użytkownik przyjął wszystkie sześć punktów i poprosił o pracę równoległą, gdzie się da. Powody i źródła: `docs/decyzje.md`, „Progresja po porównaniu z wytycznymi”.
 
 ## Co się zmieni

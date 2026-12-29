@@ -415,3 +415,8 @@ Użytkownik przyjął wszystkie sześć punktów przeglądu. Tabela stopni, napi
 - **„Plecy z gumą”: deska zamiast martwego ciągu z gumą.** Powód: w szablonie „4 treningi” brzuch był raz w tygodniu, a tył uda trzy razy.
 - **Źródła:** przeczytane streszczenie [ACSM 2026](https://cdr.lib.unc.edu/concern/articles/ks65hv253) (2–3 serie, siła od 80% maksimum, wzrost mięśni od 10 serii tygodniowo; bez stałego wpływu ćwiczenia do upadku i czasu pod napięciem) i [WHO](https://www.who.int/europe/news-room/fact-sheets/item/physical-activity). Tylko z wyników wyszukiwania: [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/), [Lasevicius 2022](https://www.researchgate.net/publication/338232079_Muscle_Failure_Promotes_Greater_Muscle_Hypertrophy_in_Low-Load_but_Not_in_High-Load_Resistance_Training), [Robinson 2024](https://link.springer.com/article/10.1007/s40279-024-02069-2). Procenty trudności: wzór Epleya z przybliżoną masą kończyn dla osób 60–90 kg, ponad 10 powtórzeń mało dokładny.
 - **Założenia agenta:** nazwy nowych wersji i dosłowne napisy z planu; zakres 12–20 na stopniach pośrednich; nowy stopień ma w zapisie numer 4, a na ekranie miejsce drugie, żeby stare zapisy znaczyły to samo.
+- **Założenia przy budowie:**
+  - „Pierwszy raz na stopniu” obejmuje też stopień 1 i nową osobę. Powód: tam lekki ciężar najdłużej trzymał cel za nisko.
+  - Po długiej przerwie liczą się wyniki po niej, a gdy jeszcze ich nie ma, dawne: sama przerwa to nie nowy stopień.
+  - Wyniki zrobione według dawnego, niższego celu (8–11 z 6 kg) nie pytają o powrót na łatwiejszy stopień.
+  - Martwy ciąg z gumą stoi na końcu gotowych ćwiczeń.
