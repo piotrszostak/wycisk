@@ -86,6 +86,8 @@ function zPrzerwanym(zmiana: object): string {
 test('przerwany trening wraca z kopii', () => {
   expect(zKopii(zPrzerwanym({})).wToku?.wykonane[0]).toEqual([{ ile: 10, kg: null }]);
   expect(zKopii(zPrzerwanym({ zakonczony: true })).wToku?.zakonczony).toBe(true);
+  const pominiete = CALE_CIALO_15.cwiczenia.map((_, i) => i === 0);
+  expect(zKopii(zPrzerwanym({ pominiete })).wToku?.pominiete).toEqual(pominiete);
 });
 
 test.each([
@@ -118,6 +120,7 @@ test.each([
     KOPIA_ZE_SCIEZKA.replace('"stopien":1,"plan"', '"stopien":"1","plan"'),
   ],
   ['zakończony ze złym oznaczeniem', zPrzerwanym({ zakonczony: 'tak' })],
+  ['przerwany ze złą listą pominiętych', zPrzerwanym({ pominiete: [] })],
   ['przerwany ze złą datą', zPrzerwanym({ zapisano: 'x' })],
 ])('%s: błąd zamiast wczytania', (_, tekst) => {
   expect(() => zKopii(tekst)).toThrow();

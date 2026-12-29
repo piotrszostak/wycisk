@@ -377,3 +377,9 @@ Przy gotowym ćwiczeniu tylko serie, jak ustalono wcześniej; tu to, co doszło 
   - Serii nie da się dodać ani usunąć, a „pominięte” nie reaguje na stuknięcie.
   - Poprawka nie cofa stopnia, na który użytkownik już się zgodził; zmienia tylko następny cel i pytanie.
 - **Zapis danych bez zmian.**
+
+## 2026-12-29 – Pomijanie ćwiczenia
+
+- **„Pomiń tylko to ćwiczenie” w oknie „Zakończyć trening?”, pod X.** Wybór użytkownika. Powód: działa w każdej chwili i trudno stuknąć je przypadkiem, a Tryb treningu na 360×640 nie ma wolnej wysokości. Koszt: dwa stuknięcia. _Odrzucone:_ okno „Jak zrobić” (własne ćwiczenia go nie mają); przycisk obok „Pomiń przerwę” (nie działa w trakcie serii).
+- **Zapis danych: przerwany trening pamięta pominięte ćwiczenia** w nieobowiązkowym polu `pominiete`. Wybór użytkownika. Powód: bez niego pominięte ćwiczenie wracałoby po zamknięciu aplikacji. Stare dane i kopie wczytują się bez zmian; sesje w Historii mają ten sam format. _Odrzucone:_ bez zmiany zapisu.
+- **Założenia agenta:** zrobione serie pominiętego ćwiczenia zostają; trwająca przerwa odlicza się dalej, a w trakcie serii nowej przerwy nie ma; pominięcia nie da się cofnąć; przy ostatnim ćwiczeniu bez żadnej zrobionej serii przycisku nie ma, bo nie byłoby czego zapisać; gdy seria na czas skończy ćwiczenie pod otwartym oknem, przycisk nie pomija następnego.

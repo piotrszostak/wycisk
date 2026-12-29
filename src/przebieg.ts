@@ -19,6 +19,8 @@ export type Przebieg = {
   gumy: (Opor | null)[];
   /** Zrobione serie, osobno dla każdego ćwiczenia. */
   wykonane: Seria[][];
+  /** Czy użytkownik pominął resztę ćwiczenia, osobno dla każdego. */
+  pominiete: boolean[];
   poczatek: number;
   koniec: number | null;
   /** Od kiedy liczy się czas treningu po ostatnim otwarciu i ile uzbierało się wcześniej. */
@@ -64,6 +66,7 @@ export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: num
         c.guma ? (obciazenie(c).opor ?? ostatnia(sesje, c.id, 'opor') ?? PIERWSZA_GUMA) : null,
       ),
       wykonane: trening.cwiczenia.map(() => []),
+      pominiete: trening.cwiczenia.map(() => false),
       poczatek: teraz,
       koniec: null,
       od: teraz,
@@ -103,11 +106,20 @@ export function ostatnioWSerii(
   return null;
 }
 
+/** Numer pierwszego ćwiczenia, w którym jest jeszcze coś do zrobienia; -1, gdy takiego nie ma. */
+function pierwszeNiegotowe({
+  trening,
+  wykonane,
+  pominiete,
+}: Pick<WToku, 'trening' | 'wykonane' | 'pominiete'>): number {
+  return trening.cwiczenia.findIndex(
+    (c, i) => !pominiete?.[i] && element(wykonane, i).length < c.serie,
+  );
+}
+
 /** Wskazuje pierwszą niezrobioną serię; gdy takiej nie ma, zwraca null. */
 function nastepnaSeria(p: Przebieg): Przebieg | null {
-  const cwiczenie = p.trening.cwiczenia.findIndex(
-    (c, i) => element(p.wykonane, i).length < c.serie,
-  );
+  const cwiczenie = pierwszeNiegotowe(p);
   if (cwiczenie === -1) return null;
   return {
     ...p,
@@ -213,6 +225,25 @@ export function pomin(p: Przebieg, teraz: number): Przebieg {
   return nastepnaFaza(p, teraz);
 }
 
+function bezReszty(p: Przebieg): Przebieg {
+  return { ...p, pominiete: p.pominiete.map((b, i) => b || i === p.cwiczenie) };
+}
+
+/** Bez żadnej zrobionej serii ostatnie ćwiczenie zostaje: po nim nie byłoby czego zapisać. */
+export function moznaPominac(p: Przebieg): boolean {
+  return p.faza !== 'koniec' && (zrobioneSerie(p) > 0 || nastepnaSeria(bezReszty(p)) !== null);
+}
+
+/** Pomija resztę ćwiczenia o podanym numerze. Gdy skończyło się, zanim użytkownik
+    odpowiedział, nic nie robi: inaczej przepadłoby następne. */
+export function pominCwiczenie(p: Przebieg, numer: number, teraz: number): Przebieg {
+  if (p.cwiczenie !== numer || !moznaPominac(p)) return p;
+  const bez = bezReszty(p);
+  const nastepna = nastepnaSeria(bez);
+  if (!nastepna) return zakoncz(bez, teraz);
+  return p.faza === 'przerwa' ? { ...nastepna, fazaOd: teraz } : poPrzerwie(nastepna, teraz);
+}
+
 export function zakoncz(p: Przebieg, teraz: number): Przebieg {
   return { ...odliczaj(p, 'koniec', null, teraz), koniec: Math.max(p.poczatek, teraz) };
 }
@@ -235,16 +266,14 @@ export function doZapisu(p: Przebieg, teraz: number): WToku {
     ciezary: p.ciezary,
     gumy: p.gumy,
     wykonane: p.wykonane,
+    ...(p.pominiete.includes(true) && { pominiete: p.pominiete }),
     ...(p.faza === 'koniec' && { zakonczony: true as const }),
   };
 }
 
 /** Czy trening czeka już tylko na zapisanie: zakończony przez użytkownika albo zrobiony do końca. */
 export function czekaNaZapis(w: WToku): boolean {
-  return (
-    w.zakonczony === true ||
-    w.trening.cwiczenia.every((c, i) => element(w.wykonane, i).length >= c.serie)
-  );
+  return w.zakonczony === true || pierwszeNiegotowe(w) === -1;
 }
 
 export function wznow(w: WToku, teraz: number): Przebieg {
@@ -256,6 +285,7 @@ export function wznow(w: WToku, teraz: number): Przebieg {
     ciezary: w.ciezary,
     ...(w.gumy && { gumy: w.gumy }),
     wykonane: w.wykonane,
+    ...(w.pominiete && { pominiete: w.pominiete }),
     poczatek: Date.parse(w.poczatek),
     wczesniej: w.sekundy * 1000,
   };

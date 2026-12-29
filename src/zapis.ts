@@ -27,7 +27,7 @@ export type Sesja = {
   }[];
 };
 
-/** Przerwany trening. Miejsce, w którym stanął, wynika z liczby zrobionych serii. */
+/** Przerwany trening. Miejsce, w którym stanął, wynika ze zrobionych serii i pominiętych ćwiczeń. */
 export type WToku = {
   trening: Trening;
   poczatek: string;
@@ -37,6 +37,8 @@ export type WToku = {
   /** Brak w zapisach sprzed treningu z gumą. */
   gumy?: (Opor | null)[];
   wykonane: Seria[][];
+  /** Które ćwiczenia pominięto; brak, gdy żadnego, i w starszych zapisach. */
+  pominiete?: boolean[];
   /** Trening zakończony na Podsumowaniu, ale jeszcze niezapisany jako sesja; brak w starszych zapisach. */
   zakonczony?: true;
 };

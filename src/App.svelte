@@ -23,6 +23,8 @@
   import {
     czekaNaZapis,
     doZapisu,
+    moznaPominac,
+    pominCwiczenie,
     rozpocznij,
     sesjaZPrzerwanego,
     wznow,
@@ -76,6 +78,8 @@
   /** Rozgrzewka przed nowym treningiem; sam trening zaczyna się dopiero po niej. */
   let rozgrzewka = $state.raw<Rozgrzewka | null>(null);
   let pytanie = $state(false);
+  /** Numer ćwiczenia z chwili otwarcia pytania: seria na czas może się pod nim skończyć. */
+  let doPominiecia = $state(0);
   /** Trening, który czeka na decyzję, co zrobić z przerwanym. */
   let nowy = $state.raw<Trening | null>(null);
   /** Trening układany w Kreatorze; na telefon trafia dopiero po „Zapisz”. */
@@ -141,7 +145,7 @@
       if (rozgrzewka?.ruch === null) rozgrzewka = null;
       if (przebieg || rozgrzewka) {
         location.hash = 'trening';
-        pytanie = true;
+        zapytaj();
       }
     }
     if (szkic && !location.hash.startsWith(KREATOR)) {
@@ -159,6 +163,11 @@
       powrot = adres === '#biblioteka' ? '#biblioteka' : '#start';
     }
     adres = location.hash;
+  }
+
+  function zapytaj() {
+    doPominiecia = przebieg?.cwiczenie ?? 0;
+    pytanie = true;
   }
 
   function pokaz(p: Przebieg) {
@@ -284,6 +293,7 @@
   function zmianaPrzebiegu(p: Przebieg) {
     const doUtrwalenia =
       p.wykonane !== przebieg?.wykonane ||
+      p.pominiete !== przebieg.pominiete ||
       p.ciezary !== przebieg.ciezary ||
       p.gumy !== przebieg.gumy;
     przebieg = p;
@@ -469,7 +479,7 @@
       dzwiek={zapis.dzwiek}
       onzmiana={zmianaPrzebiegu}
       ondzwiek={przelaczDzwiek}
-      onzakoncz={() => (pytanie = true)}
+      onzakoncz={zapytaj}
     />
   {:else if przebieg}
     <Podsumowanie
@@ -500,16 +510,31 @@
 {#if pytanie && przebieg}
   {const zrobione = $derived(przebieg ? zrobioneSerie(przebieg) : 0)}
   {const trwa = $derived(przebieg?.faza !== 'koniec')}
+  {const biezace = $derived(
+    przebieg && moznaPominac(przebieg) ? przebieg.trening.cwiczenia[doPominiecia]?.nazwa : null,
+  )}
   <Pytanie
     tytul={trwa ? 'Zakończyć trening?' : 'Odrzucić sesję?'}
-    opis={zrobione === 0
-      ? 'Nie ma jeszcze żadnej zrobionej serii.'
-      : `Zrobione: ${liczbaSlowo(zrobione, SERIE)}. Odrzuconej sesji nie da się odzyskać.`}
+    opis={(biezace ? `Teraz: ${biezace}. ` : '') +
+      (zrobione === 0
+        ? 'Nie ma jeszcze żadnej zrobionej serii.'
+        : `Zrobione: ${liczbaSlowo(zrobione, SERIE)}. Odrzuconej sesji nie da się odzyskać.`)}
     onwroc={() => (pytanie = false)}
   >
     <button class="przycisk przycisk-glowny" onclick={() => (pytanie = false)}>
       {trwa ? 'Wróć do treningu' : 'Wróć do podsumowania'}
     </button>
+    {#if biezace}
+      <button
+        class="przycisk"
+        onclick={() => {
+          if (przebieg) zmianaPrzebiegu(pominCwiczenie(przebieg, doPominiecia, Date.now()));
+          pytanie = false;
+        }}
+      >
+        Pomiń tylko to ćwiczenie
+      </button>
+    {/if}
     {#if trwa && zrobione > 0}
       <button
         class="przycisk"

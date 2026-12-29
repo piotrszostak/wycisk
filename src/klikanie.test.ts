@@ -182,6 +182,68 @@ test('gdy ostatnia seria skończy się pod otwartym oknem, okno znika i nic nie 
   expect(naTelefonie().wToku?.wykonane[0]).toHaveLength(2);
 });
 
+const MOST = {
+  id: 'most',
+  nazwa: 'Most',
+  wskazowka: 'pięty w podłogę',
+  rodzaj: 'powtorzenia',
+  serie: 1,
+  ile: 12,
+  hantle: 0,
+} as const;
+const Z_MOSTEM: Trening = { ...PROBNY, cwiczenia: [...PROBNY.cwiczenia, MOST] };
+
+test('„Pomiń tylko to ćwiczenie” przechodzi dalej, a w Historii jest „pominięte”', async () => {
+  await doTreningu({ treningi: [Z_MOSTEM] });
+  await calaSeria();
+  await mija(30.2);
+  await kliknij('Zakończ trening');
+  expect(okno()?.textContent).toContain('Teraz: Deska na kolanach. Zrobione: 1 seria.');
+  expect(przyciski().map(nazwa)).toEqual([
+    'Wróć do treningu',
+    'Pomiń tylko to ćwiczenie',
+    'Zakończ i zapisz',
+    'Odrzuć',
+  ]);
+  await kliknij('Pomiń tylko to ćwiczenie');
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Ćwiczenie 2 z 2');
+  expect(naTelefonie().wToku?.pominiete).toEqual([true, false]);
+
+  await kliknij('Zakończ trening');
+  await kliknij('Pomiń tylko to ćwiczenie');
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Trening zakończony');
+  expect(naEkranie()).toContain('pominięte');
+  await kliknij('Zapisz sesję');
+  expect(naTelefonie().sesje[0]?.cwiczenia.map((c) => c.serie.length)).toEqual([1, 0]);
+});
+
+test('pominięte ćwiczenie nie wraca po zamknięciu i otwarciu aplikacji', async () => {
+  await doTreningu({ treningi: [Z_MOSTEM] });
+  await calaSeria();
+  await kliknij('Zakończ trening');
+  await kliknij('Pomiń tylko to ćwiczenie');
+  if (aplikacja) await unmount(aplikacja);
+  await otworz('#start', naTelefonie());
+  await kliknij('Wróć do treningu');
+  expect(naEkranie()).toContain('Ćwiczenie 2 z 2');
+});
+
+test('gdy ćwiczenie skończy się pod otwartym oknem, pominięcie nie zabiera następnego', async () => {
+  await doTreningu({ treningi: [Z_MOSTEM] });
+  await calaSeria();
+  await mija(30.2);
+  await mija(5.2);
+  await kliknij('Zakończ trening');
+  await mija(20.2);
+  expect(okno()?.textContent).toContain('Teraz: Deska na kolanach.');
+  await kliknij('Pomiń tylko to ćwiczenie');
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Ćwiczenie 2 z 2');
+  expect(naTelefonie().wToku?.pominiete).toBeUndefined();
+});
+
 test('sygnał gra, gdy kończy się „Przygotuj się” i zaczyna seria', async () => {
   await doTreningu();
   await mija(4);

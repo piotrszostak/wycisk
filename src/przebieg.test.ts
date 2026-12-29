@@ -1,13 +1,16 @@
 import { expect, test } from 'vitest';
 import {
   ciezaryDla,
+  czekaNaZapis,
   doZapisu,
+  moznaPominac,
   ostatnioWSerii,
   wznow,
   zmienCiezar,
   zmienGume,
   uplynelo,
   pomin,
+  pominCwiczenie,
   przelaczPauze,
   zostalo,
   rozpocznij,
@@ -472,4 +475,88 @@ test('powrót do treningu zakończonego przed czasem prowadzi do podsumowania', 
 test('przy przerwie 0 s następna seria zaczyna się od razu', () => {
   const p = zakonczSerie(rozpocznij({ ...PROBNY, przerwa: 0 }, [], START), poSekundach(10));
   expect(p).toMatchObject({ faza: 'seria', seria: 1, doKiedy: null });
+});
+
+/** Próbny trening w przerwie po pierwszej z dwóch serii przysiadu. */
+const poJednejSerii = () => zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+
+function poZamknieciu(p: Przebieg, zapisano: number, powrot: number): Przebieg {
+  const zapis: unknown = JSON.parse(JSON.stringify(doZapisu(p, zapisano)));
+  return wznow(zapis as ReturnType<typeof doZapisu>, powrot);
+}
+
+test('pominięcie w trakcie serii od razu zaczyna następne ćwiczenie', () => {
+  const seria = pomin(poJednejSerii(), poSekundach(30));
+  const p = pominCwiczenie(seria, 0, poSekundach(40));
+  expect(p).toMatchObject({ faza: 'seria', cwiczenie: 1, seria: 0, ile: 12 });
+  expect(p.wykonane).toEqual([[{ ile: 10, kg: 2 }], []]);
+});
+
+test('pominięcie w czasie przerwy nie skraca jej ani nie wydłuża, także zatrzymanej', () => {
+  const p = pominCwiczenie(poJednejSerii(), 0, poSekundach(25));
+  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 1, ile: 12, doKiedy: poSekundach(50) });
+  const pauza = przelaczPauze(poJednejSerii(), poSekundach(30));
+  expect(pominCwiczenie(pauza, 0, poSekundach(90))).toMatchObject({
+    faza: 'przerwa',
+    cwiczenie: 1,
+    doKiedy: null,
+    pauza: 20_000,
+  });
+});
+
+test('przed następnym ćwiczeniem na czas jest „Przygotuj się”', () => {
+  const [przysiad, most] = PROBNY.cwiczenia as [Cwiczenie, Cwiczenie];
+  const trening = { ...PROBNY, cwiczenia: [przysiad, { ...most, rodzaj: 'czas' as const }] };
+  const p = pominCwiczenie(rozpocznij(trening, [], START), 0, poSekundach(10));
+  expect(p).toMatchObject({ faza: 'przygotowanie', cwiczenie: 1, doKiedy: poSekundach(15) });
+});
+
+test('pominięcie ostatniego ćwiczenia kończy trening, a w sesji nie ma ono serii', () => {
+  const most = pominCwiczenie(poJednejSerii(), 0, poSekundach(25));
+  const p = pominCwiczenie(most, 1, poSekundach(35));
+  expect(p).toMatchObject({ faza: 'koniec', koniec: poSekundach(35) });
+  expect(sesjaZPrzebiegu(p, null, '').cwiczenia.map((c) => c.serie.length)).toEqual([1, 0]);
+});
+
+test('ostatniego ćwiczenia nie da się pominąć, gdy nie ma żadnej zrobionej serii', () => {
+  const poczatek = rozpocznij(PROBNY, [], START);
+  expect(moznaPominac(poczatek)).toBe(true);
+  const most = pominCwiczenie(poczatek, 0, poSekundach(5));
+  expect(moznaPominac(most)).toBe(false);
+  expect(pominCwiczenie(most, 1, poSekundach(10))).toBe(most);
+  expect(moznaPominac(calyPrzebiegDoMostu())).toBe(true);
+  expect(moznaPominac(calyPrzebieg())).toBe(false);
+});
+
+test('pominięcie nie rusza następnego ćwiczenia, gdy tamto właśnie się skończyło', () => {
+  const p = calyPrzebiegDoMostu();
+  expect(p.cwiczenie).toBe(1);
+  expect(pominCwiczenie(p, 0, poSekundach(55))).toBe(p);
+});
+
+test('pominięte ćwiczenie nie wraca po zamknięciu aplikacji', () => {
+  const p = pominCwiczenie(poJednejSerii(), 0, poSekundach(25));
+  const po = poZamknieciu(p, poSekundach(30), poSekundach(4000));
+  expect(po).toMatchObject({ faza: 'seria', cwiczenie: 1, seria: 0 });
+  // Drugie zamknięcie dalej o tym pamięta.
+  expect(poZamknieciu(po, poSekundach(4010), poSekundach(5000)).cwiczenie).toBe(1);
+});
+
+test('trening z pominiętym ćwiczeniem i zrobioną resztą czeka na zapisanie', () => {
+  const most = pomin(pominCwiczenie(poJednejSerii(), 0, poSekundach(25)), poSekundach(30));
+  const zapis = doZapisu(zakonczSerie(most, poSekundach(60)), poSekundach(70));
+  delete zapis.zakonczony;
+  expect(czekaNaZapis(zapis)).toBe(true);
+});
+
+test('trening bez pominięć zapisuje się jak dawniej, a dawny zapis dalej się wczytuje', () => {
+  const zapis = doZapisu(poJednejSerii(), poSekundach(40));
+  expect(zapis).not.toHaveProperty('pominiete');
+  const dawny =
+    '{"trening":' +
+    JSON.stringify(PROBNY) +
+    ',"poczatek":"2026-12-27T17:00:00.000Z","zapisano":"2026-12-27T17:00:40.000Z","sekundy":40,' +
+    '"ciezary":[2,null],"gumy":[null,null],"wykonane":[[{"ile":10,"kg":2}],[]]}';
+  const po = wznow(JSON.parse(dawny) as ReturnType<typeof doZapisu>, poSekundach(900));
+  expect(po).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1 });
 });
