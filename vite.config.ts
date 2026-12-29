@@ -42,5 +42,7 @@ export default defineConfig({
   base: './',
   build: { license: { fileName: 'licencje.md' } },
   plugins: [svelte(), bezInternetu()],
+  // Bez tego testy klikania dostają serwerową wersję Svelte, która nie umie pokazać ekranu.
+  resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
   test: { include: ['src/**/*.test.ts'] },
 });

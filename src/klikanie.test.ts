@@ -1,0 +1,279 @@
+// @vitest-environment happy-dom
+import { mount, tick, unmount } from 'svelte';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import App from './App.svelte';
+import { RUCHY } from './rozgrzewka';
+import type { Trening } from './treningi';
+import { KLUCZ, PUSTY_ZAPIS, wczytaj, type Sesja, type Zapis } from './zapis';
+
+/** Dwie serie na czas: przed każdą jest „Przygotuj się”, a po ostatniej Podsumowanie. */
+const PROBNY: Trening = {
+  id: 'probny',
+  nazwa: 'Próbny',
+  partia: 'core',
+  sprzet: 'bez sprzętu',
+  poziom: 'łatwy',
+  przerwa: 30,
+  cwiczenia: [
+    {
+      id: 'deska',
+      nazwa: 'Deska',
+      wskazowka: 'ciało w linii',
+      rodzaj: 'czas',
+      serie: 2,
+      ile: 20,
+      hantle: 0,
+    },
+  ],
+};
+
+const sesja = (nazwa: string, poczatek: string): Sesja => ({
+  treningId: PROBNY.id,
+  nazwa,
+  poczatek,
+  koniec: poczatek,
+  sekundy: 60,
+  trudnosc: null,
+  notatka: '',
+  cwiczenia: [
+    {
+      cwiczenieId: 'deska',
+      nazwa: 'Deska',
+      rodzaj: 'czas',
+      hantle: 0,
+      plan: { serie: 2, ile: 20 },
+      serie: [{ ile: 17, kg: null }],
+    },
+  ],
+});
+
+const sygnaly = vi.fn(() => Promise.resolve());
+let aplikacja: ReturnType<typeof mount> | null = null;
+
+beforeEach(() => {
+  // Zmianę adresu udawana przeglądarka zgłasza własnym, prawdziwym zegarem, więc setTimeout zostaje.
+  vi.useFakeTimers({
+    toFake: ['Date', 'setInterval', 'clearInterval'],
+    now: new Date('2026-12-29T17:00:00Z'),
+  });
+  vi.stubGlobal(
+    'Audio',
+    class {
+      play = sygnaly;
+    },
+  );
+});
+
+afterEach(async () => {
+  if (aplikacja) await unmount(aplikacja);
+  aplikacja = null;
+  document.body.replaceChildren();
+  localStorage.clear();
+  sygnaly.mockClear();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+/** Czeka, aż przeglądarka zgłosi zmianę adresu, a ekran się odświeży. */
+async function odswiez() {
+  await new Promise((r) => setTimeout(r, 5));
+  await tick();
+}
+
+async function otworz(adres: string, zapis: Partial<Zapis> = {}) {
+  localStorage.setItem(KLUCZ, JSON.stringify({ ...PUSTY_ZAPIS, treningi: [PROBNY], ...zapis }));
+  location.hash = adres;
+  await odswiez();
+  aplikacja = mount(App, { target: document.body });
+  await odswiez();
+}
+
+const okno = () => document.querySelector('dialog');
+const tytulOkna = () => okno()?.querySelector('h2')?.textContent;
+const naEkranie = () => document.body.textContent;
+const naTelefonie = () => wczytaj(localStorage);
+
+const nazwa = (e: Element) =>
+  e.getAttribute('aria-label') ?? e.textContent.replace(/\s+/g, ' ').trim();
+
+/** Otwarte okno zasłania resztę ekranu, więc wtedy klikać można tylko w nim. */
+const przyciski = () => [...(okno() ?? document).querySelectorAll('button')];
+
+async function kliknij(napis: string) {
+  const pasujace = przyciski().filter((p) => nazwa(p) === napis);
+  expect(pasujace, `„${napis}” wśród: ${przyciski().map(nazwa).join(', ')}`).toHaveLength(1);
+  pasujace[0]?.click();
+  await odswiez();
+}
+
+async function mija(sekundy: number) {
+  await vi.advanceTimersByTimeAsync(sekundy * 1000);
+  await odswiez();
+}
+
+async function wstecz() {
+  history.back();
+  await odswiez();
+}
+
+async function doKartyRozgrzewki(zapis?: Partial<Zapis>) {
+  await otworz('#szczegoly/probny', zapis);
+  await kliknij('Start treningu');
+  // Pierwsze 0,6 s po zmianie ekranu aplikacja bierze stuknięcie za pomyłkę.
+  await mija(1);
+}
+
+async function doTreningu(zapis?: Partial<Zapis>) {
+  await doKartyRozgrzewki(zapis);
+  await kliknij('Pomiń');
+}
+
+/** Przygotowanie (5 s) i seria (20 s), z zapasem na odświeżanie zegara. */
+async function calaSeria() {
+  await mija(5.2);
+  await mija(20.2);
+}
+
+test('„Zakończyć trening?” bez zrobionej serii pozwala tylko wrócić albo odrzucić', async () => {
+  await doTreningu();
+  await kliknij('Zakończ trening');
+  expect(tytulOkna()).toBe('Zakończyć trening?');
+  expect(przyciski().map(nazwa)).toEqual(['Wróć do treningu', 'Odrzuć']);
+  await kliknij('Wróć do treningu');
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Seria 1 z 2');
+});
+
+test('„Zakończ i zapisz” prowadzi przez Podsumowanie do Historii', async () => {
+  await doTreningu();
+  await calaSeria();
+  await kliknij('Zakończ trening');
+  expect(okno()?.textContent).toContain('Zrobione: 1 seria.');
+  await kliknij('Zakończ i zapisz');
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Trening zakończony');
+  await kliknij('Zapisz sesję');
+  expect(location.hash).toBe('#historia');
+  expect(naTelefonie().sesje.map((s) => s.nazwa)).toEqual(['Próbny']);
+  expect(naTelefonie().wToku).toBeNull();
+});
+
+test('„Odrzuć” kasuje trwający trening i wraca na Start', async () => {
+  await doTreningu();
+  await calaSeria();
+  expect(naTelefonie().wToku).not.toBeNull();
+  await kliknij('Zakończ trening');
+  await kliknij('Odrzuć');
+  expect(okno()).toBeNull();
+  expect(location.hash).toBe('#start');
+  expect(naTelefonie()).toMatchObject({ sesje: [], wToku: null });
+});
+
+test('gdy ostatnia seria skończy się pod otwartym oknem, okno znika i nic nie przepada', async () => {
+  await doTreningu();
+  await calaSeria();
+  await mija(30.2);
+  await mija(5.2);
+  await kliknij('Zakończ trening');
+  await mija(20.2);
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Trening zakończony');
+  expect(naTelefonie().wToku?.wykonane).toHaveLength(1);
+  expect(naTelefonie().wToku?.wykonane[0]).toHaveLength(2);
+});
+
+test('sygnał gra, gdy kończy się „Przygotuj się” i zaczyna seria', async () => {
+  await doTreningu();
+  await mija(4);
+  expect(naEkranie()).toContain('Pomiń odliczanie');
+  expect(sygnaly).not.toHaveBeenCalled();
+  await mija(1.2);
+  expect(naEkranie()).toContain('Zakończ serię');
+  expect(sygnaly).toHaveBeenCalledOnce();
+});
+
+test('przy wyłączonym dźwięku seria zaczyna się bez sygnału', async () => {
+  await doTreningu();
+  await kliknij('Dźwięk i wibracja');
+  await mija(5.2);
+  expect(naEkranie()).toContain('Zakończ serię');
+  expect(sygnaly).not.toHaveBeenCalled();
+});
+
+test('sesję z Historii da się otworzyć, zostawić i usunąć', async () => {
+  const sesje = [
+    sesja('Nowsza', '2026-12-28T17:00:00.000Z'),
+    sesja('Starsza', '2026-12-26T17:00:00.000Z'),
+  ];
+  await otworz('#historia', { sesje });
+  const wiersz = () =>
+    przyciski()
+      .map(nazwa)
+      .find((n) => n.includes('Nowsza')) ?? '';
+
+  await kliknij(wiersz());
+  expect(tytulOkna()).toBe('Nowsza');
+  expect(okno()?.textContent).toContain('Deska');
+  await kliknij('Zamknij');
+  expect(okno()).toBeNull();
+
+  await kliknij(wiersz());
+  await kliknij('Usuń');
+  expect(tytulOkna()).toBe('Usunąć sesję?');
+  await kliknij('Zostaw');
+  expect(okno()).toBeNull();
+  expect(naTelefonie().sesje).toHaveLength(2);
+
+  await kliknij(wiersz());
+  await kliknij('Usuń');
+  await kliknij('Usuń sesję');
+  expect(okno()).toBeNull();
+  expect(naEkranie()).not.toContain('Nowsza');
+  expect(naEkranie()).toContain('Starsza');
+  expect(naTelefonie().sesje.map((s) => s.nazwa)).toEqual(['Starsza']);
+});
+
+test('karta rozgrzewki prowadzi przez wszystkie ruchy do pierwszej serii', async () => {
+  await doKartyRozgrzewki();
+  await kliknij('Zacznij rozgrzewkę');
+  for (const [i, ruch] of RUCHY.entries()) {
+    expect(document.querySelector('[role=status]')?.textContent).toBe(ruch.nazwa);
+    expect(naEkranie()).toContain(`Ruch ${i + 1} z ${RUCHY.length}`);
+    // Pierwszy ruch pomija palec, resztę kończy zegar.
+    if (i === 0) {
+      await mija(1);
+      await kliknij('Pomiń ruch');
+      expect(sygnaly).not.toHaveBeenCalled();
+    } else await mija(ruch.sekundy + 0.2);
+  }
+  expect(sygnaly).toHaveBeenCalledTimes(RUCHY.length - 1);
+  expect(naEkranie()).toContain('Ćwiczenie 1 z 1');
+  expect(naEkranie()).toContain('Seria 1 z 2');
+});
+
+test('„wstecz” na karcie rozgrzewki od razu wraca do Szczegółów', async () => {
+  await doKartyRozgrzewki();
+  expect(naEkranie()).toContain('Zacznij rozgrzewkę');
+  await wstecz();
+  expect(okno()).toBeNull();
+  expect(location.hash).toBe('#szczegoly/probny');
+  expect(naEkranie()).toContain('Start treningu');
+});
+
+test('„wstecz” w trakcie ruchu pyta, a „Wyjdź” wraca do Szczegółów', async () => {
+  await doKartyRozgrzewki();
+  await kliknij('Zacznij rozgrzewkę');
+  await wstecz();
+  expect(tytulOkna()).toBe('Przerwać rozgrzewkę?');
+  expect(location.hash).toBe('#trening');
+  await kliknij('Wróć do rozgrzewki');
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Ruch 1 z 5');
+
+  await kliknij('Przerwij rozgrzewkę');
+  await kliknij('Wyjdź');
+  expect(okno()).toBeNull();
+  expect(location.hash).toBe('#szczegoly/probny');
+  expect(naEkranie()).toContain('Start treningu');
+  expect(naTelefonie().wToku).toBeNull();
+});

@@ -231,3 +231,9 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 
 - **Czas treningu liczy się od pierwszej serii.** Powód: sesje da się porównać ze starymi, format zapisu bez zmian. *Odrzucone:* razem z rozgrzewką.
 - **Założenia agenta:** dla barków i ugięć NHS podaje tylko powtórzenia, więc ich czas (1:00 i 0:30) jest dobrany do 6 minut; odświeżenie strony kończy rozgrzewkę; szacowany czas na Szczegółach jej nie obejmuje; „Pomiń” na karcie nie działa przez 0,6 s, bo leży tam, gdzie „Start treningu”.
+
+## 2026-12-29 – Testy klikania po ekranach
+
+- **happy-dom 21.0.4** (MIT, Szwecja, wydanie z 2026-10-20, 9 pakietów, ok. 12,5 MB): przeglądarka udawana w pamięci, tylko do testów, nie trafia do aplikacji. Powód: umie okna dialogowe, z których korzysta aplikacja, i ma mniej zależności. Koszt: od 2024 zgłoszono w niej 8 luk (2 krytyczne), w tej wersji załatanych; groźne są przy obcym kodzie, a testy uruchamiają tylko nasz, w kontenerze bez sieci. _Odrzucone:_ jsdom 31.3.0 (dojrzalszy, ale bez otwierania okien dialogowych, 29 pakietów); bez biblioteki, czyli klikanie w podglądzie (bramka niczego nie pilnuje).
+- **Czego te testy nie widzą:** wyglądu, układu i prawdziwego dźwięku. To dalej sprawdza podgląd i telefon.
+- **Założenia agenta:** testy są w `src/klikanie.test.ts`; przyciski znajdują po napisie albo nazwie dla czytnika ekranu, a przy otwartym oknie tylko w nim. W testach (nie w aplikacji) `vite.config.ts` wybiera przeglądarkową wersję Svelte.
