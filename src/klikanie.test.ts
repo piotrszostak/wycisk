@@ -609,3 +609,34 @@ test('„Usuń z treningu” zamyka okno i zdejmuje ćwiczenie z listy', async (
     'Deska',
   ]);
 });
+
+const PO_PRZERWIE = 'Po 3 tygodniach przerwy cele są niższe. Stopnie zostają.';
+
+test('po 3 tygodniach przerwy Szczegóły mówią o niższych celach zamiast karty stopnia', async () => {
+  await otworz('#szczegoly/cale-cialo-15', PO_SLABSZYCH);
+  expect(naEkranie()).toContain('Za ciężko?');
+  expect(naEkranie()).not.toContain(PO_PRZERWIE);
+  vi.setSystemTime(new Date('2027-01-19T17:00:00Z'));
+  document.dispatchEvent(new Event('visibilitychange'));
+  await odswiez();
+  expect(naEkranie()).toContain(PO_PRZERWIE);
+  expect(naEkranie()).not.toContain('Za ciężko?');
+});
+
+test('napis o przerwie znika po pierwszym zapisanym treningu', async () => {
+  const dawna = sesja('Próbny', '2026-12-01T17:00:00.000Z');
+  await otworz('#szczegoly/probny', { sesje: [dawna] });
+  expect(naEkranie()).toContain(PO_PRZERWIE);
+  await kliknij('Start treningu');
+  await mija(1);
+  await kliknij('Pomiń');
+  await calaSeria();
+  await kliknij('Zakończ trening');
+  await kliknij('Zakończ i zapisz');
+  await kliknij('Zapisz sesję');
+  location.hash = '#szczegoly/probny';
+  await odswiez();
+  expect(naTelefonie().sesje).toHaveLength(2);
+  expect(naEkranie()).toContain('Start treningu');
+  expect(naEkranie()).not.toContain(PO_PRZERWIE);
+});

@@ -668,6 +668,15 @@ function poPrzerwie(sesje: readonly Sesja[], teraz: number): readonly Sesja[] {
   return koniec === -1 ? sesje : sesje.slice(0, koniec);
 }
 
+/** Czy cele w tym treningu są niższe, bo od ostatniej sesji minęła długa przerwa. */
+export function poDlugiejPrzerwie(t: Trening, sesje: readonly Sesja[], teraz: number): boolean {
+  return (
+    sesje.length > 0 &&
+    poPrzerwie(sesje, teraz).length === 0 &&
+    t.cwiczenia.some((c) => SCIEZKI[c.id])
+  );
+}
+
 /** Wyniki ćwiczenia w tym treningu od najnowszego, tylko z wszystkimi seriami takimi jak na stopniu. */
 function pelneWyniki(sesje: readonly Sesja[], treningId: string, id: string) {
   return sesje

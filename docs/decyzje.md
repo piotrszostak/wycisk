@@ -361,3 +361,8 @@ Przy gotowym ćwiczeniu tylko serie, jak ustalono wcześniej; tu to, co doszło 
 - **Minuty w Kreatorze liczą się z celów ze ścieżki**, tak jak w Szczegółach. Powód: dawno ustawiona liczba, której już nie widać, zawyżałaby czas.
 - **Zapis danych bez zmian:** liczba przy gotowym ćwiczeniu zostaje w zapisie, ale nic nie zmienia.
 - **Kreator dalej pokazuje nazwę zwykłej wersji** („Przysiad”, a nie „Przysiad na krzesło”), bo układa się w nim trening, a nie stopień.
+
+## 2026-12-29 – Napis po 3 tygodniach przerwy
+
+- **„Po 3 tygodniach przerwy cele są niższe. Stopnie zostają.” nad listą ćwiczeń w Szczegółach**, do pierwszego zapisanego treningu. Wybór użytkownika. Powód: cel spadał bez słowa wyjaśnienia. _Odrzucone:_ dłuższy napis z powodem; brak napisu.
+- **Kiedy:** są zapisane sesje, od najnowszej minęło 21 dni i trening ma gotowe ćwiczenie. Karta stopnia nie pokaże się razem z napisem, bo wyniki sprzed przerwy się do niej nie liczą.

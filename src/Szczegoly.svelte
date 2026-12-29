@@ -19,13 +19,15 @@
   type Props = {
     trening: Trening;
     powrot: string;
+    /** Cele spadły po długiej przerwie. */
+    poPrzerwie: boolean;
     /** Ćwiczenie, w którym czas na trudniejszy albo łatwiejszy stopień. */
     pytanie: PytanieOStopien | null;
     onodpowiedz: (pytanie: PytanieOStopien, tak: boolean) => void;
     onstart: () => void;
     onzmien: () => void;
   };
-  let { trening, powrot, pytanie, onodpowiedz, onstart, onzmien }: Props = $props();
+  let { trening, powrot, poPrzerwie, pytanie, onodpowiedz, onstart, onzmien }: Props = $props();
 
   let otwarte = $state.raw<Cwiczenie | null>(null);
   const serie = $derived(liczbaSerii(trening));
@@ -66,6 +68,10 @@
   {#key pytanie.obecne.id}
     <KartaStopnia {pytanie} onodpowiedz={(tak) => onodpowiedz(pytanie, tak)} />
   {/key}
+{/if}
+
+{#if poPrzerwie}
+  <p class="przerwa przygaszony">Po 3 tygodniach przerwy cele są niższe. Stopnie zostają.</p>
 {/if}
 
 <ul class="karta lista">
@@ -128,6 +134,12 @@
   .podpis {
     margin-top: var(--odstep-xs);
     font-size: 12px;
+  }
+
+  .przerwa {
+    padding: 0 var(--odstep-xs);
+    font-size: 14px;
+    line-height: 1.4;
   }
 
   .lista {

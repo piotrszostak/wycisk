@@ -468,3 +468,15 @@ test('wygląd bierze się ze stopnia, a bez niego z ćwiczenia', () => {
   expect(wyglad({ id: 'pompki' })).toBe('pompki');
   expect(wyglad({ id: 'wlasne-1' })).toBe('wlasne-1');
 });
+
+test('o niższych celach mówi się od 21. dnia bez treningu, do następnego zapisanego', () => {
+  const dawna = sesja(1, [10, 10, 10], 1, 'gora-push');
+  const poPrzerwie = (sesje: Sesja[], dzien: number, t: Trening = CALE_CIALO_15) =>
+    sciezki.poDlugiejPrzerwie(t, sesje, stycznia(dzien));
+  expect(poPrzerwie([dawna], 21)).toBe(false);
+  expect(poPrzerwie([dawna], 22)).toBe(true);
+  expect(poPrzerwie([sesja(24, [8, 8, 8], 1), dawna], 25)).toBe(false);
+  expect(poPrzerwie([], 25)).toBe(false);
+  const wlasne = CALE_CIALO_15.cwiczenia.map((c, i) => ({ ...c, id: `wlasne-${i}` }));
+  expect(poPrzerwie([dawna], 25, { ...CALE_CIALO_15, cwiczenia: wlasne })).toBe(false);
+});

@@ -38,7 +38,13 @@
     type Rozgrzewka,
   } from './rozgrzewka';
   import RuchRozgrzewki from './RuchRozgrzewki.svelte';
-  import { naStopniach, odpowiedz, pytanieOStopien, type PytanieOStopien } from './sciezki';
+  import {
+    naStopniach,
+    odpowiedz,
+    poDlugiejPrzerwie,
+    pytanieOStopien,
+    type PytanieOStopien,
+  } from './sciezki';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
   import { chronDane, pobierzPlik } from './telefon';
@@ -404,6 +410,7 @@
     <Szczegoly
       trening={naStopniach(wybrany, zapis, teraz)}
       {powrot}
+      poPrzerwie={poDlugiejPrzerwie(wybrany, zapis.sesje, teraz)}
       pytanie={pytanieOStopien(wybrany, zapis, teraz)}
       onodpowiedz={(naCo, tak) => odpowiedzOStopniu(wybrany.id, naCo, tak)}
       onstart={() => start(wybrany)}
