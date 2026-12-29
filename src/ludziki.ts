@@ -115,6 +115,33 @@ const WYKROK_W_TYL: Poza = {
   ],
 };
 
+// Obie stopy zostają w miejscu, a biodra jadą pionowo w dół.
+const STOPY_W_ROZKROKU = {
+  stopy: [
+    [122, 180],
+    [46, 171],
+  ],
+  palce: [
+    [132, 180],
+    [51, 180],
+  ],
+} as const;
+const TYLNA_STOPA_NA_KRZESLE = {
+  stopy: [
+    [152, 180],
+    [62, 143],
+  ],
+  palce: [
+    [162, 180],
+    [52, 143],
+  ],
+} as const;
+const KRZESLO_ZA_STOPA = [59, 152] as const;
+const POZY_BULGARSKIE: readonly Poza[] = [
+  { ...TYLNA_STOPA_NA_KRZESLE, biodro: [120, 108], bark: [122, 56], dlonie: oba([126, 110]) },
+  { ...TYLNA_STOPA_NA_KRZESLE, biodro: [120, 136], bark: [125, 84], dlonie: oba([128, 138]) },
+];
+
 const NA_BACZNOSC = { biodro: [100, 102], bark: [100, 50], dlonie: oba([104, 104]) } as const;
 const PRZODEM: Poza = {
   biodro: [100, 102],
@@ -185,6 +212,35 @@ const DESKA_STOI = {
   bark: [144, 150],
   biodro: [95, 157],
   kolana: oba([56, 162]),
+} as const;
+// Przodem do nas: przedramię leży w naszą stronę, więc widać je skrócone, a druga dłoń jest na biodrze.
+const BOKIEM = {
+  bark: [144, 150],
+  lokcie: [
+    [123, 128],
+    [144, 178],
+  ],
+  dlonie: [
+    [108, 153],
+    [156, 178],
+  ],
+} as const;
+const BOKIEM_ODDECH = {
+  bark: [144, 152],
+  lokcie: [
+    [123, 130],
+    [144, 178],
+  ],
+  dlonie: [
+    [108, 155],
+    [156, 178],
+  ],
+} as const;
+const BOKIEM_NOGI_PROSTE = {
+  ...BOKIEM,
+  biodro: [94, 161],
+  kolana: oba([55, 170]),
+  stopy: oba([16, 178]),
 } as const;
 const NA_CZWORAKACH: Poza = {
   biodro: [86, 136],
@@ -715,6 +771,20 @@ const RYSUNKI = {
       { biodro: [66, 142], bark: [88, 95], dlonie: oba([140, 98]), stopy: oba([100, 180]) },
     ],
   },
+  'przysiad-w-wykroku': {
+    stoi: true,
+    pozy: [
+      { ...STOPY_W_ROZKROKU, biodro: [84, 110], bark: [84, 58], dlonie: oba([88, 112]) },
+      { ...STOPY_W_ROZKROKU, biodro: [84, 132], bark: [84, 80], dlonie: oba([88, 134]) },
+    ],
+  },
+  'przysiad-bulgarski': { stoi: true, krzeslo: KRZESLO_ZA_STOPA, pozy: POZY_BULGARSKIE },
+  'przysiad-bulgarski-z-hantlami': {
+    stoi: true,
+    hantle: true,
+    krzeslo: KRZESLO_ZA_STOPA,
+    pozy: POZY_BULGARSKIE,
+  },
   // Biodra idą w górę na obu nogach, a noga prostuje się dopiero na górze.
   'most-na-jednej-nodze': {
     stoi: true,
@@ -829,6 +899,45 @@ const RYSUNKI = {
         [20, 180],
       ],
     }),
+  },
+  'deska-bokiem-na-kolanach': {
+    stoi: false,
+    przodem: true,
+    pozy: [
+      { ...BOKIEM, biodro: [94, 164], kolana: oba([56, 176]), stopy: oba([26, 163]) },
+      { ...BOKIEM_ODDECH, biodro: [94, 166], kolana: oba([56, 176]), stopy: oba([26, 163]) },
+    ],
+  },
+  'deska-bokiem': {
+    stoi: false,
+    przodem: true,
+    pozy: [
+      BOKIEM_NOGI_PROSTE,
+      {
+        ...BOKIEM_NOGI_PROSTE,
+        ...BOKIEM_ODDECH,
+        biodro: [94, 163],
+        kolana: oba([55, 171]),
+      },
+    ],
+  },
+  'deska-bokiem-z-noga': {
+    stoi: false,
+    przodem: true,
+    pozy: [
+      BOKIEM_NOGI_PROSTE,
+      {
+        ...BOKIEM_NOGI_PROSTE,
+        kolana: [
+          [56, 149],
+          [55, 170],
+        ],
+        stopy: [
+          [18, 137],
+          [16, 178],
+        ],
+      },
+    ],
   },
   'martwy-robak-nogi': {
     stoi: false,
@@ -984,6 +1093,7 @@ const JAK_ZWYKLE: Record<string, keyof typeof RYSUNKI> = {
   'brzuszki-plytkie': 'brzuszki',
   'wspinaczka-szybka': 'wspinaczka',
   'przysiad-z-hantlami-wolny': 'przysiad-z-hantlami',
+  'przysiad-bulgarski-wolny': 'przysiad-bulgarski-z-hantlami',
   'wykroki-w-tyl-z-hantlami-wolne': 'wykroki-w-tyl-z-hantlami',
   'martwy-ciag-z-hantlami-wolny': 'martwy-ciag-z-hantlami',
   'wyciskanie-nad-glowe-wolne': 'wyciskanie-nad-glowe',

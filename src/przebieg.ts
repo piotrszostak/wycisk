@@ -1,5 +1,5 @@
 import { element } from './lista';
-import { goraZakresu, obciazenie, pierwszyRaz, SCIEZKI } from './sciezki';
+import { dwieStrony, goraZakresu, obciazenie, pierwszyRaz, SCIEZKI } from './sciezki';
 import type { Cwiczenie, Opor, Trening } from './treningi';
 import type { Seria, Sesja, WToku } from './zapis';
 
@@ -223,6 +223,14 @@ function nastepnaFaza(p: Przebieg, teraz: number): Przebieg {
 
 export function zostalo(p: Pick<Przebieg, 'doKiedy' | 'pauza'>, teraz: number): number {
   return p.pauza ?? Math.max(0, (p.doKiedy ?? 0) - teraz);
+}
+
+/** Czy między dwiema chwilami minęła połowa serii, w której zmienia się stronę. */
+export function polowaMiedzy(p: Przebieg, od: number, teraz: number): boolean {
+  if (p.faza !== 'seria' || p.doKiedy === null) return false;
+  if (!dwieStrony(element(p.trening.cwiczenia, p.cwiczenie))) return false;
+  const polowa = p.doKiedy - p.ile * 500;
+  return od < polowa && polowa <= teraz;
 }
 
 export function przelaczPauze(p: Przebieg, teraz: number): Przebieg {

@@ -270,6 +270,46 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Gdy zabraknie sił, dokończ serię bez zatrzymywania.',
     trudniej: 'Schodź przez 3 sekundy, a dopiero potem się zatrzymaj.',
   },
+  'przysiad-w-wykroku': {
+    jak: [
+      'Stań w długim rozkroku przód–tył, stopy na szerokość bioder, tylna na palcach. Stopy zostają w miejscu.',
+      'Z wdechem opuść biodra pionowo, aż tylne kolano będzie tuż nad podłogą.',
+      'Z wydechem wstań, wciskając przednią stopę w podłogę. W połowie serii zmień nogę.',
+    ],
+    blad: 'Przednia pięta się odrywa, a kolano ucieka do środka. Wydłuż rozkrok i kieruj kolano tam, gdzie palce stopy.',
+    latwiej: 'Schodź płycej i trzymaj się ściany albo oparcia krzesła.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
+  },
+  'przysiad-bulgarski': {
+    jak: [
+      'Dosuń stabilne krzesło albo kanapę do ściany. Stań tyłem i oprzyj na nim tylną stopę grzbietem w dół.',
+      'Przednią stopę wysuń tak daleko, żeby pięta została na podłodze. Z wdechem opuść tylne kolano w dół.',
+      'Z wydechem wstań, odpychając się całą przednią stopą. W połowie serii zmień nogę.',
+    ],
+    blad: 'Przednia stopa stoi za blisko i pięta się odrywa. Przesuń ją dalej od krzesła. Gdy boli kolano, przerwij.',
+    latwiej: 'Schodź płycej i przytrzymuj się ściany albo oparcia drugiego krzesła.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
+  },
+  'przysiad-bulgarski-z-hantlami': {
+    jak: [
+      'Krzesło albo kanapę dosuń do ściany. Z hantlami wzdłuż tułowia oprzyj na siedzisku grzbiet tylnej stopy.',
+      'Przednią stopę wysuń tak, żeby pięta została na podłodze. Z wdechem opuść tylne kolano w dół.',
+      'Z wydechem wstań, odpychając się całą przednią stopą. W połowie serii zmień nogę.',
+    ],
+    blad: 'Ciężar przechodzi na tylną nogę. Trzymaj go nad przednią stopą, tylna tylko pomaga w równowadze.',
+    latwiej: 'Zrób to bez hantli i przytrzymuj się ściany.',
+    trudniej: 'Schodź przez 3 sekundy.',
+  },
+  'przysiad-bulgarski-wolny': {
+    jak: [
+      'Krzesło albo kanapę dosuń do ściany. Z hantlami wzdłuż tułowia oprzyj na siedzisku grzbiet tylnej stopy.',
+      'Z wdechem opuszczaj tylne kolano przez 3 sekundy, licząc w myślach. Przednia pięta zostaje na podłodze.',
+      'Z wydechem wstań w zwykłym tempie. W połowie serii zmień nogę.',
+    ],
+    blad: 'Początek jest wolny, a końcówka to spadanie z ciężarem. Licz równo i nie opieraj kolana o podłogę.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
+  },
   'przysiad-sumo': {
     jak: [
       'Stań dużo szerzej niż barki, palce stóp skosem na zewnątrz.',
@@ -589,6 +629,36 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Biodra kołyszą się albo opadają. Rozstaw stopy szerzej i unoś je niżej.',
     latwiej: 'Rób przerwy w zwykłej desce między uniesieniami.',
     trudniej: 'Trzymaj każdą stopę w górze przez 5 sekund.',
+  },
+  'deska-bokiem-na-kolanach': {
+    jak: [
+      'Połóż się na boku, oprzyj na przedramieniu, łokieć pod barkiem. Zegnij kolana, jedno na drugim.',
+      'Unieś biodra, aż ciało od kolan do głowy utworzy linię. Napnij brzuch i pośladki.',
+      'Trzymaj i oddychaj spokojnie. W połowie czasu, na sygnał, przejdź na drugi bok.',
+    ],
+    blad: 'Biodra opadają albo uciekają w tył. Wypchnij je w przód i w górę. Gdy boli bark, przerwij.',
+    latwiej: 'Opuść biodra na chwilę, odetchnij i unieś je znowu.',
+    trudniej: 'Wyprostuj górną nogę i oprzyj jej stopę o podłogę.',
+  },
+  'deska-bokiem': {
+    jak: [
+      'Połóż się na boku, oprzyj na przedramieniu, łokieć pod barkiem. Wyprostuj nogi, stopa na stopie.',
+      'Unieś biodra, aż ciało od stóp do głowy utworzy linię. Napnij brzuch i pośladki.',
+      'Trzymaj i oddychaj spokojnie. W połowie czasu, na sygnał, przejdź na drugi bok.',
+    ],
+    blad: 'Biodra opadają, a górny bark leci w przód. Unieś biodra i ustaw bark nad barkiem. Gdy boli bark, przerwij.',
+    latwiej: 'Postaw jedną stopę przed drugą albo oprzyj kolana o podłogę.',
+    trudniej: 'Unieś górną rękę pionowo i nie trać linii ciała.',
+  },
+  'deska-bokiem-z-noga': {
+    jak: [
+      'Połóż się na boku, oprzyj na przedramieniu, łokieć pod barkiem. Wyprostuj nogi, stopa na stopie.',
+      'Unieś biodra do linii od stóp do głowy. Unoś i opuszczaj górną nogę, nie ruszając bioder.',
+      'Oddychaj spokojnie. W połowie czasu, na sygnał, przejdź na drugi bok.',
+    ],
+    blad: 'Biodra opadają albo obracają się, gdy noga idzie w górę. Unoś ją niżej i wolniej. Gdy boli bark, przerwij.',
+    latwiej: 'Między uniesieniami odkładaj górną nogę na dolną i odpocznij.',
+    trudniej: 'Unieś też górną rękę pionowo w górę.',
   },
   brzuszki: {
     jak: [

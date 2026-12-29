@@ -26,7 +26,7 @@ Aplikacja prowadzi przez trening w domu: mówi, co teraz ćwiczyć, odlicza prze
 
 ### Ćwiczenia i treningi
 
-- 29 ćwiczeń i 7 gotowych treningów, które można zmieniać: Całe ciało 15, Całe ciało z hantlami, Nogi i pośladki, Przysiady i wykroki, Góra – push, Plecy z gumą, Core 20.
+- 31 ćwiczeń i 8 gotowych treningów, które można zmieniać: Całe ciało 15, Całe ciało A, Całe ciało B, Nogi i pośladki, Przysiady i wykroki, Góra – push, Plecy z gumą, Core 20.
 - Sprzęt: bez sprzętu, hantle, guma. *Odrzucone:* siłownia.
 - Obrazki to animowane ludziki jak w makiecie, rysowane przez agenta. To wyjątek od ogólnej zasady „grafik nie generujesz”, wybrany przez użytkownika. *Odrzucone:* zdjęcia z free-exercise-db; brak obrazków.
 - Własne ćwiczenie dodaje użytkownik w Kreatorze: nazwa, partia, na czas albo na powtórzenia. Do czasu następnej wersji ma prosty znak (założenie), potem agent przerabia je tak, by pasowało do reszty, z ludzikiem.

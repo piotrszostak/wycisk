@@ -95,6 +95,74 @@ describe('ruch zgadza się z opisem ćwiczenia', () => {
     expect(krok > 0).toBe(id === 'wykroki-naprzemienne');
   });
 
+  test.each(['przysiad-w-wykroku', 'przysiad-bulgarski', 'przysiad-bulgarski-z-hantlami'])(
+    '%s: stopy stoją w miejscu, a biodra jadą pionowo',
+    (id) => {
+      const start = ulozenie(id, 0);
+      for (const u of wRuchu(id)) {
+        for (const i of [0, 1] as const) {
+          expect(odleglosc(u.nogi[i][2], start.nogi[i][2])).toBeLessThan(1);
+          expect(odleglosc(u.palce[i], start.palce[i])).toBeLessThan(1);
+        }
+        expect(Math.abs(u.tulow[0][0] - start.tulow[0][0])).toBeLessThan(1);
+      }
+      expect(ulozenie(id, 1).tulow[0][1] - start.tulow[0][1]).toBeGreaterThan(20);
+    },
+  );
+
+  test('przysiad w wykroku: na dole tylne kolano jest tuż nad podłogą', () => {
+    expect(ulozenie('przysiad-w-wykroku', 1).nogi[1][1][1]).toBeGreaterThan(166);
+    for (const u of wRuchu('przysiad-w-wykroku')) expect(u.nogi[1][1][1]).toBeLessThan(173);
+  });
+
+  test.each(['przysiad-bulgarski', 'przysiad-bulgarski-z-hantlami'])(
+    '%s: tylna stopa leży na krześle, a kolano nie schodzi do podłogi',
+    (id) => {
+      const [brzeg, siedzisko] = LUDZIKI[id]?.krzeslo ?? [0, 0];
+      for (const { nogi, palce } of wRuchu(id)) {
+        expect(nogi[0][2][1] - nogi[1][2][1]).toBeGreaterThan(30);
+        expect(palce[1][0]).toBeLessThan(brzeg);
+        expect(siedzisko - palce[1][1]).toBeGreaterThan(5);
+        expect(siedzisko - palce[1][1]).toBeLessThan(12);
+        expect(nogi[1][1][1]).toBeLessThan(169);
+      }
+      const [biodro, kolano] = ulozenie(id, 1).nogi[0];
+      expect(Math.abs(biodro[1] - kolano[1])).toBeLessThan(8);
+    },
+  );
+
+  test.each(['deska-bokiem-na-kolanach', 'deska-bokiem', 'deska-bokiem-z-noga'])(
+    '%s: ciało w linii, a łokieć pod barkiem',
+    (id) => {
+      for (const u of wRuchu(id)) {
+        expect(u.wBiodrze(1)).toBeGreaterThan(172);
+        if (id !== 'deska-bokiem-na-kolanach') expect(u.wKolanie(1)).toBeGreaterThan(172);
+        const [bark, lokiec] = u.rece[1];
+        expect(Math.abs(bark[0] - lokiec[0])).toBeLessThan(3);
+        expect(lokiec[1]).toBeGreaterThan(175);
+      }
+    },
+  );
+
+  test('deska bokiem na kolanach: kolana leżą na podłodze i są zgięte', () => {
+    for (const u of wRuchu('deska-bokiem-na-kolanach'))
+      for (const i of [0, 1] as const) {
+        expect(u.nogi[i][1][1]).toBeGreaterThan(174);
+        expect(u.wKolanie(i)).toBeLessThan(150);
+      }
+  });
+
+  test('deska bokiem z nogą: unosi się tylko górna noga, prosta', () => {
+    const start = ulozenie('deska-bokiem-z-noga', 0);
+    for (const u of wRuchu('deska-bokiem-z-noga')) {
+      expect(u.tulow).toEqual(start.tulow);
+      expect(u.nogi[1]).toEqual(start.nogi[1]);
+      expect(u.wKolanie(0)).toBeGreaterThan(165);
+    }
+    const stopa = ulozenie('deska-bokiem-z-noga', 1).nogi[0][2];
+    expect(start.nogi[0][2][1] - stopa[1]).toBeGreaterThan(30);
+  });
+
   test('wyciskanie na podłodze: na dole łokieć dotyka podłogi, a hantel jest nad nim', () => {
     const [, lokiec, dlon] = ulozenie('wyciskanie-na-podlodze', 0).rece[0];
     expect(lokiec[1]).toBeGreaterThan(177);

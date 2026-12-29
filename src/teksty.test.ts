@@ -15,6 +15,7 @@ import {
 } from './teksty';
 import {
   CALE_CIALO_15,
+  CALE_CIALO_B,
   CALE_CIALO_Z_HANTLAMI,
   CORE_20,
   GORA_PUSH,
@@ -71,9 +72,14 @@ test('Całe ciało 15: 15 serii, około 15 minut', () => {
   expect(szacowaneMinuty(CALE_CIALO_15)).toBe(15);
 });
 
-test('Całe ciało z hantlami: 15 serii, około 26 minut', () => {
+test('Całe ciało A: 15 serii, około 26 minut', () => {
   expect(liczbaSerii(CALE_CIALO_Z_HANTLAMI)).toBe(15);
   expect(szacowaneMinuty(CALE_CIALO_Z_HANTLAMI)).toBe(26);
+});
+
+test('Całe ciało B: 15 serii, około 26 minut', () => {
+  expect(liczbaSerii(CALE_CIALO_B)).toBe(15);
+  expect(szacowaneMinuty(CALE_CIALO_B)).toBe(26);
 });
 
 test('Nogi i pośladki: 15 serii, około 27 minut', () => {

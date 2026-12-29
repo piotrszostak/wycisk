@@ -163,8 +163,8 @@ test('gotowe szablony mają 3 i 4 istniejące treningi', () => {
     doWypelnienia(s.dni, TRENINGI).map((p) => p?.nazwa ?? '-'),
   );
   expect(uklad).toEqual([
-    ['Całe ciało z hantlami', '-', 'Całe ciało z hantlami', '-', 'Całe ciało z hantlami', '-', '-'],
-    ['Nogi i pośladki', 'Góra – push', '-', 'Całe ciało z hantlami', '-', 'Plecy z gumą', '-'],
+    ['Całe ciało A', '-', 'Całe ciało A', '-', 'Całe ciało A', '-', '-'],
+    ['Nogi i pośladki', 'Góra – push', '-', 'Całe ciało A', '-', 'Plecy z gumą', '-'],
   ]);
 });
 

@@ -14,7 +14,7 @@ const cwiczenia = (wybrane: Record<string, string>) =>
   przefiltruj(cwiczeniaZTreningow(TRENINGI), FILTRY_CWICZEN, wybrane).map((c) => c.nazwa);
 
 test('bez filtrów widać wszystkie treningi', () => {
-  expect(treningi({})).toHaveLength(7);
+  expect(treningi({})).toHaveLength(8);
 });
 
 test('filtry treningów zawężają się nawzajem', () => {
@@ -44,7 +44,7 @@ test('filtr czasu: 20 minut to jeszcze „≤ 20 min”, a 40 to jeszcze „20�
 
 test('ćwiczenie z dwóch treningów jest na liście raz i zna oba', () => {
   const lista = cwiczeniaZTreningow(TRENINGI);
-  expect(lista).toHaveLength(29);
+  expect(lista).toHaveLength(31);
   expect(lista.filter((c) => c.id === 'przysiad')).toHaveLength(1);
   expect(lista.find((c) => c.id === 'przysiad')?.treningi.map((t) => t.nazwa)).toEqual([
     'Całe ciało 15',
@@ -55,8 +55,8 @@ test('ćwiczenie z dwóch treningów jest na liście raz i zna oba', () => {
 test('każdy trening i każde ćwiczenie ma partię', () => {
   const partie = (filtry: typeof FILTRY_TRENINGOW | typeof FILTRY_CWICZEN) =>
     filtry.find((f) => f.nazwa === 'Partia')!.opcje.map((o) => o.nazwa);
-  expect(partie(FILTRY_TRENINGOW).flatMap((p) => treningi({ Partia: p }))).toHaveLength(7);
-  expect(partie(FILTRY_CWICZEN).flatMap((p) => cwiczenia({ Partia: p }))).toHaveLength(29);
+  expect(partie(FILTRY_TRENINGOW).flatMap((p) => treningi({ Partia: p }))).toHaveLength(8);
+  expect(partie(FILTRY_CWICZEN).flatMap((p) => cwiczenia({ Partia: p }))).toHaveLength(31);
 });
 
 test('filtr sprzętu: jeden hantel to też „Hantle”', () => {

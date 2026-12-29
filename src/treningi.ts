@@ -94,7 +94,7 @@ export const CALE_CIALO_15: Trening = {
 
 export const CALE_CIALO_Z_HANTLAMI: Trening = {
   id: 'cale-cialo-z-hantlami',
-  nazwa: 'Całe ciało z hantlami',
+  nazwa: 'Całe ciało A',
   partia: 'całe ciało',
   sprzet: 'hantle i guma',
   poziom: 'średni',
@@ -144,6 +144,63 @@ export const CALE_CIALO_Z_HANTLAMI: Trening = {
       rodzaj: 'czas',
       serie: 3,
       ile: 30,
+      hantle: 0,
+    },
+  ],
+};
+
+export const CALE_CIALO_B: Trening = {
+  id: 'cale-cialo-b',
+  nazwa: 'Całe ciało B',
+  partia: 'całe ciało',
+  sprzet: 'hantle i guma',
+  poziom: 'średni',
+  przerwa: 75,
+  cwiczenia: [
+    {
+      id: 'przysiad-bulgarski',
+      nazwa: 'Przysiad bułgarski',
+      wskazowka: 'w połowie serii zmień nogę',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'wyciskanie-nad-glowe',
+      nazwa: 'Wyciskanie nad głowę',
+      wskazowka: 'brzuch napięty, plecy proste',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 2,
+    },
+    {
+      id: 'most-biodrowy-z-hantlem',
+      nazwa: 'Most biodrowy z hantlem',
+      wskazowka: 'hantel na biodrach, trzymaj go',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 1,
+    },
+    {
+      id: 'sciaganie-gumy-z-gory',
+      nazwa: 'Ściąganie gumy z góry',
+      wskazowka: 'szeroko, w dół do klatki',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 0,
+      guma: true,
+    },
+    {
+      id: 'deska-bokiem',
+      nazwa: 'Deska bokiem',
+      wskazowka: 'w połowie zmień stronę',
+      rodzaj: 'czas',
+      serie: 3,
+      ile: 40,
       hantle: 0,
     },
   ],
@@ -232,9 +289,9 @@ export const PRZYSIADY_I_WYKROKI: Trening = {
       hantle: 0,
     },
     {
-      id: 'przysiad-sumo',
-      nazwa: 'Przysiad sumo',
-      wskazowka: 'stopy szeroko, palce na zewnątrz',
+      id: 'most-biodrowy',
+      nazwa: 'Most biodrowy',
+      wskazowka: 'biodra w górę, na szczycie spnij pośladki',
       rodzaj: 'powtorzenia',
       serie: 3,
       ile: 12,
@@ -421,12 +478,12 @@ export const CORE_20: Trening = {
       hantle: 0,
     },
     {
-      id: 'unoszenie-nog',
-      nazwa: 'Unoszenie nóg',
-      wskazowka: 'plecy przy podłodze, wolno w dół',
-      rodzaj: 'powtorzenia',
+      id: 'deska-bokiem',
+      nazwa: 'Deska bokiem',
+      wskazowka: 'w połowie zmień stronę',
+      rodzaj: 'czas',
       serie: 3,
-      ile: 10,
+      ile: 40,
       hantle: 0,
     },
     {
@@ -444,6 +501,7 @@ export const CORE_20: Trening = {
 export const TRENINGI: readonly Trening[] = [
   CALE_CIALO_15,
   CALE_CIALO_Z_HANTLAMI,
+  CALE_CIALO_B,
   NOGI_I_POSLADKI,
   PRZYSIADY_I_WYKROKI,
   GORA_PUSH,
@@ -453,6 +511,24 @@ export const TRENINGI: readonly Trening[] = [
 
 /** Gotowe ćwiczenia, których nie ma w żadnym gotowym treningu; można je dodać w Kreatorze. */
 export const CWICZENIA_POZA_TRENINGAMI: readonly Cwiczenie[] = [
+  {
+    id: 'przysiad-sumo',
+    nazwa: 'Przysiad sumo',
+    wskazowka: 'stopy szeroko, palce na zewnątrz',
+    rodzaj: 'powtorzenia',
+    serie: 3,
+    ile: 12,
+    hantle: 0,
+  },
+  {
+    id: 'unoszenie-nog',
+    nazwa: 'Unoszenie nóg',
+    wskazowka: 'plecy przy podłodze, wolno w dół',
+    rodzaj: 'powtorzenia',
+    serie: 3,
+    ile: 10,
+    hantle: 0,
+  },
   {
     id: 'martwy-ciag-z-guma',
     nazwa: 'Martwy ciąg z gumą',

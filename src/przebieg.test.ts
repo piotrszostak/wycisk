@@ -1,10 +1,11 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import {
   ciezaryDla,
   czekaNaZapis,
   doZapisu,
   moznaPominac,
   ostatnioWSerii,
+  polowaMiedzy,
   wznow,
   zmienCiezar,
   zmienGume,
@@ -636,4 +637,39 @@ test('powrót do ćwiczenia oburącz zostawia jeden hantel 6 kg', () => {
   const po = wznow(doZapisu(p, poSekundach(40)), poSekundach(900), []);
   expect(po.ciezary).toEqual([6]);
   expect(po.trening.cwiczenia[0]?.hantle).toBe(1);
+});
+
+describe('zmiana strony w połowie serii', () => {
+  const zDeska = (id: string): Trening => ({
+    ...PROBNY,
+    cwiczenia: [
+      { id, nazwa: '', wskazowka: '', rodzaj: 'czas', serie: 1, ile: 30, hantle: 0, stopien: 1 },
+    ],
+  });
+  /** Seria 30 s trwa od 5. do 35. sekundy, więc połowa jest w 20. */
+  const wSerii = (id: string) => uplynelo(rozpocznij(zDeska(id), [], START), poSekundach(5));
+  const miedzy = (p: Przebieg, od: number, do_: number) =>
+    polowaMiedzy(p, poSekundach(od), poSekundach(do_));
+
+  test('trafia raz, w chwili minięcia połowy', () => {
+    const p = wSerii('deska-bokiem');
+    expect(p).toMatchObject({ faza: 'seria', ile: 30 });
+    expect(miedzy(p, 19.6, 19.8)).toBe(false);
+    expect(miedzy(p, 19.8, 20)).toBe(true);
+    expect(miedzy(p, 20, 20.2)).toBe(false);
+  });
+
+  test('nie dotyczy zwykłej deski ani przygotowania', () => {
+    // Pierwszy raz zwykła deska odlicza 45 s, więc jej połowa to 27,5 s.
+    expect(miedzy(wSerii('deska'), 5, 30)).toBe(false);
+    expect(miedzy(rozpocznij(zDeska('deska-bokiem'), [], START), 0, 4)).toBe(false);
+  });
+
+  test('po pauzie połowa przesuwa się razem z odliczaniem', () => {
+    const pauza = przelaczPauze(wSerii('deska-bokiem'), poSekundach(15));
+    expect(miedzy(pauza, 15, 40)).toBe(false);
+    const p = przelaczPauze(pauza, poSekundach(40));
+    expect(miedzy(p, 40, 44.8)).toBe(false);
+    expect(miedzy(p, 44.8, 45)).toBe(true);
+  });
 });

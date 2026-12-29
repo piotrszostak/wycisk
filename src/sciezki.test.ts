@@ -3,6 +3,7 @@ import * as sciezki from './sciezki';
 import { obciazenie, SCIEZKI, wyglad } from './sciezki';
 import {
   CALE_CIALO_15,
+  CALE_CIALO_B,
   CALE_CIALO_Z_HANTLAMI,
   CORE_20,
   GORA_PUSH,
@@ -87,7 +88,7 @@ test('ćwiczenia bez ścieżki zostają bez zmian', () => {
 
 test('każde ćwiczenie bez sprzętu zaczyna ścieżkę, a pierwszy stopień nie jest dzisiejszą wersją', () => {
   const bezSprzetu = TRENINGI.flatMap((t) => t.cwiczenia).filter((c) => !c.hantle && !c.guma);
-  expect(new Set(bezSprzetu.map((c) => c.id)).size).toBe(17);
+  expect(new Set(bezSprzetu.map((c) => c.id)).size).toBe(16);
   for (const c of bezSprzetu) {
     const [na] = naStopniach({ ...CORE_20, cwiczenia: [c] }, PUSTY_ZAPIS).cwiczenia;
     expect(na?.stopien, c.nazwa).toBe(1);
@@ -183,13 +184,48 @@ test.each<[string, Oczekiwany[]]>([
 });
 
 test('pierwszy stopień ze sprzętem to wersja z treningu', () => {
-  for (const c of TRENINGI.flatMap((t) => t.cwiczenia).filter((c) => c.hantle || c.guma)) {
+  // Przysiad bułgarski zaczyna bez hantli; ma osobny test.
+  const zeSprzetem = TRENINGI.flatMap((t) => t.cwiczenia).filter(
+    (c) => (c.hantle || c.guma) && c.id !== 'przysiad-bulgarski',
+  );
+  for (const c of zeSprzetem) {
     expect(SCIEZKI[c.id]?.stopnie[0]).toMatchObject({
       id: c.id,
       nazwa: c.nazwa,
       wskazowka: c.wskazowka,
     });
   }
+});
+
+test('przysiad bułgarski: dwa stopnie bez hantli, potem dwa z 2 × 6 kg', () => {
+  const [bulgarski] = CALE_CIALO_B.cwiczenia;
+  const naStopniuNr = (stopien: number) =>
+    naStopniach(CALE_CIALO_B, {
+      ...PUSTY_ZAPIS,
+      stopnie: [{ treningId: CALE_CIALO_B.id, cwiczenieId: 'przysiad-bulgarski', stopien }],
+    }).cwiczenia[0]!;
+  expect(bulgarski).toMatchObject({ id: 'przysiad-bulgarski', hantle: 2 });
+  expect(
+    [1, 2, 3, 4]
+      .map(naStopniuNr)
+      .map((c) => [c.nazwa, c.hantle, c.ile, wyglad(c), obciazenie(c).kg]),
+  ).toEqual([
+    ['Przysiad w wykroku', 0, 12, 'przysiad-w-wykroku', undefined],
+    ['Przysiad bułgarski', 0, 12, 'przysiad-bulgarski', undefined],
+    ['Bułgarski z hantlami', 2, 12, 'przysiad-bulgarski-z-hantlami', 6],
+    ['Wolny bułgarski', 2, 12, 'przysiad-bulgarski-wolny', 6],
+  ]);
+});
+
+test('deska bokiem: od 30 do 60 s na obie strony, bez „ile wyjdzie” za pierwszym razem', () => {
+  const bokiem = naStopniach(CORE_20, PUSTY_ZAPIS).cwiczenia.find((c) => c.id === 'deska-bokiem')!;
+  expect(bokiem).toMatchObject({ nazwa: 'Deska bokiem, kolana', ile: 30, stopien: 1 });
+  expect(sciezki.goraZakresu(SCIEZKI['deska-bokiem']!, 1)).toBe(60);
+  expect(sciezki.dwieStrony(bokiem)).toBe(true);
+  expect(sciezki.dwieStrony({ id: 'deska', stopien: 1 })).toBe(false);
+  // Bez stopnia (trening bez ścieżki) nikt nie obiecuje zmiany strony.
+  expect(sciezki.pierwszyRaz('core-20', bokiem, [], stycznia(8))).toBe(false);
+  expect(sciezki.pierwszyRaz('core-20', { id: 'deska', stopien: 1 }, [], stycznia(8))).toBe(true);
 });
 
 test('bez stopnia ćwiczenie nie narzuca ciężaru ani gumy', () => {

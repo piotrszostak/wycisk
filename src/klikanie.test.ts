@@ -257,6 +257,21 @@ test('sygnał gra, gdy kończy się „Przygotuj się” i zaczyna seria', async
   expect(sygnaly).toHaveBeenCalledOnce();
 });
 
+test('deska bokiem: sygnał w połowie serii każe zmienić stronę', async () => {
+  const cwiczenia = PROBNY.cwiczenia.map((c) => ({ ...c, id: 'deska-bokiem' }));
+  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia }] });
+  await mija(5.2);
+  expect(naEkranie()).toContain('Deska bokiem, kolana');
+  expect(naEkranie()).not.toContain('w zapasie');
+  expect(sygnaly).toHaveBeenCalledTimes(1);
+  await mija(14);
+  expect(sygnaly).toHaveBeenCalledTimes(1);
+  await mija(1.4);
+  expect(sygnaly).toHaveBeenCalledTimes(2);
+  await mija(10);
+  expect(sygnaly).toHaveBeenCalledTimes(2);
+});
+
 test('przy wyłączonym dźwięku seria zaczyna się bez sygnału', async () => {
   await doTreningu();
   await kliknij('Dźwięk i wibracja');

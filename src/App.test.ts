@@ -158,8 +158,8 @@ test('Szczegóły pokazują trening z adresu, z dawką na czas', () => {
 
 test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {
   const html = ekran('#biblioteka');
-  expect(html.match(/href="#szczegoly\//g)).toHaveLength(7);
-  expect(html).toContain('7 treningów');
+  expect(html.match(/href="#szczegoly\//g)).toHaveLength(8);
+  expect(html).toContain('8 treningów');
   expect(html).not.toContain('Wyczyść filtry');
 });
 
@@ -195,7 +195,7 @@ test('okno pompek pokazuje ścieżkę: cel przy obecnym stopniu i co dalej', () 
 
 test('lista ćwiczeń w Bibliotece pokazuje każde raz, ze sprzętem', () => {
   const html = render(Cwiczenia, { props: { treningi: TRENINGI } }).body;
-  expect(html).toContain('29 ćwiczeń');
+  expect(html).toContain('31 ćwiczeń');
   expect(html.match(/>Przysiad</g)).toHaveLength(1);
   expect(html).toContain('hantel');
 });
@@ -215,7 +215,7 @@ const Z_KREATORA = {
 
 test('Biblioteka pokazuje zmieniony gotowy trening na jego miejscu i własny z literą', () => {
   const html = ekran('#biblioteka', new Map([[KLUCZ, JSON.stringify(Z_KREATORA)]]));
-  expect(html).toContain('8 treningów');
+  expect(html).toContain('9 treningów');
   expect(html).toContain('Całe ciało po mojemu');
   expect(html).not.toContain('Całe ciało 15');
   expect(html.match(/zmieniony/g)).toHaveLength(1);

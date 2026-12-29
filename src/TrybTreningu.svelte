@@ -10,6 +10,7 @@
   import {
     ciezaryDla,
     ostatnioWSerii,
+    polowaMiedzy,
     pomin,
     PRZYGOTOWANIE,
     przelaczPauze,
@@ -43,9 +44,15 @@
   let { przebieg: p, sesje, dzwiek, onzmiana, ondzwiek, onzakoncz }: Props = $props();
 
   let teraz = $state(Date.now());
+  /** Także przy stuknięciu: pauza tuż po połowie serii nie może zgubić sygnału do zmiany strony. */
+  function odswiezZegar() {
+    const przedtem = teraz;
+    teraz = Date.now();
+    if (dzwiek && polowaMiedzy(p, przedtem, teraz)) sygnal();
+  }
   $effect(() => {
     const zegar = setInterval(() => {
-      teraz = Date.now();
+      odswiezZegar();
       const nowy = uplynelo(p, teraz);
       if (nowy === p) return;
       if (dzwiek) sygnal();
@@ -98,7 +105,7 @@
   });
 
   function srodkowy() {
-    teraz = Date.now();
+    odswiezZegar();
     onzmiana(odliczanie ? przelaczPauze(p, teraz) : zakonczSerie(p, teraz));
   }
 

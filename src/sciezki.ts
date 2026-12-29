@@ -15,8 +15,8 @@ type Stopien = Wersja &
     /** Dół i góra zakresu, gdy inne niż na całej ścieżce. */
     od?: number;
     do?: number;
-    /** Jeden hantel, choć ćwiczenie ma dwa. */
-    hantle?: 1;
+    /** Mniej hantli niż w ćwiczeniu: jeden zamiast dwóch albo żaden. */
+    hantle?: 0 | 1;
   };
 
 /**
@@ -28,6 +28,8 @@ export type Sciezka = {
   do: number;
   stopnie: readonly Stopien[];
   kolejnosc?: readonly number[];
+  /** Seria na czas obejmuje obie strony, a w połowie jest sygnał do zmiany. */
+  dwieStrony?: true;
 };
 
 const POMPKI: Sciezka = {
@@ -282,6 +284,32 @@ const DESKA: Sciezka = {
       nazwa: 'Deska z unoszeniem stóp',
       wskazowka: 'unoś stopy na zmianę, biodra w miejscu',
       skrot: 'na zmianę stopa w górę',
+    },
+  ],
+};
+
+const DESKA_BOKIEM: Sciezka = {
+  od: 30,
+  do: 60,
+  dwieStrony: true,
+  stopnie: [
+    {
+      id: 'deska-bokiem-na-kolanach',
+      nazwa: 'Deska bokiem, kolana',
+      wskazowka: 'w połowie zmień stronę',
+      skrot: 'na kolanach',
+    },
+    {
+      id: 'deska-bokiem',
+      nazwa: 'Deska bokiem',
+      wskazowka: 'w połowie zmień stronę',
+      skrot: 'zwykła',
+    },
+    {
+      id: 'deska-bokiem-z-noga',
+      nazwa: 'Deska bokiem, noga',
+      wskazowka: 'w połowie zmień stronę',
+      skrot: 'noga w górę',
     },
   ],
 };
@@ -549,6 +577,41 @@ const MARTWY_CIAG_Z_HANTLAMI = dwaHantle(
   NOGI,
 );
 
+/** Powtórzenia liczą się na obie nogi. */
+const PRZYSIAD_BULGARSKI: Sciezka = {
+  ...NOGI,
+  stopnie: [
+    {
+      id: 'przysiad-w-wykroku',
+      nazwa: 'Przysiad w wykroku',
+      wskazowka: 'w połowie serii zmień nogę',
+      skrot: 'bez krzesła',
+      hantle: 0,
+    },
+    {
+      id: 'przysiad-bulgarski',
+      nazwa: 'Przysiad bułgarski',
+      wskazowka: 'w połowie serii zmień nogę',
+      skrot: 'stopa na krześle',
+      hantle: 0,
+    },
+    {
+      id: 'przysiad-bulgarski-z-hantlami',
+      nazwa: 'Bułgarski z hantlami',
+      wskazowka: 'w połowie serii zmień nogę',
+      skrot: '2 × 6 kg',
+      kg: 6,
+    },
+    {
+      id: 'przysiad-bulgarski-wolny',
+      nazwa: 'Wolny bułgarski',
+      wskazowka: '3 s w dół, w połowie zmiana',
+      skrot: '2 × 6 kg, 3 s w dół',
+      kg: 6,
+    },
+  ],
+};
+
 const WYCISKANIE_NAD_GLOWE = zPosrednim(
   dwaHantle(
     {
@@ -678,6 +741,7 @@ export const SCIEZKI: Readonly<Partial<Record<string, Sciezka>>> = {
   'wspiecia-na-palce': WSPIECIA,
   'krzeselko-przy-scianie': KRZESELKO,
   deska: DESKA,
+  'deska-bokiem': DESKA_BOKIEM,
   'martwy-robak': MARTWY_ROBAK,
   'ptak-pies': PTAK_PIES,
   brzuszki: BRZUSZKI,
@@ -685,6 +749,7 @@ export const SCIEZKI: Readonly<Partial<Record<string, Sciezka>>> = {
   'unoszenie-tulowia': UNOSZENIE_TULOWIA,
   wspinaczka: WSPINACZKA,
   'przysiad-z-hantlami': PRZYSIAD_Z_HANTLAMI,
+  'przysiad-bulgarski': PRZYSIAD_BULGARSKI,
   'wykroki-w-tyl-z-hantlami': WYKROKI_Z_HANTLAMI,
   'martwy-ciag-z-hantlami': MARTWY_CIAG_Z_HANTLAMI,
   'wyciskanie-nad-glowe': WYCISKANIE_NAD_GLOWE,
@@ -715,6 +780,11 @@ const stopienCwiczenia = ({ id, stopien }: NaSciezce) =>
 /** Pod jakim id szukać ludzika i komentarza. */
 export function wyglad(c: NaSciezce): string {
   return stopienCwiczenia(c)?.id ?? c.id;
+}
+
+/** Czy w połowie serii na czas zmienia się stronę. */
+export function dwieStrony(c: NaSciezce): boolean {
+  return c.stopien !== undefined && SCIEZKI[c.id]?.dwieStrony === true;
 }
 
 /** Ciężar albo guma ze stopnia; puste bez sprzętu i poza ścieżką. */
@@ -863,6 +933,7 @@ export function pytanieOStopien(t: Trening, dane: Dane, teraz: number): PytanieO
 /**
  * Czy to pierwszy trening na tym stopniu: nie ma pełnego wyniku od ostatniej długiej przerwy.
  * Sama przerwa to nie nowy stopień, więc bez treningu po niej liczą się dawne wyniki.
+ * Na dwie strony nigdy: „ile wyjdzie” skończyłoby się na pierwszej.
  */
 export function pierwszyRaz(
   treningId: string,
@@ -870,7 +941,7 @@ export function pierwszyRaz(
   sesje: readonly Sesja[],
   teraz: number,
 ): boolean {
-  if (!stopien) return false;
+  if (!stopien || dwieStrony({ id, stopien })) return false;
   const swieze = pelneWyniki(poPrzerwie(sesje, teraz), treningId, id);
   const wyniki = swieze.length > 0 ? swieze : pelneWyniki(sesje, treningId, id);
   return !wyniki.some((w) => w.stopien === stopien);
