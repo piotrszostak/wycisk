@@ -102,9 +102,8 @@
       <div class="nadtytul">Kopia danych</div>
       <h2>Zapisz treningi w pliku</h2>
       <div class="opis przygaszony">
-        {zapis.kopia
-          ? `Ostatnia kopia: ${dzien(new Date(zapis.kopia))}`
-          : 'Bez kopii znikną razem z telefonem.'}
+        {#if zapis.kopia}Ostatnia kopia: {dzien(new Date(zapis.kopia))}.{/if}
+        Zapisany plik prześlij poza telefon, np. na komputer. Inaczej zginie razem z nim.
       </div>
     </div>
     <div class="przyciski">

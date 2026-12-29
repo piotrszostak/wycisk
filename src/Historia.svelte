@@ -54,6 +54,11 @@
     <p class="przygaszony">
       {kopia ? `Ostatnia: ${dzien(new Date(kopia))}` : 'Jeszcze nie zapisano żadnej kopii.'}
     </p>
+    {#if kopia}
+      <p class="przygaszony">
+        Prześlij plik poza telefon, np. na komputer. W pobranych zginie razem z telefonem.
+      </p>
+    {/if}
   </div>
   {#if bladKopii}<p role="alert">{bladKopii}</p>{/if}
   <div class="przyciski">

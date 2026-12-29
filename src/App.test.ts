@@ -217,7 +217,16 @@ test('bez kopii od ponad miesiąca Start o niej przypomina, a Historia pokazuje 
   expect(ekran('', zapis)).not.toContain('Zapisz kopię');
   vi.setSystemTime(new Date('2027-01-27T12:00:00.000Z'));
   expect(ekran('', zapis)).toContain('Zapisz kopię');
+  expect(ekran('', zapis)).toContain('Zapisany plik prześlij poza telefon');
   expect(ekran('#historia', zapis)).toContain('Jeszcze nie zapisano żadnej kopii');
+});
+
+test('po zapisaniu kopii Historia radzi przesłać plik poza telefon', () => {
+  const zKopia = { ...PUSTY_ZAPIS, sesje: [SESJA], kopia: '2026-12-28T12:00:00.000Z' };
+  expect(ekran('#historia', new Map([[KLUCZ, JSON.stringify(zKopia)]]))).toContain(
+    'Prześlij plik poza telefon',
+  );
+  expect(ekran('#historia')).not.toContain('Prześlij plik poza telefon');
 });
 
 test('nieczytelnego zapisu nie da się skopiować, ale można wczytać kopię', () => {

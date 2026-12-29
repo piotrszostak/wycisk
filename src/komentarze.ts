@@ -246,7 +246,7 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
       'Z wydechem unieś klatkę o kilka centymetrów. Stopy zostają na podłodze.',
       'Zatrzymaj się na sekundę lub dwie i wolno opuść.',
     ],
-    blad: 'Zadzieranie głowy i wyginanie się jak najwyżej. Ruch jest mały. Gdy bolą plecy, zrób Ptak-pies.',
+    blad: 'Zadzieranie głowy i wyginanie się jak najwyżej. Ruch jest mały. Gdy bolą plecy, przerwij.',
     latwiej: 'Unoś się niżej i pomagaj sobie dłońmi.',
     trudniej: 'Wyciągnij ręce w przód.',
   },
