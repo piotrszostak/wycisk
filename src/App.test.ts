@@ -55,7 +55,7 @@ test('Start proponuje jeden trening i prowadzi do wszystkich, a bez sesji nie ma
 
 test('po zrobionym treningu Start proponuje następny nierobiony', () => {
   const html = ekran('', new Map([[KLUCZ, JSON.stringify({ ...PUSTY_ZAPIS, sesje: [SESJA] })]]));
-  expect(html).toContain('href="#szczegoly/nogi-i-posladki"');
+  expect(html).toContain('href="#szczegoly/cale-cialo-z-hantlami"');
   expect(html).not.toContain('href="#szczegoly/cale-cialo-15"');
 });
 
@@ -152,8 +152,8 @@ test('Szczegóły pokazują trening z adresu, z dawką na czas', () => {
 
 test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {
   const html = ekran('#biblioteka');
-  expect(html.match(/href="#szczegoly\//g)).toHaveLength(6);
-  expect(html).toContain('6 treningów');
+  expect(html.match(/href="#szczegoly\//g)).toHaveLength(7);
+  expect(html).toContain('7 treningów');
   expect(html).not.toContain('Wyczyść filtry');
 });
 
@@ -179,7 +179,7 @@ const Z_KREATORA = {
 
 test('Biblioteka pokazuje zmieniony gotowy trening na jego miejscu i własny z literą', () => {
   const html = ekran('#biblioteka', new Map([[KLUCZ, JSON.stringify(Z_KREATORA)]]));
-  expect(html).toContain('7 treningów');
+  expect(html).toContain('8 treningów');
   expect(html).toContain('Całe ciało po mojemu');
   expect(html).not.toContain('Całe ciało 15');
   expect(html.match(/zmieniony/g)).toHaveLength(1);

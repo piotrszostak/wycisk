@@ -13,6 +13,7 @@ import {
 } from './teksty';
 import {
   CALE_CIALO_15,
+  CALE_CIALO_Z_HANTLAMI,
   CORE_20,
   GORA_PUSH,
   liczbaSerii,
@@ -52,29 +53,34 @@ test('sesja krótsza niż minuta to nie „0 min”', () => {
   expect(minutySesji({ sekundy: 830 })).toBe(14);
 });
 
-test('Całe ciało 15: 15 serii, około 14 minut', () => {
+test('Całe ciało 15: 15 serii, około 15 minut', () => {
   expect(liczbaSerii(CALE_CIALO_15)).toBe(15);
-  expect(szacowaneMinuty(CALE_CIALO_15)).toBe(14);
+  expect(szacowaneMinuty(CALE_CIALO_15)).toBe(15);
 });
 
-test('Nogi i pośladki: 15 serii, około 19 minut', () => {
+test('Całe ciało z hantlami: 15 serii, około 26 minut', () => {
+  expect(liczbaSerii(CALE_CIALO_Z_HANTLAMI)).toBe(15);
+  expect(szacowaneMinuty(CALE_CIALO_Z_HANTLAMI)).toBe(26);
+});
+
+test('Nogi i pośladki: 15 serii, około 27 minut', () => {
   expect(liczbaSerii(NOGI_I_POSLADKI)).toBe(15);
-  expect(szacowaneMinuty(NOGI_I_POSLADKI)).toBe(19);
+  expect(szacowaneMinuty(NOGI_I_POSLADKI)).toBe(27);
 });
 
-test('Przysiady i wykroki: 15 serii, około 20 minut', () => {
+test('Przysiady i wykroki: 15 serii, około 29 minut', () => {
   expect(liczbaSerii(PRZYSIADY_I_WYKROKI)).toBe(15);
-  expect(szacowaneMinuty(PRZYSIADY_I_WYKROKI)).toBe(20);
+  expect(szacowaneMinuty(PRZYSIADY_I_WYKROKI)).toBe(29);
 });
 
-test('Góra – push: 15 serii, około 19 minut', () => {
+test('Góra – push: 15 serii, około 26 minut', () => {
   expect(liczbaSerii(GORA_PUSH)).toBe(15);
-  expect(szacowaneMinuty(GORA_PUSH)).toBe(19);
+  expect(szacowaneMinuty(GORA_PUSH)).toBe(26);
 });
 
-test('Plecy z gumą: 15 serii, około 19 minut', () => {
+test('Plecy z gumą: 15 serii, około 26 minut', () => {
   expect(liczbaSerii(PLECY_Z_GUMA)).toBe(15);
-  expect(szacowaneMinuty(PLECY_Z_GUMA)).toBe(19);
+  expect(szacowaneMinuty(PLECY_Z_GUMA)).toBe(26);
 });
 
 test('Core 20: 18 serii, około 20 minut', () => {

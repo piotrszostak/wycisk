@@ -66,7 +66,7 @@ export const CALE_CIALO_15: Trening = {
       wskazowka: 'raz lewa, raz prawa noga; licz każdy krok',
       rodzaj: 'powtorzenia',
       serie: 3,
-      ile: 8,
+      ile: 12,
       hantle: 0,
     },
     {
@@ -90,13 +90,70 @@ export const CALE_CIALO_15: Trening = {
   ],
 };
 
+export const CALE_CIALO_Z_HANTLAMI: Trening = {
+  id: 'cale-cialo-z-hantlami',
+  nazwa: 'Całe ciało z hantlami',
+  partia: 'całe ciało',
+  sprzet: 'hantle i guma',
+  poziom: 'średni',
+  przerwa: 75,
+  cwiczenia: [
+    {
+      id: 'przysiad-z-hantlami',
+      nazwa: 'Przysiad z hantlami',
+      wskazowka: 'plecy proste, pięty na podłodze',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'wyciskanie-na-podlodze',
+      nazwa: 'Wyciskanie na podłodze',
+      wskazowka: 'łokcie lekko dotykają podłogi',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'martwy-ciag-z-hantlami',
+      nazwa: 'Martwy ciąg z hantlami',
+      wskazowka: 'biodra w tył, plecy proste',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 2,
+    },
+    {
+      id: 'wioslowanie-guma',
+      nazwa: 'Wiosłowanie gumą',
+      wskazowka: 'guma o stopy, łokcie w tył',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 12,
+      hantle: 0,
+      guma: true,
+    },
+    {
+      id: 'deska',
+      nazwa: 'Deska',
+      wskazowka: 'łokcie pod barkami, brzuch napięty',
+      rodzaj: 'czas',
+      serie: 3,
+      ile: 30,
+      hantle: 0,
+    },
+  ],
+};
+
 export const NOGI_I_POSLADKI: Trening = {
   id: 'nogi-i-posladki',
   nazwa: 'Nogi i pośladki',
   partia: 'nogi i pośladki',
   sprzet: 'hantle',
   poziom: 'średni',
-  przerwa: 45,
+  przerwa: 75,
   cwiczenia: [
     {
       id: 'przysiad-z-hantlami',
@@ -113,7 +170,7 @@ export const NOGI_I_POSLADKI: Trening = {
       wskazowka: 'na zmianę nogi; licz każdy krok',
       rodzaj: 'powtorzenia',
       serie: 3,
-      ile: 10,
+      ile: 16,
       hantle: 2,
     },
     {
@@ -152,7 +209,7 @@ export const PRZYSIADY_I_WYKROKI: Trening = {
   partia: 'nogi',
   sprzet: 'bez sprzętu',
   poziom: 'średni',
-  przerwa: 45,
+  przerwa: 75,
   cwiczenia: [
     {
       id: 'przysiad',
@@ -169,7 +226,7 @@ export const PRZYSIADY_I_WYKROKI: Trening = {
       wskazowka: 'na zmianę nogi; licz każdy krok',
       rodzaj: 'powtorzenia',
       serie: 3,
-      ile: 10,
+      ile: 16,
       hantle: 0,
     },
     {
@@ -187,7 +244,7 @@ export const PRZYSIADY_I_WYKROKI: Trening = {
       wskazowka: 'raz w prawo, raz w lewo',
       rodzaj: 'powtorzenia',
       serie: 3,
-      ile: 10,
+      ile: 16,
       hantle: 0,
     },
     {
@@ -208,7 +265,7 @@ export const GORA_PUSH: Trening = {
   partia: 'klatka, barki, triceps',
   sprzet: 'hantle',
   poziom: 'średni',
-  przerwa: 45,
+  przerwa: 75,
   cwiczenia: [
     {
       id: 'pompki',
@@ -264,7 +321,7 @@ export const PLECY_Z_GUMA: Trening = {
   partia: 'plecy',
   sprzet: 'guma',
   poziom: 'łatwy',
-  przerwa: 45,
+  przerwa: 75,
   cwiczenia: [
     {
       id: 'wioslowanie-guma',
@@ -385,6 +442,7 @@ export const CORE_20: Trening = {
 
 export const TRENINGI: readonly Trening[] = [
   CALE_CIALO_15,
+  CALE_CIALO_Z_HANTLAMI,
   NOGI_I_POSLADKI,
   PRZYSIADY_I_WYKROKI,
   GORA_PUSH,

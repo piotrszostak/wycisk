@@ -54,6 +54,7 @@ test('zmieniony gotowy trening zajmuje miejsce oryginału, a własny jest na ko�
   const wlasny = zCwiczen(przysiad);
   expect(wszystkieTreningi({ treningi: [wlasny, core] }).map((t) => t.nazwa)).toEqual([
     'Całe ciało 15',
+    'Całe ciało z hantlami',
     'Nogi i pośladki',
     'Przysiady i wykroki',
     'Góra – push',
@@ -61,7 +62,7 @@ test('zmieniony gotowy trening zajmuje miejsce oryginału, a własny jest na ko�
     'Core po mojemu',
     'Poranny',
   ]);
-  expect(wszystkieTreningi({})).toHaveLength(6);
+  expect(wszystkieTreningi({})).toHaveLength(7);
   expect([core, CORE_20, wlasny].map(zmieniony)).toEqual([true, false, false]);
 });
 

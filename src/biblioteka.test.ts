@@ -14,7 +14,7 @@ const cwiczenia = (wybrane: Record<string, string>) =>
   przefiltruj(cwiczeniaZTreningow(TRENINGI), FILTRY_CWICZEN, wybrane).map((c) => c.nazwa);
 
 test('bez filtrów widać wszystkie treningi', () => {
-  expect(treningi({})).toHaveLength(6);
+  expect(treningi({})).toHaveLength(7);
 });
 
 test('filtry treningów zawężają się nawzajem', () => {
@@ -55,14 +55,14 @@ test('ćwiczenie z dwóch treningów jest na liście raz i zna oba', () => {
 test('każdy trening i każde ćwiczenie ma partię', () => {
   const partie = (filtry: typeof FILTRY_TRENINGOW | typeof FILTRY_CWICZEN) =>
     filtry.find((f) => f.nazwa === 'Partia')!.opcje.map((o) => o.nazwa);
-  expect(partie(FILTRY_TRENINGOW).flatMap((p) => treningi({ Partia: p }))).toHaveLength(6);
+  expect(partie(FILTRY_TRENINGOW).flatMap((p) => treningi({ Partia: p }))).toHaveLength(7);
   expect(partie(FILTRY_CWICZEN).flatMap((p) => cwiczenia({ Partia: p }))).toHaveLength(29);
 });
 
 test('filtr sprzętu: jeden hantel to też „Hantle”', () => {
   expect(cwiczenia({ Partia: 'Góra', Sprzęt: 'Hantle' })).toEqual([
-    'Wyciskanie nad głowę',
     'Wyciskanie na podłodze',
+    'Wyciskanie nad głowę',
     'Unoszenie hantli bokiem',
     'Wyprost ramion w górę',
   ]);
