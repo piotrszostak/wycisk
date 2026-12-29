@@ -4,7 +4,7 @@
   import OknoSesji from './OknoSesji.svelte';
   import PostepBezHantli from './PostepBezHantli.svelte';
   import PostepCiezaru from './PostepCiezaru.svelte';
-  import { dzien } from './teksty';
+  import { dzien, godzina } from './teksty';
   import WykresTygodni from './WykresTygodni.svelte';
   import type { Seria, Sesja } from './zapis';
 
@@ -34,6 +34,8 @@
     onusun,
     onpopraw,
   }: Props = $props();
+
+  const wersja = new Date(__ZBUDOWANO__);
 
   let wybor: HTMLInputElement;
   let dzis = $state(new Date());
@@ -100,7 +102,7 @@
   />
 </section>
 
-<p class="wersja przygaszony">Wersja z {dzien(new Date(__ZBUDOWANO__))}</p>
+<p class="wersja przygaszony">Wersja z {dzien(wersja)}, {godzina(wersja)}</p>
 
 {#if otwarta}
   <OknoSesji

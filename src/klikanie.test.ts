@@ -604,10 +604,10 @@ test('gdy 3 tygodnie mijają przy otwartej aplikacji, po powrocie do niej cel je
   expect(wiersz()).toContain('3×8');
 });
 
-test('na samym dole Historii jest data wersji aplikacji', async () => {
+test('na samym dole Historii jest data i godzina wersji aplikacji', async () => {
   await otworz('#historia');
   const ostatni = document.querySelector('main')?.lastElementChild;
-  expect(ostatni?.textContent).toMatch(/^Wersja z \d{1,2} \p{L}+ \d{4}$/u);
+  expect(ostatni?.textContent).toMatch(/^Wersja z \d{1,2} \p{L}+ \d{4}, \d{2}:\d{2}$/u);
 });
 
 test('Historia pokazuje postęp bez hantli: najpierw 5 ćwiczeń, a po stuknięciu wszystkie', async () => {
