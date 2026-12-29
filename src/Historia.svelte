@@ -1,7 +1,9 @@
 <script lang="ts">
   import { pokazWszystkieTreningi } from './Biblioteka.svelte';
   import ListaSesji from './ListaSesji.svelte';
+  import PostepCiezaru from './PostepCiezaru.svelte';
   import { dzien } from './teksty';
+  import WykresTygodni from './WykresTygodni.svelte';
   import type { Sesja } from './zapis';
 
   type Props = {
@@ -15,6 +17,7 @@
   let { sesje, kopia, blad, bladKopii, onzapisz, onwczytaj }: Props = $props();
 
   let wybor: HTMLInputElement;
+  let dzis = $state(new Date());
 
   function wybrano() {
     const plik = wybor.files?.[0];
@@ -24,12 +27,17 @@
   }
 </script>
 
+<!-- Strona potrafi leżeć w tle do następnego tygodnia. -->
+<svelte:document onvisibilitychange={() => (dzis = new Date())} />
+
 <header>
   <h1 class="naglowek">Historia</h1>
   <p class="przygaszony">tylko z wykonanych sesji</p>
 </header>
 
 {#if sesje.length > 0}
+  <WykresTygodni {sesje} {dzis} />
+  <PostepCiezaru {sesje} />
   <ListaSesji {sesje} notatki />
 {:else if !blad}
   <div class="karta pusto">
