@@ -51,7 +51,7 @@ _Sprawdzenie:_ testy i podgląd 360×640. Bez zmian w zapisie danych, treningach
      2. (zrobione 2026-12-29) Reszta ćwiczeń bez sprzętu, z nowymi ludzikami i komentarzami.
      3. (zrobione 2026-12-29) Hantle i gumy: przyciski 2 · 6 · 10, start od 2 kg i lekkiej gumy, komentarze „Dodaj kilogram” do zmiany.
      4. (zrobione 2026-12-29) Powrót o stopień i przerwa 3 tygodni.
-     5. Kreator: przy gotowym ćwiczeniu tylko serie.
+     5. (zrobione 2026-12-29) Kreator: przy gotowym ćwiczeniu tylko serie.
    - **Pilnować:** nazwy do 23 znaków i wskazówki do 26–30 (Tryb treningu nie ma wolnej wysokości); stare dane i kopie w teście ze stałym przykładem; przerwany trening sprzed zmiany wraca bez zmian. Dosłowne napisy podaje plan przed każdym krokiem.
    - **Źródła:**
      - [ACSM 2026](https://journals.lww.com/acsm-msse/fulltext/2026/04000/american_college_of_sports_medicine_position.21.aspx), przeczytane fragmenty o postępie: zwiększanie wysiłku jest potrzebne raczej tym, którzy chcą dalszego postępu; ćwiczenie do upadku nie jest konieczne, wystarczy zostawić 2–3 powtórzenia w zapasie; gumy i trening w domu działają. Reguły „kiedy i o ile więcej” nie podaje.

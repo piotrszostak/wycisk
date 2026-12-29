@@ -43,7 +43,7 @@
   import Szczegoly from './Szczegoly.svelte';
   import { chronDane, pobierzPlik } from './telefon';
   import { liczbaSlowo, postep, SERIE, TRENINGI_ODMIANA } from './teksty';
-  import type { Trening, WlasneCwiczenie } from './treningi';
+  import { szacowaneMinuty, type Trening, type WlasneCwiczenie } from './treningi';
   import TrybTreningu from './TrybTreningu.svelte';
   import WyborCwiczen from './WyborCwiczen.svelte';
   import {
@@ -412,6 +412,7 @@
   {:else if szkic && ekran === 'kreator'}
     <Kreator
       trening={szkic.trening}
+      minuty={szacowaneMinuty(naStopniach(szkic.trening, zapis, teraz))}
       {wlasne}
       tytul={zapisany ? 'Zmień trening' : 'Nowy trening'}
       powrot={zapisany ? SZCZEGOLY + zapisany.id : '#biblioteka'}

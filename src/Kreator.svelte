@@ -13,12 +13,15 @@
   import Opcje from './Opcje.svelte';
   import Pole from './Pole.svelte';
   import Pytanie from './Pytanie.svelte';
-  import { dawka, sprzetCwiczenia } from './teksty';
-  import { szacowaneMinuty, type Trening, type WlasneCwiczenie } from './treningi';
+  import { SCIEZKI } from './sciezki';
+  import { dawka, liczbaSlowo, SERIE, sprzetCwiczenia } from './teksty';
+  import type { Cwiczenie, Trening, WlasneCwiczenie } from './treningi';
   import WierszCwiczenia from './WierszCwiczenia.svelte';
 
   type Props = {
     trening: Trening;
+    /** Czas treningu z dzisiejszymi celami, taki jak w Szczegółach. */
+    minuty: number;
     wlasne: readonly WlasneCwiczenie[];
     tytul: string;
     powrot: string;
@@ -32,6 +35,7 @@
   };
   let {
     trening,
+    minuty,
     wlasne,
     tytul,
     powrot,
@@ -51,6 +55,10 @@
   const opis = $derived(opisz(trening, wlasne));
   const otwarte = $derived(trening.cwiczenia.find((c) => c.id === otwarteId));
 
+  /** Przy ćwiczeniu ze ścieżką liczbę w serii wyznacza stopień, a nie trening. */
+  const ustawione = (c: Cwiczenie) =>
+    SCIEZKI[c.id] ? liczbaSlowo(c.serie, SERIE) : `${c.serie}×${dawka(c)}`;
+
   function zapisz() {
     sprawdzone = true;
     const problem = bladTreningu(trening);
@@ -64,7 +72,7 @@
 <header>
   <div class="nadtytul">
     {#if trening.cwiczenia.length > 0}
-      {opis.partia} · {opis.sprzet} · {szacowaneMinuty(trening)} min
+      {opis.partia} · {opis.sprzet} · {minuty} min
     {:else}
       dodaj pierwsze ćwiczenie
     {/if}
@@ -102,13 +110,13 @@
         <button
           class="wiersz"
           aria-haspopup="dialog"
-          aria-label="{c.nazwa}, {c.serie}×{dawka(c)}, zmień"
+          aria-label="{c.nazwa}, {ustawione(c)}, zmień"
           onclick={() => (otwarteId = c.id)}
         >
           <WierszCwiczenia
             id={c.id}
             nazwa={c.nazwa}
-            podpis="{c.serie}×{dawka(c)} · {sprzetCwiczenia(c)}"
+            podpis="{ustawione(c)} · {sprzetCwiczenia(c)}"
           />
         </button>
         <button
@@ -151,11 +159,16 @@
       wartosc={otwarte.serie}
       onzmiana={(k) => onzmiana(zmienDawke(trening, otwarte.id, 'serie', k))}
     />
-    <Licznik
-      nazwa={otwarte.rodzaj === 'czas' ? 'Czas' : 'Powtórzenia'}
-      wartosc={dawka(otwarte)}
-      onzmiana={(k) => onzmiana(zmienDawke(trening, otwarte.id, 'ile', k))}
-    />
+    {const nazwaDawki = $derived(otwarte.rodzaj === 'czas' ? 'Czas' : 'Powtórzenia')}
+    {#if SCIEZKI[otwarte.id]}
+      <p class="podpowiedz przygaszony">{nazwaDawki} dobiera aplikacja według ostatnich wyników.</p>
+    {:else}
+      <Licznik
+        nazwa={nazwaDawki}
+        wartosc={dawka(otwarte)}
+        onzmiana={(k) => onzmiana(zmienDawke(trening, otwarte.id, 'ile', k))}
+      />
+    {/if}
     <button class="przycisk przycisk-glowny gotowe" onclick={() => (otwarteId = null)}>
       Gotowe
     </button>
@@ -223,6 +236,11 @@
     border: 1px solid var(--kolor-ramka);
     background: none;
     color: var(--kolor-przygaszony);
+  }
+
+  .podpowiedz {
+    font-size: 14px;
+    line-height: 1.4;
   }
 
   .gotowe {

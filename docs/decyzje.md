@@ -351,3 +351,13 @@ Zasady według wypytania i potwierdzonego kierunku; tu to, co doszło przy budow
 - **Przerwa to 21 dni od początku ostatniego treningu, dowolnego.** Wyniki sprzed niej nie liczą się do celu także w treningach robionych później po powrocie. Powód: inaczej już drugi inny trening po przerwie wracałby do dawnej liczby.
 - **Wyniki sprzed przerwy nie liczą się też do karty, w żadną stronę.** Powód: propozycja trudniejszej wersji przeczyłaby niższemu celowi.
 - **Zapis danych bez nowych pól:** przerwę widać z dat sesji, a „Zostaję” używa pola po „Jeszcze nie”.
+
+## 2026-12-29 – Ścieżka, krok 5: Kreator
+
+Przy gotowym ćwiczeniu tylko serie, jak ustalono wcześniej; tu to, co doszło przy budowie. Wszystko to założenia agenta.
+
+- **Lista w Kreatorze pokazuje „3 serie · bez sprzętu”**, a przy własnym ćwiczeniu dalej „3×10”. Powód: cel zmienia się po każdym treningu, a tu ustawia się tylko serie.
+- **W oknie zamiast licznika zdanie „Powtórzenia dobiera aplikacja według ostatnich wyników.”**, przy ćwiczeniu na czas „Czas dobiera…”. Powód: bez niego nie wiadomo, gdzie podział się licznik.
+- **Minuty w Kreatorze liczą się z celów ze ścieżki**, tak jak w Szczegółach. Powód: dawno ustawiona liczba, której już nie widać, zawyżałaby czas.
+- **Zapis danych bez zmian:** liczba przy gotowym ćwiczeniu zostaje w zapisie, ale nic nie zmienia.
+- **Kreator dalej pokazuje nazwę zwykłej wersji** („Przysiad”, a nie „Przysiad na krzesło”), bo układa się w nim trening, a nie stopień.

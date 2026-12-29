@@ -527,3 +527,85 @@ test('zły plik kopii pokazuje błąd zamiast pytania i niczego nie zmienia', as
   );
   expect(naTelefonie()).toEqual(przed);
 });
+
+/** Stary zapis z liczbami ustawionymi jeszcze w Kreatorze: gotowe na powtórzenia, na czas i własne. */
+const Z_LICZBAMI: Trening = {
+  ...PROBNY,
+  id: 'wlasny-1',
+  nazwa: 'Poranny',
+  cwiczenia: [
+    {
+      id: 'przysiad',
+      nazwa: 'Przysiad',
+      wskazowka: 'pięty na podłodze',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 99,
+      hantle: 0,
+    },
+    { ...PROBNY.cwiczenia[0]!, serie: 2, ile: 300 },
+    {
+      id: 'wlasne-1',
+      nazwa: 'Pajacyki',
+      wskazowka: '',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 10,
+      hantle: 0,
+    },
+  ],
+};
+
+const liczniki = () =>
+  [...(okno()?.querySelectorAll('[role=group]') ?? [])].map((l) => l.getAttribute('aria-label'));
+
+test('w Kreatorze gotowe ćwiczenie ma tylko serie, a własne także powtórzenia', async () => {
+  await otworz('#szczegoly/wlasny-1', { treningi: [Z_LICZBAMI] });
+  await kliknij('Zmień');
+  const podpisy = [...document.querySelectorAll('.lista .podpis')].map((p) => p.textContent);
+  expect(podpisy).toEqual(['3 serie · bez sprzętu', '2 serie · bez sprzętu', '3×10 · bez sprzętu']);
+
+  await kliknij('Przysiad, 3 serie, zmień');
+  expect(liczniki()).toEqual(['Serie']);
+  expect(okno()?.textContent).toContain('Powtórzenia dobiera aplikacja według ostatnich wyników.');
+  await kliknij('Serie: więcej');
+  await kliknij('Gotowe');
+
+  await kliknij('Deska, 2 serie, zmień');
+  expect(liczniki()).toEqual(['Serie']);
+  expect(okno()?.textContent).toContain('Czas dobiera aplikacja według ostatnich wyników.');
+  await kliknij('Gotowe');
+
+  await kliknij('Pajacyki, 3×10, zmień');
+  expect(liczniki()).toEqual(['Serie', 'Powtórzenia']);
+  expect(okno()?.textContent).not.toContain('dobiera aplikacja');
+  await kliknij('Powtórzenia: więcej');
+  await kliknij('Gotowe');
+
+  await kliknij('Zapisz');
+  expect(naTelefonie().treningi?.[0]?.cwiczenia).toMatchObject([
+    { serie: 4, ile: 99 },
+    { serie: 2, ile: 300 },
+    { serie: 3, ile: 11 },
+  ]);
+});
+
+test('Kreator podaje minuty z celów ze ścieżki, nie z dawno ustawionych liczb', async () => {
+  await otworz('#szczegoly/wlasny-1', { treningi: [Z_LICZBAMI] });
+  await kliknij('Zmień');
+  // 3×12 i 3×10 po 3 s, 2×20 s i 7 przerw po 30 s: 448 s. Z zapisanych liczb byłoby 30 min.
+  expect(document.querySelector('header .nadtytul')?.textContent).toContain('· 7 min');
+});
+
+test('„Usuń z treningu” zamyka okno i zdejmuje ćwiczenie z listy', async () => {
+  await otworz('#szczegoly/wlasny-1', { treningi: [Z_LICZBAMI] });
+  await kliknij('Zmień');
+  for (const napis of ['Przysiad, 3 serie, zmień', 'Pajacyki, 3×10, zmień']) {
+    await kliknij(napis);
+    await kliknij('Usuń z treningu');
+    expect(okno()).toBeNull();
+  }
+  expect([...document.querySelectorAll('.lista .nazwa')].map((n) => n.textContent)).toEqual([
+    'Deska',
+  ]);
+});
