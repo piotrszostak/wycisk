@@ -432,3 +432,17 @@ Przegląd wszystkich 51 rysunków klatka po klatce: 22 pokazywały co innego ni�
   - most na jednej nodze ma dłuższy ruch: biodra w górę, wyprost nogi, odstawienie, biodra w dół;
   - „Unoszenie prostych nóg” ma własny rysunek, bo zwykłe ma teraz nogi lekko ugięte.
 - **Założenia agenta przy drobniejszych rysunkach** (wykrok w bok, wiosłowanie gumą, krzesełka, wyciskanie nad głowę, krążenia barków): przy ścianie głowa jest lekko wysunięta w przód, żeby jej nie dotykała; w krążeniach porusza się tylko góra tułowia.
+
+## 2026-12-29 – Treningi porównane z popularnymi planami
+
+Gotowe treningi porównane z sześcioma planami do domu. Użytkownik przyjął cztery zmiany, potwierdzone w streszczeniu.
+
+- **Nowy trening „Całe ciało B”:** średni, hantle i guma, przerwa 75 s, po 3 serie: Przysiad bułgarski, Wyciskanie nad głowę, Most biodrowy z hantlem, Ściąganie gumy z góry, Deska bokiem. Powód: szablon „3 treningi” trzy razy powtarzał to samo, bez wyciskania nad głowę i bez pracy jednej nogi, a popularne plany mają 2–3 różne dni. Koszt: każde ćwiczenie wypada rzadziej, więc wolniej rośnie.
+- **„Całe ciało z hantlami” nazywa się teraz „Całe ciało A”;** `id` bez zmian, a stare sesje w Historii mają starą nazwę.
+- **Szablon „3 treningi” sam zmienia kolejność:** A–B–A albo B–A–B, na odwrót niż w planie poprzedniego tygodnia. _Odrzucone:_ dwa szablony do wyboru; zawsze A–B–A.
+- **Przysiad bułgarski, 12–20 na obie nogi, zmiana nogi w połowie serii:** w wykroku bez krzesła → bez hantli → 2 × 6 kg → 2 × 6 kg, 3 s w dół. Powód: hantle mają najwyżej 6 kg, a jedna noga niesie większość ciężaru.
+- **Deska bokiem, 30–60 s na obie strony, z sygnałem w połowie:** na kolanach → zwykła → noga w górę. Pierwszy raz od 30 s, bez „ile wyjdzie”, żeby strony miały po równo. _Odrzucone:_ każda seria na inną stronę (4 serie); sama wskazówka bez sygnału.
+- **„Core 20”: Deska bokiem zamiast Unoszenia nóg.** Powód: brzuszki i unoszenie nóg pracują głównie nad przodem brzucha, a na boki nie było nic.
+- **„Przysiady i wykroki”: Most biodrowy zamiast Przysiadu sumo.** Powód: cztery podobne ćwiczenia na uda i żadnego typowo na pośladki. Oba usunięte zostają na liście ćwiczeń i w Kreatorze.
+- _Odrzucone:_ uginanie ramion z gumą, na razie (trening dłuższy o 6 min, a biceps pracuje przy wiosłowaniu i ściąganiu); podciąganie (wymaga drążka); skoki; wiosłowanie w „Całe ciało 15” (bez sprzętu zostaje stół albo drzwi).
+- **Źródła:** przeczytane [Dumbbell Stopgap](https://thefitness.wiki/reddit-archive/dumbbell-stopgap/), [Recommended Routine](https://www.boostcamp.app/coaches/r-bodyweightfitness/r-bodyweight-recommended-routine), [Bony to Beastly](https://bonytobeastly.com/3-day-full-body-dumbbell-workout/). Tylko z wyników wyszukiwania: [Muscle & Strength](https://www.muscleandstrength.com/workouts/3-day-full-body-dumbbell-workout), [Nerd Fitness](https://www.nerdfitness.com/blog/circuit-training-build-some-muscles-burn-some-fat/), [7 minut](https://www.ovid.com/jnls/acsm-healthfitness/fulltext/10.1249/fit.0b013e31828cb1e8~high-intensity-circuit-training-using-body-weight-maximum). Badania, które wprost potwierdza przewagę przysiadu bułgarskiego przy lekkich hantlach, nie znaleziono.
