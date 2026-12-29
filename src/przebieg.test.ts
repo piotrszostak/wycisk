@@ -369,6 +369,19 @@ test('powrót po ostatniej serii prowadzi od razu do podsumowania', () => {
   expect(sesjaZPrzebiegu(p, null, '').koniec).toBe('2026-12-27T17:01:30.000Z');
 });
 
+test('powrót do treningu zakończonego przed czasem prowadzi do podsumowania', () => {
+  const p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  const zapis: unknown = JSON.parse(
+    JSON.stringify(doZapisu(zakoncz(p, poSekundach(40)), poSekundach(300))),
+  );
+  const po = wznow(zapis as ReturnType<typeof doZapisu>, poSekundach(4000));
+  expect(po.faza).toBe('koniec');
+  const sesja = sesjaZPrzebiegu(po, null, '');
+  expect(sesja.sekundy).toBe(40);
+  expect(sesja.koniec).toBe('2026-12-27T17:00:40.000Z');
+  expect(sesja.cwiczenia.map((c) => c.serie.length)).toEqual([1, 0]);
+});
+
 test('przy przerwie 0 s następna seria zaczyna się od razu', () => {
   const p = zakonczSerie(rozpocznij({ ...PROBNY, przerwa: 0 }, [], START), poSekundach(10));
   expect(p).toMatchObject({ faza: 'seria', seria: 1, doKiedy: null });

@@ -84,6 +84,16 @@ test('Start pokazuje przerwany trening z liczbą zrobionych serii', () => {
   expect(html).toContain('1 z 15 serii');
 });
 
+test('zakończony, ale niezapisany trening nie jest na Starcie przerwanym', () => {
+  const start = Date.UTC(2026, 11, 27, 17, 0, 0);
+  const p = zakonczSerie(rozpocznij(CALE_CIALO_15, [], start), start + 30_000);
+  const wToku = doZapisu(zakoncz(p, start + 40_000), start + 50_000);
+  const html = ekran('', new Map([[KLUCZ, JSON.stringify({ ...PUSTY_ZAPIS, wToku })]]));
+  expect(html).toContain('Niezapisany trening');
+  expect(html).toContain('Wróć do podsumowania');
+  expect(html).not.toContain('Przerwany');
+});
+
 const Z_PLANEM = {
   ...PUSTY_ZAPIS,
   plan: [

@@ -7,6 +7,7 @@
   import Ludzik from './Ludzik.svelte';
   import { przypomniecOKopii } from './kopia';
   import { zPlanu } from './plan';
+  import { czekaNaZapis } from './przebieg';
   import { CWICZENIA, dzien, dzienTygodnia, liczbaSlowo, opisZPlanu, postep } from './teksty';
   import { szacowaneMinuty, type Trening } from './treningi';
   import type { Zapis } from './zapis';
@@ -39,16 +40,21 @@
 </header>
 
 {#if wToku}
+  {const skonczony = $derived(wToku !== null && czekaNaZapis(wToku))}
   <section class="karta trening">
     <div>
-      <div class="nadtytul">Przerwany trening</div>
+      <div class="nadtytul">{skonczony ? 'Niezapisany trening' : 'Przerwany trening'}</div>
       <h2>{wToku.trening.nazwa}</h2>
       <div class="opis przygaszony">
         {postep(wToku)}
       </div>
     </div>
     <button class="przycisk przycisk-glowny" onclick={onwroc}>
-      <Ikona nazwa="graj" rozmiar={16} />Wróć do treningu
+      {#if skonczony}
+        Wróć do podsumowania
+      {:else}
+        <Ikona nazwa="graj" rozmiar={16} />Wróć do treningu
+      {/if}
     </button>
   </section>
 {/if}

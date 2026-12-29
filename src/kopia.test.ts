@@ -70,6 +70,7 @@ function zPrzerwanym(zmiana: object): string {
 
 test('przerwany trening wraca z kopii', () => {
   expect(zKopii(zPrzerwanym({})).wToku?.wykonane[0]).toEqual([{ ile: 10, kg: null }]);
+  expect(zKopii(zPrzerwanym({ zakonczony: true })).wToku?.zakonczony).toBe(true);
 });
 
 test.each([
@@ -94,6 +95,7 @@ test.each([
   ['plan ze złą godziną', KOPIA_Z_PLANEM.replace('18:00', '25:00')],
   ['plan bez treningu', KOPIA_Z_PLANEM.replace('"treningId":"core-20",', '')],
   ['szablon bez nazwy', KOPIA_Z_PLANEM.replace('"nazwa":"Lekki",', '')],
+  ['zakończony ze złym oznaczeniem', zPrzerwanym({ zakonczony: 'tak' })],
   ['przerwany ze złą datą', zPrzerwanym({ zapisano: 'x' })],
 ])('%s: błąd zamiast wczytania', (_, tekst) => {
   expect(() => zKopii(tekst)).toThrow();

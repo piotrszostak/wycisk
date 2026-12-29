@@ -126,3 +126,11 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Zapis danych:** dochodzą opcjonalne listy `plan` (tygodnie pod datą poniedziałku) i `szablony`; wersja zapisu zostaje 2, a kopia obejmuje obie. *Odrzucone:* osobne miejsce w pamięci.
 - **Założenia potwierdzone w streszczeniu:** minione tygodnie tylko do wglądu; kopiowanie przenosi też godziny; godzina jest nieobowiązkowa.
 - **Założenia agenta:** jedna sesja zalicza jeden trening, najpierw ten z jej dnia; zalicza też sesja zakończona przed czasem; zakładka „Plan” stoi między Biblioteką a Historią; szablon usuwa się po pytaniu; ikona kalendarza jest z Wikimedia Commons (CC0).
+
+## 2026-12-29 – Krok 8: Start i Historia
+
+- **Kafelki „Seria” i „Ten tydzień”** na Starcie: dwa obok siebie, nad propozycją treningu, jeśli starczy miejsca. Powód: widać je od razu.
+- **Wykres 8 tygodni w Historii** pokazuje liczbę treningów w tygodniu. Powód: działa też dla treningów bez ciężaru.
+- **Postęp ciężaru w Historii:** lista ćwiczeń z hantlami, np. „Przysiad z hantlami: 5 → 8 kg”. Powód: krótka i czytelna, choć bez zmian pomiędzy.
+- **Zakończony, ale niezapisany trening** wraca po zamknięciu aplikacji na Podsumowanie, a Start nazywa go „Niezapisany trening”. Zapis danych: trening w toku dostaje opcjonalne pole `zakonczony`; wersja zostaje 2. (napisy: założenie)
+- **Naprawy błędów, które dodają do zapisu tylko opcjonalne pole**, agent robi bez pytania. Powód: stare dane wczytują się bez zmian.

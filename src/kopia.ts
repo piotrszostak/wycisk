@@ -32,7 +32,8 @@ function toPrzerwany(w: Nieznane): boolean {
     dlaKazdego(w.ciezary) &&
     (w.gumy === undefined || dlaKazdego(w.gumy)) &&
     dlaKazdego(w.wykonane) &&
-    (w.wykonane as unknown[]).every(Array.isArray)
+    (w.wykonane as unknown[]).every(Array.isArray) &&
+    (w.zakonczony === undefined || w.zakonczony === true)
   );
 }
 

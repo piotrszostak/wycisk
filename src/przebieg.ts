@@ -199,24 +199,31 @@ export function doZapisu(p: Przebieg, teraz: number): WToku {
     ciezary: p.ciezary,
     gumy: p.gumy,
     wykonane: p.wykonane,
+    ...(p.faza === 'koniec' && { zakonczony: true as const }),
   };
 }
 
-export function wznow(w: WToku, teraz: number): Przebieg {
-  const wszystkie = w.trening.cwiczenia.every((c, i) => element(w.wykonane, i).length >= c.serie);
-  // Zrobiony do końca, ale niezapisany trening skończył się wtedy, a nie w chwili powrotu.
-  const od = wszystkie ? Date.parse(w.zapisano) : teraz;
-  return ustawSerie(
-    {
-      ...rozpocznij(w.trening, [], od),
-      ciezary: w.ciezary,
-      ...(w.gumy && { gumy: w.gumy }),
-      wykonane: w.wykonane,
-      poczatek: Date.parse(w.poczatek),
-      wczesniej: w.sekundy * 1000,
-    },
-    od,
+/** Czy trening czeka już tylko na zapisanie: zakończony przez użytkownika albo zrobiony do końca. */
+export function czekaNaZapis(w: WToku): boolean {
+  return (
+    w.zakonczony === true ||
+    w.trening.cwiczenia.every((c, i) => element(w.wykonane, i).length >= c.serie)
   );
+}
+
+export function wznow(w: WToku, teraz: number): Przebieg {
+  const koniec = czekaNaZapis(w);
+  // Zakończony, ale niezapisany trening skończył się wtedy, a nie w chwili powrotu.
+  const od = koniec ? Date.parse(w.zapisano) : teraz;
+  const p: Przebieg = {
+    ...rozpocznij(w.trening, [], od),
+    ciezary: w.ciezary,
+    ...(w.gumy && { gumy: w.gumy }),
+    wykonane: w.wykonane,
+    poczatek: Date.parse(w.poczatek),
+    wczesniej: w.sekundy * 1000,
+  };
+  return koniec ? zakoncz(p, od) : ustawSerie(p, od);
 }
 
 /** Sesja z przerwanego treningu, do którego użytkownik już nie wraca. */

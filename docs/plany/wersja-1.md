@@ -58,9 +58,7 @@ Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commi
 7. **Planer.** (zrobione 2026-12-28, bez próby na telefonie) Tydzień, kopiowanie, szablony, dodanie do kalendarza. *Sprawdzenie:* wpis pojawia się w kalendarzu telefonu o dobrej godzinie.
 8. **Start i Historia w całości.** Seria tygodni, ten tydzień, wykres 8 tygodni, postęp ciężaru. *Sprawdzenie:* liczby policzone testami na stałych przykładach, także na przełomie roku.
    - Liczenie serii tygodni: zrobione 2026-12-29, jeszcze nie widać go na ekranie.
-   - Kafelki „Seria” i „Ten tydzień” na Starcie: czekają na użytkownika (wygląd; makiety nie da się teraz odczytać).
-   - Wykres 8 tygodni: czeka na użytkownika (co pokazuje i „Objętość” niżej).
-   - Postęp ciężaru: czeka na użytkownika (wygląd i miejsce).
+   - Kafelki „Seria” i „Ten tydzień” na Starcie, wykres 8 tygodni i postęp ciężaru w Historii: wolne, ustalone 2026-12-29 (`docs/decyzje.md`).
 
 ## Do rozstrzygnięcia po drodze
 

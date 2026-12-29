@@ -35,6 +35,8 @@ export type WToku = {
   /** Brak w zapisach sprzed treningu z gumą. */
   gumy?: (Opor | null)[];
   wykonane: Seria[][];
+  /** Trening zakończony na Podsumowaniu, ale jeszcze niezapisany jako sesja; brak w starszych zapisach. */
+  zakonczony?: true;
 };
 
 export type Zapis = {

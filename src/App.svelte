@@ -20,6 +20,7 @@
   import { bezTreninguWPlanie, jestWPlanie } from './plan';
   import Podsumowanie from './Podsumowanie.svelte';
   import {
+    czekaNaZapis,
     doZapisu,
     rozpocznij,
     sesjaZPrzerwanego,
@@ -410,6 +411,7 @@
         class="przycisk"
         onclick={() => {
           if (przebieg) przebieg = zakoncz(przebieg, Date.now());
+          zapiszWToku();
           pytanie = false;
         }}
       >
@@ -422,7 +424,7 @@
 
 {#if nowy && zapis.wToku}
   <Pytanie
-    tytul="Masz przerwany trening"
+    tytul="Masz {czekaNaZapis(zapis.wToku) ? 'niezapisany' : 'przerwany'} trening"
     opis="{zapis.wToku.trening.nazwa}: {postep(zapis.wToku)}."
     onwroc={() => (nowy = null)}
   >
@@ -476,7 +478,7 @@
     tytul="Wczytać kopię?"
     opis={bladOdczytu
       ? `W kopii: ${wKopii}. Zastąpi zapis na telefonie, którego nie da się odczytać.`
-      : `Na telefonie: ${naTelefonie}${zapis.wToku ? ' i jeden przerwany' : ''}, w kopii: ${wKopii}. ` +
+      : `Na telefonie: ${naTelefonie}${zapis.wToku ? ` i jeden ${czekaNaZapis(zapis.wToku) ? 'niezapisany' : 'przerwany'}` : ''}, w kopii: ${wKopii}. ` +
         'Kopia zastąpi wszystko, co jest teraz w aplikacji, także plan oraz treningi i ćwiczenia z Kreatora.'}
     onwroc={() => (doWczytania = null)}
   >
