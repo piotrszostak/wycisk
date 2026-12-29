@@ -94,6 +94,22 @@ describe('postęp ciężaru', () => {
       { id: 'przysiad', nazwa: 'Przysiad', od: 4, do: 4 },
     ]);
   });
+
+  const naStopniu = (stopien: number, kg: number) => ({
+    cwiczenia: [{ ...cwiczenie('przysiad', 'Przysiad', kg), stopien }],
+  });
+  const dawny = { cwiczenia: [cwiczenie('przysiad', 'Przysiad', 5)] };
+
+  test('wyniki sprzed stopni nie udają spadku ciężaru', () => {
+    expect(postepCiezaru([naStopniu(1, 2), dawny])).toMatchObject([{ od: 2, do: 2 }]);
+    expect(postepCiezaru([naStopniu(2, 6), naStopniu(1, 2), dawny])).toMatchObject([
+      { od: 2, do: 6 },
+    ]);
+  });
+
+  test('powrót na łatwiejszy stopień dalej widać', () => {
+    expect(postepCiezaru([naStopniu(1, 2), naStopniu(2, 6)])).toMatchObject([{ od: 6, do: 2 }]);
+  });
 });
 
 describe('postęp bez hantli', () => {

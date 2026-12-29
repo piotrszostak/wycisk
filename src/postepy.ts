@@ -36,21 +36,31 @@ export function ostatnieTygodnie(
 
 export type PostepCiezaru = { id: string; nazwa: string; od: number; do: number };
 
-type CwiczenieZCiezarem = Pick<Sesja['cwiczenia'][number], 'cwiczenieId' | 'nazwa' | 'serie'>;
+type CwiczenieZCiezarem = Pick<
+  Sesja['cwiczenia'][number],
+  'cwiczenieId' | 'nazwa' | 'stopien' | 'serie'
+>;
 
-/** Najcięższa seria z pierwszej i z ostatniej sesji każdego ćwiczenia z hantlami. Sesje od najnowszej. */
+/**
+ * Najcięższa seria z pierwszej i z ostatniej sesji każdego ćwiczenia z hantlami. Sesje od najnowszej.
+ * Gdy ostatni wynik ma stopień, te sprzed stopni się nie liczą: ciężar dobierało się wtedy inaczej.
+ */
 export function postepCiezaru(
   sesje: readonly { cwiczenia: readonly CwiczenieZCiezarem[] }[],
 ): PostepCiezaru[] {
-  const postepy = new Map<string, PostepCiezaru>();
-  for (const { cwiczenieId: id, nazwa, serie } of sesje.flatMap((s) => s.cwiczenia)) {
+  const postepy = new Map<string, { postep: PostepCiezaru; naStopniu: boolean }>();
+  for (const { cwiczenieId: id, nazwa, stopien, serie } of sesje.flatMap((s) => s.cwiczenia)) {
     const kilogramy = serie.flatMap((s) => s.kg ?? []);
     if (kilogramy.length === 0) continue;
     const kg = Math.max(...kilogramy);
     const nowszy = postepy.get(id);
-    postepy.set(id, nowszy ? { ...nowszy, od: kg } : { id, nazwa, od: kg, do: kg });
+    if (nowszy?.naStopniu && !stopien) continue;
+    postepy.set(id, {
+      postep: nowszy ? { ...nowszy.postep, od: kg } : { id, nazwa, od: kg, do: kg },
+      naStopniu: nowszy ? nowszy.naStopniu : stopien !== undefined,
+    });
   }
-  return [...postepy.values()];
+  return [...postepy.values()].map((p) => p.postep);
 }
 
 export type PostepBezHantli = Pick<Wynik, 'nazwa' | 'rodzaj' | 'stopien'> & {
