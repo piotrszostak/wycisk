@@ -58,7 +58,7 @@
     <div class="podpis przygaszony">Seria</div>
     <div class="liczba">
       {seria}<span class="slowo przygaszony">
-        {plan.length > 0 ? odmien(seria, TYGODNIE) : 'bez planu'}
+        &nbsp;{plan.length > 0 ? odmien(seria, TYGODNIE) : 'bez planu'}
       </span>
     </div>
   </div>
@@ -69,7 +69,7 @@
         {tydzien.zrobione}<span class="przygaszony">/{tydzien.zaplanowane}</span>
       {:else}
         {tydzien.zrobione}<span class="slowo przygaszony">
-          {odmien(tydzien.zrobione, TRENINGI_ODMIANA)}
+          &nbsp;{odmien(tydzien.zrobione, TRENINGI_ODMIANA)}
         </span>
       {/if}
     </div>
@@ -165,7 +165,6 @@
 
   /* Mniejsze niż „/3”, żeby „10 tygodni” zmieściło się w jednej linii na wąskim telefonie. */
   .para-kafelkow .slowo {
-    margin-inline-start: var(--odstep-s);
     font-size: 14px;
   }
 

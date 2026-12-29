@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import type { PozycjaPlanu } from './plan';
-import { ostatnieTygodnie, postepCiezaru, tenTydzien } from './postepy';
+import { objetosc, ostatnieTygodnie, postepCiezaru, tenTydzien } from './postepy';
 
 vi.stubEnv('TZ', 'Europe/Warsaw');
 afterAll(() => vi.unstubAllEnvs());
@@ -92,5 +92,32 @@ describe('postęp ciężaru', () => {
       { id: 'most', nazwa: 'Most', od: 6, do: 6 },
       { id: 'przysiad', nazwa: 'Przysiad', od: 4, do: 4 },
     ]);
+  });
+});
+
+describe('objętość', () => {
+  const cwiczenie = (
+    hantle: 0 | 1 | 2,
+    serie: { ile: number; kg: number | null }[],
+    rodzaj: 'powtorzenia' | 'czas' = 'powtorzenia',
+  ) => ({ rodzaj, hantle, serie });
+
+  test('liczy oba hantle i każdą serię z jej ciężarem', () => {
+    const przysiad = cwiczenie(2, [
+      { ile: 12, kg: 5 },
+      { ile: 10, kg: 6 },
+    ]);
+    const most = cwiczenie(1, [{ ile: 12, kg: 8 }]);
+    // 12 × 2 × 5 + 10 × 2 × 6 + 12 × 8
+    expect(objetosc({ cwiczenia: [przysiad, most] })).toBe(336);
+  });
+
+  test('bez ciężaru, bez serii i w ćwiczeniu na czas wynosi zero', () => {
+    const cwiczenia = [
+      cwiczenie(0, [{ ile: 10, kg: null }]),
+      cwiczenie(2, []),
+      cwiczenie(1, [{ ile: 30, kg: 5 }], 'czas'),
+    ];
+    expect(objetosc({ cwiczenia })).toBe(0);
   });
 });

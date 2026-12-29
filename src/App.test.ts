@@ -4,7 +4,7 @@ import App from './App.svelte';
 import Cwiczenia from './Cwiczenia.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
-import { CALE_CIALO_15, TRENINGI } from './treningi';
+import { CALE_CIALO_15, NOGI_I_POSLADKI, TRENINGI } from './treningi';
 import { dopiszSesje, KLUCZ, PUSTY_ZAPIS, zmienZapis, type Sesja } from './zapis';
 
 const SESJA: Sesja = {
@@ -225,4 +225,19 @@ test('Podsumowanie treningu przerwanego po jednej serii', () => {
   expect(html).toContain('1:05');
   expect(html).toContain('/15');
   expect(html.match(/pominięte/g)).toHaveLength(4);
+  expect(html).not.toContain('Objętość');
+});
+
+test('Podsumowanie treningu z hantlami pokazuje objętość', () => {
+  const start = Date.UTC(2026, 11, 27, 17, 0, 0);
+  const p = zakoncz(
+    zakonczSerie(rozpocznij(NOGI_I_POSLADKI, [], start), start + 30_000),
+    start + 65_000,
+  );
+  const html = render(Podsumowanie, {
+    props: { przebieg: p, blad: null, onzapisz: () => {}, onodrzuc: () => {} },
+  }).body;
+  // Jedna seria przysiadu: 12 powtórzeń z dwoma hantlami po 5 kg.
+  expect(html).toContain('Objętość');
+  expect(html).toMatch(/120<span[^>]*>\skg/);
 });

@@ -50,3 +50,13 @@ export function postepCiezaru(
   }
   return [...postepy.values()];
 }
+
+type CwiczenieZHantlami = Pick<Sesja['cwiczenia'][number], 'rodzaj' | 'hantle' | 'serie'>;
+
+/** Podniesione kilogramy: ciężar wszystkich hantli razy powtórzenia. Ćwiczenia na czas ich nie mają. */
+export function objetosc({ cwiczenia }: { cwiczenia: readonly CwiczenieZHantlami[] }): number {
+  return cwiczenia
+    .filter((c) => c.rodzaj === 'powtorzenia')
+    .flatMap((c) => c.serie.map((s) => s.ile * c.hantle * (s.kg ?? 0)))
+    .reduce((suma, kg) => suma + kg, 0);
+}

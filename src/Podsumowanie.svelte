@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { objetosc } from './postepy';
   import { sesjaZPrzebiegu, type Przebieg } from './przebieg';
   import { ciezar, czas, godzina, serieSesji, wynikSerii, guma } from './teksty';
   import { liczbaSerii } from './treningi';
@@ -28,6 +29,7 @@
   let trudnosc = $state<number | null>(null);
   let notatka = $state('');
   const sesja = $derived(sesjaZPrzebiegu(przebieg, trudnosc, notatka));
+  const kilogramyRazem = $derived(objetosc(sesja));
 </script>
 
 <header>
@@ -46,6 +48,15 @@
       {serieSesji(sesja)}<span class="przygaszony">/{liczbaSerii(przebieg.trening)}</span>
     </div>
   </div>
+  {#if kilogramyRazem > 0}
+    <div class="kafelek objetosc">
+      <div>
+        <div>Objętość</div>
+        <div class="podpis przygaszony">ciężar × powtórzenia</div>
+      </div>
+      <div class="liczba">{kilogramyRazem}<span class="przygaszony">&nbsp;kg</span></div>
+    </div>
+  {/if}
 </div>
 
 <ul class="kafelek lista">
@@ -119,6 +130,25 @@
 
   .naglowek {
     margin-top: var(--odstep-xs);
+  }
+
+  .objetosc {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--odstep-m);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .objetosc .podpis {
+    font-weight: 400;
+  }
+
+  .objetosc .liczba {
+    margin-top: 0;
+    font-size: 30px;
   }
 
   .podpis {
