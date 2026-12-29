@@ -21,6 +21,7 @@ Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć,
 - `podglad-gotowej` pokazuje ostatnio zbudowaną wersję: najpierw `./zbuduj buduj`.
 - Próba na telefonie po kablu: `adb` jako osobna komenda (z potokiem trafia do sandboxa i nie widzi telefonu), potoki wewnątrz `adb shell "…"`, a port na telefonie własny, np. `adb reverse tcp:47311 tcp:4173`; pod `localhost:4173` telefon ma zapamiętaną inną aplikację użytkownika.
 - Nazwa ćwiczenia do 23 znaków, a wskazówka przy ciężarze albo gumie do około 30 (gotowa, ze strzałką do komentarza: do 26): dłuższe łamią się i Tryb treningu przewija się na ekranie 360×640.
+- Bramka odrzuca commit, gdy obok leżą inne zmienione pliki. Osobne commity robisz więc w trakcie: skończony krok commitujesz, zanim zaczniesz następny (także zanim ruszą podagenci).
 
 # Jak ze mną pracować
 
