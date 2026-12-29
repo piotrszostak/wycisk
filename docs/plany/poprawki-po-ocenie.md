@@ -12,7 +12,7 @@ Każdy krok kończy się sprawdzeniem i commitem. Zapis danych się nie zmienia.
 2. **Napisy (7, 10).** (zrobione 2026-12-29) W „Unoszenie tułowia” (`src/komentarze.ts`): „Gdy bolą plecy, przerwij” zamiast przejścia do innego ćwiczenia. Po zapisaniu kopii rada, żeby przesłać plik poza telefon; przypomnienie na Starcie nie może sugerować, że plik w pobranych chroni przed utratą telefonu.
 3. **Dokumenty (14).** (zrobione 2026-12-29) W `wersja-1.md`: 7 treningów i 29 ćwiczeń zamiast 6 i około 20, a przy krokach 3–8 to, co naprawdę przeszło próbę na telefonie (`docs/decyzje.md`, 2026-12-29). W `README.md` adres opublikowanej strony.
 4. **Szablon „4 treningi” (6).** (zrobione 2026-12-29) W czwartek „Całe ciało z hantlami” zamiast „Core 20”. Powód: klatka i przysiady są dziś raz w tygodniu, a WHO zaleca co najmniej 2 dni na każdą główną partię; z tego samego powodu zmieniono szablon „3 treningi”. Zapisane tygodnie zostają, jakie były.
-5. **Sygnał startu serii na czas (11).** Ten sam dźwięk i wibracja, gdy kończy się „Przygotuj się” (`src/TrybTreningu.svelte`). Powód: w desce patrzy się w podłogę.
+5. **Sygnał startu serii na czas (11).** (zrobione 2026-12-29) Ten sam dźwięk i wibracja, gdy kończy się „Przygotuj się” (`src/TrybTreningu.svelte`). Powód: w desce patrzy się w podłogę.
 
 ## Kroki z decyzją po drodze
 

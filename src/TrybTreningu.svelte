@@ -39,7 +39,7 @@
       teraz = Date.now();
       const nowy = uplynelo(p, teraz);
       if (nowy === p) return;
-      if (dzwiek && p.faza !== 'przygotowanie') sygnal();
+      if (dzwiek) sygnal();
       onzmiana(nowy);
     }, 200);
     return () => clearInterval(zegar);

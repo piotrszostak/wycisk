@@ -21,7 +21,7 @@ Aplikacja prowadzi przez trening w domu: mówi, co teraz ćwiczyć, odlicza prze
 - Ćwiczenie na powtórzenia: duży środkowy przycisk to „Zrobione” (✓). Kończy serię i sam włącza przerwę. *Odrzucone:* osobny przycisk pod pauzą.
 - Ćwiczenie na czas: seria kończy się sama, a środkowy przycisk to pauza.
 - Stuknięcie w ciężar otwiera −/+. Następnym razem ćwiczenie startuje od ostatniej wartości. *Odrzucone:* −/+ zawsze na ekranie; poprawianie dopiero w Podsumowaniu.
-- Koniec przerwy: dźwięk i wibracja, z wyłącznikiem. Ekran nie gaśnie przez cały trening.
+- Koniec przerwy oraz początek i koniec serii na czas: dźwięk i wibracja, z wyłącznikiem. Ekran nie gaśnie przez cały trening.
 - Każda seria zapisuje się od razu. Przerwany trening czeka, a Start pokazuje „Wróć do treningu”. X pyta: wróć, zakończ i zapisz albo odrzuć.
 
 ### Ćwiczenia i treningi

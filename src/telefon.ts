@@ -1,7 +1,7 @@
 // W treści aplikacji, bo dźwięk z osobnego pliku nie zawsze gra bez internetu (Safari pobiera go w częściach).
 import ksylofon from './zasoby/ksylofon.mp3?inline';
 
-/** Dźwięk i wibracja na koniec przerwy albo serii na czas. */
+/** Dźwięk i wibracja na koniec każdego odliczania: przerwy, przygotowania i serii na czas. */
 export function sygnal() {
   const dzwiek = new Audio(ksylofon);
   // Przeglądarka może odmówić dźwięku (np. bez wcześniejszego dotknięcia strony); trening idzie dalej.
