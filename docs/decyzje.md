@@ -160,7 +160,7 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 
 ## 2026-12-29 – Ocena projektu
 
-- **Przyjęte wszystkie poprawki z oceny**, na razie tylko zapisane: [plan poprawek](plany/poprawki-po-ocenie.md). Wygląd szczegółów sesji, ostatniego wyniku i rozgrzewki oraz biblioteka do testów klikania czekają na osobny wybór.
-- **Szablon „4 treningi” do zmiany:** w czwartek „Całe ciało z hantlami” zamiast „Core 20”. Zastępuje „bez zmian” z „Plany porównane ze źródłami”. Powód: klatka i przysiady są w nim raz w tygodniu, a WHO zaleca co najmniej 2 dni.
+- **Przyjęte wszystkie poprawki z oceny**, stan w planie: [plan poprawek](plany/poprawki-po-ocenie.md). Wygląd szczegółów sesji, ostatniego wyniku i rozgrzewki oraz biblioteka do testów klikania czekają na osobny wybór.
+- **Szablon „4 treningi” zmieniony:** w czwartek „Całe ciało z hantlami” zamiast „Core 20”. Zastępuje „bez zmian” z „Plany porównane ze źródłami”. Powód: klatka i przysiady są w nim raz w tygodniu, a WHO zaleca co najmniej 2 dni.
 - **Gotowe aplikacje sprawdzone pierwszy raz** (opisy autorów, bez instalowania): [openGym](https://github.com/DuarteSantos8/openGym) (AGPL-3.0, 1.4.7 z 2026-12-13, po polsku, bez konta, reguły zwiększania ciężaru, przerwa w powiadomieniach; animacje nie są otwarte, plik ok. 315 MB), [LiftLog](https://github.com/LiamMorrow/LiftLog) (AGPL-3.0, 4.28.0 z 2026-12-28, po polsku, przerwa rusza sama), [Kalimory](https://github.com/WildeBeast2521/kalimory) (GPL-3.0, 1.6.0 z 2026-12-26, bez polskiego), [Flex](https://github.com/brandonp2412/Flex) (MIT, 2.2.54 z 2026-12-23, po polsku). Pominięte: wger (wymaga konta), Liftosaur (płatne powiadomienie o przerwie), Feeel (ostatnie wydanie z 2022 r.).
 - **Rekomendacja agenta:** zostać przy wycisku, a przed wersją na Androida wypróbować openGym. (użytkownik nie odniósł się do niej osobno)

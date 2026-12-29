@@ -164,7 +164,7 @@ test('gotowe szablony mają 3 i 4 istniejące treningi', () => {
   );
   expect(uklad).toEqual([
     ['Całe ciało z hantlami', '-', 'Całe ciało z hantlami', '-', 'Całe ciało z hantlami', '-', '-'],
-    ['Nogi i pośladki', 'Góra – push', '-', 'Core 20', '-', 'Plecy z gumą', '-'],
+    ['Nogi i pośladki', 'Góra – push', '-', 'Całe ciało z hantlami', '-', 'Plecy z gumą', '-'],
   ]);
 });
 

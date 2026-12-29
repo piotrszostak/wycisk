@@ -43,7 +43,7 @@ export const GOTOWE_SZABLONY: readonly Szablon[] = [
       naDzien('nogi-i-posladki'),
       naDzien('gora-push'),
       null,
-      naDzien('core-20'),
+      naDzien('cale-cialo-z-hantlami'),
       null,
       naDzien('plecy-z-guma'),
       null,
