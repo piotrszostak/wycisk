@@ -243,7 +243,7 @@
           {#if pobrano}
             Otwórz pobrany plik, a telefon doda trening do kalendarza.
           {:else if p.godzina}
-            Kalendarz przypomni 15 minut wcześniej.
+            Przypomnienie: 15 minut wcześniej albo domyślne Twojego kalendarza.
           {:else}
             Ustaw godzinę, żeby dodać do kalendarza.
           {/if}

@@ -41,6 +41,7 @@
   let { treningi, wlasne, blad, onnowy, oncwiczenie, onusuncwiczenie }: Props = $props();
 
   let edytowane = $state.raw<WlasneCwiczenie | null>(null);
+  let listaCwiczen = $state.raw<Cwiczenia>();
 
   const pasujace = $derived(przefiltruj(treningi, FILTRY_TRENINGOW, wybrane));
 </script>
@@ -101,7 +102,14 @@
     <p class="pusto przygaszony">Brak treningów dla tych filtrów.</p>
   {/if}
 {:else}
-  <Cwiczenia {treningi} {wlasne} {blad} onzmien={(c) => (edytowane = c)} onusun={onusuncwiczenie} />
+  <Cwiczenia
+    bind:this={listaCwiczen}
+    {treningi}
+    {wlasne}
+    {blad}
+    onzmien={(c) => (edytowane = c)}
+    onusun={onusuncwiczenie}
+  />
 {/if}
 
 {#if edytowane}
@@ -109,7 +117,10 @@
     cwiczenie={edytowane}
     {blad}
     onzapisz={(c) => {
-      if (oncwiczenie(c)) edytowane = null;
+      const nowe = !wlasne.some((w) => w.id === c.id);
+      if (!oncwiczenie(c)) return;
+      edytowane = null;
+      if (nowe) void listaCwiczen?.pokazOstatnie();
     }}
     onwroc={() => (edytowane = null)}
   />

@@ -152,3 +152,8 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Własne ćwiczenie** pokazuje w oknie tylko wskazówkę użytkownika. Format zapisu bez zmian: komentarze są w `src/komentarze.ts`, poza treścią treningu.
 - **Źródła techniki** (treść własnymi słowami): biblioteka ćwiczeń [ACE](https://www.acefitness.org/resources/everyone/exercise-library/) dla przysiadu, pompek, deski, mostu, wykroku w bok, martwego ciągu, unoszenia bokiem i ptaka-psa; [NHS](https://www.nhs.uk/live-well/exercise/strength-exercises/) dla wspięć na palce. Dla pozostałych (martwy robak, wykroki w przód i w tył, sumo, krzesełko, gumy, wyciskania, triceps, brzuszki, unoszenie nóg i tułowia, wspinaczka) tylko blogi i strony treningowe, czyli słabsze źródła. Łatwiejsze i trudniejsze wersje to częściowo wiedza agenta.
 - **Założenia agenta:** znakiem „da się stuknąć” jest strzałka z listy ćwiczeń, a nie „(i)” ze szkicu, bo ta ikona już jest w aplikacji; „Zamknij” stoi zawsze na dole okna; przy własnym ćwiczeniu wskazówka w Trybie treningu nie otwiera okna; dwie wskazówki przy gumie skrócone, żeby ze strzałką mieściły się w jednym wierszu na ekranie 360 px.
+
+## 2026-12-29 – Próba na telefonie (Brave, Android 17)
+
+- **Nowe własne ćwiczenie** po dodaniu przewija listę do siebie, w Kreatorze i w Bibliotece. Powód: trafiało na koniec listy, pod przyklejone przyciski. W Bibliotece czyści też filtry. (założenie)
+- **Napis o przypomnieniu:** „Przypomnienie: 15 minut wcześniej albo domyślne Twojego kalendarza”. Powód: Kalendarz Google pominął 15 minut z pliku `.ics` i pokazał własne „1 hour before”; plik zostaje bez zmian. (napis: założenie)

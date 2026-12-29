@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { cwiczeniaZTreningow, FILTRY_CWICZEN, przefiltruj, type Wybrane } from './biblioteka';
   import Filtry from './Filtry.svelte';
   import FormularzCwiczenia from './FormularzCwiczenia.svelte';
@@ -23,6 +24,7 @@
   /** Id w kolejności zaznaczania: w tej samej trafią do treningu. */
   let zaznaczone = $state.raw<string[]>([]);
   let nowe = $state.raw<WlasneCwiczenie | null>(null);
+  let lista = $state.raw<HTMLUListElement>();
 
   const dostepne = $derived(
     cwiczeniaZTreningow([], wlasne).filter((c) => !trening.cwiczenia.some((t) => t.id === c.id)),
@@ -33,12 +35,15 @@
     zaznaczone = zaznaczone.includes(id) ? zaznaczone.filter((z) => z !== id) : [...zaznaczone, id];
   }
 
-  function zapisane(c: WlasneCwiczenie) {
+  async function zapisane(c: WlasneCwiczenie) {
     if (!oncwiczenie(c)) return;
     nowe = null;
-    // Bez filtrów, żeby nowe ćwiczenie było od razu widać.
+    // Bez filtrów i z przewinięciem, żeby nowe ćwiczenie było od razu widać: trafia na koniec
+    // listy, pod przyklejone przyciski.
     wybrane = {};
     zaznaczone = [...zaznaczone, c.id];
+    await tick();
+    lista?.lastElementChild?.scrollIntoView({ block: 'center' });
   }
 </script>
 
@@ -56,7 +61,7 @@
 />
 
 {#if pasujace.length > 0}
-  <ul class="karta lista">
+  <ul class="karta lista" bind:this={lista}>
     {#each pasujace as c (c.id)}
       {const zaznaczony = $derived(zaznaczone.includes(c.id))}
       <li>

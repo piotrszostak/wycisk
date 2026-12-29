@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+  import { tick } from 'svelte';
   import { cwiczeniaZTreningow, FILTRY_CWICZEN, przefiltruj } from './biblioteka';
   import Filtry from './Filtry.svelte';
   import Ikona from './Ikona.svelte';
@@ -32,6 +33,15 @@
   const otwarte = $derived(wszystkie.find((c) => c.id === otwarteId));
   const wlasneOtwarte = $derived(wlasne.find((c) => c.id === otwarteId));
 
+  let lista = $state.raw<HTMLUListElement>();
+
+  /** Nowe ćwiczenie trafia na koniec długiej listy; bez tego nie widać, że się dodało. */
+  export async function pokazOstatnie() {
+    wybrane = {};
+    await tick();
+    lista?.lastElementChild?.scrollIntoView({ block: 'center' });
+  }
+
   function zamknij() {
     otwarteId = null;
     usuwanie = false;
@@ -46,7 +56,7 @@
 />
 
 {#if pasujace.length > 0}
-  <ul class="karta lista">
+  <ul class="karta lista" bind:this={lista}>
     {#each pasujace as c (c.id)}
       <li>
         <button class="wiersz-cwiczenia" aria-haspopup="dialog" onclick={() => (otwarteId = c.id)}>
