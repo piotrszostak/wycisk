@@ -1,14 +1,16 @@
 <script lang="ts">
   type Props = {
     nazwa: string;
+    /** Pełniejsza nazwa dla czytnika, gdy takich rzędów jest na ekranie kilka. */
+    etykieta?: string;
     opcje: readonly string[];
     wybrana: string | undefined;
     onwybor: (opcja: string) => void;
   };
-  let { nazwa, opcje, wybrana, onwybor }: Props = $props();
+  let { nazwa, etykieta = nazwa, opcje, wybrana, onwybor }: Props = $props();
 </script>
 
-<div class="rzad" role="group" aria-label={nazwa}>
+<div class="rzad" role="group" aria-label={etykieta}>
   <div class="nazwa przygaszony" aria-hidden="true">{nazwa}</div>
   <div class="opcje">
     {#each opcje as o (o)}

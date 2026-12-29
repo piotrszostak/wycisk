@@ -172,6 +172,14 @@ function zapiszSerie(p: Przebieg, ile: number, teraz: number): Przebieg {
   return odliczaj(nastepna, 'przerwa', p.trening.przerwa * 1000, teraz);
 }
 
+/** Podmienia zrobione serie jednego ćwiczenia, zanim trening trafi do Historii. */
+export function poprawWykonane(p: Przebieg, cwiczenieId: string, serie: Seria[]): Przebieg {
+  const wykonane = p.wykonane.map((stare, i) =>
+    element(p.trening.cwiczenia, i).id === cwiczenieId ? serie : stare,
+  );
+  return { ...p, wykonane };
+}
+
 /** Następna faza, gdy odliczanie się skończyło. Rusza od teraz, a nie od chwili końca odliczania:
     inaczej po długim czasie w tle zaliczyłaby się seria, której nikt nie zrobił. */
 export function uplynelo(p: Przebieg, teraz: number): Przebieg {

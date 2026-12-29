@@ -1,28 +1,48 @@
 <script lang="ts">
+  import Ikona from './Ikona.svelte';
   import { ciezar, guma, wynikSerii } from './teksty';
   import type { Sesja } from './zapis';
 
-  let { cwiczenia }: Pick<Sesja, 'cwiczenia'> = $props();
+  type Wynik = Sesja['cwiczenia'][number];
+  type Props = { cwiczenia: readonly Wynik[]; onpopraw: (cwiczenieId: string) => void };
+  let { cwiczenia, onpopraw }: Props = $props();
+
+  function sprzet({ hantle, serie }: Wynik): string[] {
+    const kilogramy = serie.flatMap((s) => s.kg ?? []);
+    const opory = serie.flatMap((s) => s.opor ?? []);
+    return [
+      ...(kilogramy.length > 0 ? [ciezar(hantle, kilogramy)] : []),
+      ...(opory.length > 0 ? [guma(opory)] : []),
+    ];
+  }
 </script>
+
+{#snippet nazwa(c: Wynik)}
+  <div class="nazwa">
+    {c.nazwa}
+    {#each sprzet(c) as s (s)}<div class="podpis przygaszony">{s}</div>{/each}
+  </div>
+{/snippet}
 
 <ul class="lista">
   {#each cwiczenia as c (c.cwiczenieId)}
     <li>
-      {const kilogramy = $derived(c.serie.flatMap((s) => s.kg ?? []))}
-      {const opory = $derived(c.serie.flatMap((s) => s.opor ?? []))}
-      <div>
-        {c.nazwa}
-        {#if kilogramy.length > 0}
-          <div class="podpis przygaszony">{ciezar(c.hantle, kilogramy)}</div>
-        {/if}
-        {#if opory.length > 0}
-          <div class="podpis przygaszony">{guma(opory)}</div>
-        {/if}
-      </div>
       {#if c.serie.length > 0}
-        <span class="wynik">{wynikSerii(c)}</span>
+        <button
+          class="wiersz-cwiczenia"
+          aria-haspopup="dialog"
+          aria-label="{[c.nazwa, ...sprzet(c), wynikSerii(c)].join(', ')}, popraw"
+          onclick={() => onpopraw(c.cwiczenieId)}
+        >
+          {@render nazwa(c)}
+          <span class="wynik">{wynikSerii(c)}</span>
+          <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
+        </button>
       {:else}
-        <span class="przygaszony">pominięte</span>
+        <div class="pominiete">
+          {@render nazwa(c)}
+          <span class="przygaszony">pominięte</span>
+        </div>
       {/if}
     </li>
   {/each}
@@ -30,10 +50,21 @@
 
 <style>
   li {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--odstep-m);
     font-size: 14px;
+  }
+
+  .wiersz-cwiczenia {
+    min-height: 44px;
+  }
+
+  .pominiete {
+    display: flex;
+    gap: var(--odstep-m);
+  }
+
+  .nazwa {
+    flex: 1;
+    min-width: 0;
   }
 
   .podpis {

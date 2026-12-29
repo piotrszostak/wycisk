@@ -276,7 +276,7 @@ test('okno sesji pokazuje serie, ciężar, pominięte ćwiczenie i notatkę', ()
     ],
   };
   const html = render(OknoSesji, {
-    props: { sesja, blad: null, onusun: () => true, onwroc: () => {} },
+    props: { sesja, blad: null, onusun: () => true, onpopraw: () => true, onwroc: () => {} },
   }).body;
   expect(html).toContain('niedziela · 27 grudnia');
   expect(html).toContain('14 min · 2 serie · trudność 6/10');
@@ -293,7 +293,7 @@ test('Podsumowanie treningu przerwanego po jednej serii', () => {
     start + 65_000,
   );
   const html = render(Podsumowanie, {
-    props: { przebieg: p, blad: null, onzapisz: () => {}, onodrzuc: () => {} },
+    props: { przebieg: p, blad: null, onzapisz: () => {}, onodrzuc: () => {}, onzmiana: () => {} },
   }).body;
   expect(html).toContain('1:05');
   expect(html).toContain('/15');
@@ -308,7 +308,7 @@ test('Podsumowanie treningu z hantlami pokazuje objętość', () => {
     start + 65_000,
   );
   const html = render(Podsumowanie, {
-    props: { przebieg: p, blad: null, onzapisz: () => {}, onodrzuc: () => {} },
+    props: { przebieg: p, blad: null, onzapisz: () => {}, onodrzuc: () => {}, onzmiana: () => {} },
   }).body;
   // Jedna seria przysiadu: 12 powtórzeń z dwoma hantlami po 2 kg.
   expect(html).toContain('Objętość');

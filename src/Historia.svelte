@@ -5,7 +5,7 @@
   import PostepCiezaru from './PostepCiezaru.svelte';
   import { dzien } from './teksty';
   import WykresTygodni from './WykresTygodni.svelte';
-  import type { Sesja } from './zapis';
+  import type { Seria, Sesja } from './zapis';
 
   type Props = {
     sesje: Sesja[];
@@ -17,12 +17,15 @@
     onwczytaj: (plik: File) => void;
     /** Zwraca false, gdy zapis się nie udał. */
     onusun: (sesja: Sesja) => boolean;
+    onpopraw: (sesja: Sesja, cwiczenieId: string, serie: Seria[]) => boolean;
   };
-  let { sesje, kopia, blad, bladKopii, bladZapisu, onzapisz, onwczytaj, onusun }: Props = $props();
+  let { sesje, kopia, blad, bladKopii, bladZapisu, onzapisz, onwczytaj, onusun, onpopraw }: Props =
+    $props();
 
   let wybor: HTMLInputElement;
   let dzis = $state(new Date());
-  let otwarta = $state.raw<Sesja | null>(null);
+  let otwartaOd = $state<string | null>(null);
+  const otwarta = $derived(sesje.find((s) => s.poczatek === otwartaOd));
 
   function wybrano() {
     const plik = wybor.files?.[0];
@@ -43,7 +46,7 @@
 {#if sesje.length > 0}
   <WykresTygodni {sesje} {dzis} />
   <PostepCiezaru {sesje} />
-  <ListaSesji {sesje} notatki onwybierz={(s) => (otwarta = s)} />
+  <ListaSesji {sesje} notatki onwybierz={(s) => (otwartaOd = s.poczatek)} />
 {:else if !blad}
   <div class="karta pusto">
     <p>Tu pojawi się Twój pierwszy trening.</p>
@@ -76,7 +79,13 @@
 <p class="wersja przygaszony">Wersja z {dzien(new Date(__ZBUDOWANO__))}</p>
 
 {#if otwarta}
-  <OknoSesji sesja={otwarta} blad={bladZapisu} {onusun} onwroc={() => (otwarta = null)} />
+  <OknoSesji
+    sesja={otwarta}
+    blad={bladZapisu}
+    {onusun}
+    {onpopraw}
+    onwroc={() => (otwartaOd = null)}
+  />
 {/if}
 
 <style>

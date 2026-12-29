@@ -366,3 +366,14 @@ Przy gotowym ćwiczeniu tylko serie, jak ustalono wcześniej; tu to, co doszło 
 
 - **„Po 3 tygodniach przerwy cele są niższe. Stopnie zostają.” nad listą ćwiczeń w Szczegółach**, do pierwszego zapisanego treningu. Wybór użytkownika. Powód: cel spadał bez słowa wyjaśnienia. _Odrzucone:_ dłuższy napis z powodem; brak napisu.
 - **Kiedy:** są zapisane sesje, od najnowszej minęło 21 dni i trening ma gotowe ćwiczenie. Karta stopnia nie pokaże się razem z napisem, bo wyniki sprzed przerwy się do niej nie liczą.
+
+## 2026-12-29 – Poprawianie zapisanej serii
+
+- **Okno „Popraw wynik” ze wszystkimi seriami naraz**, po stuknięciu ćwiczenia na Podsumowaniu albo w sesji z Historii. Wybór użytkownika. Powód: od razu widać, co się poprawia. Koszt: przy hantlach od około 4 serii okno się przewija. _Odrzucone:_ najpierw wybór serii, potem jeden licznik (jedno stuknięcie więcej, łatwiej poprawić nie tę serię).
+- **Reszta to założenia agenta:**
+  - Zmienia się dopiero po „Zapisz”, a „Anuluj” wraca bez zmian. Powód: zapisany wynik wpływa na cel i kartę stopnia.
+  - Powtórzenia co 1 (1–99), sekundy co 5 (1–300), ciężar i guma osobno w każdej serii.
+  - Dawny ciężar, którego nie da się złożyć (np. 5 kg), zostaje do wyboru w tej sesji.
+  - Serii nie da się dodać ani usunąć, a „pominięte” nie reaguje na stuknięcie.
+  - Poprawka nie cofa stopnia, na który użytkownik już się zgodził; zmienia tylko następny cel i pytanie.
+- **Zapis danych bez zmian.**

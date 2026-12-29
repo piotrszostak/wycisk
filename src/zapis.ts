@@ -138,3 +138,26 @@ export function usunSesje(pamiec: Pamiec, poczatek: string): Zapis {
   const { sesje } = wczytaj(pamiec);
   return zmienZapis(pamiec, { sesje: sesje.filter((s) => s.poczatek !== poczatek) });
 }
+
+/** Podmienia serie jednego ćwiczenia w zapisanej sesji. */
+export function poprawWynik(
+  pamiec: Pamiec,
+  poczatek: string,
+  cwiczenieId: string,
+  serie: Seria[],
+): Zapis {
+  const { sesje } = wczytaj(pamiec);
+  if (!sesje.some((s) => s.poczatek === poczatek)) throw new Error('tej sesji już nie ma');
+  return zmienZapis(pamiec, {
+    sesje: sesje.map((s) =>
+      s.poczatek === poczatek
+        ? {
+            ...s,
+            cwiczenia: s.cwiczenia.map((c) =>
+              c.cwiczenieId === cwiczenieId ? { ...c, serie } : c,
+            ),
+          }
+        : s,
+    ),
+  });
+}

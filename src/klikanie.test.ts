@@ -640,3 +640,102 @@ test('napis o przerwie znika po pierwszym zapisanym treningu', async () => {
   expect(naEkranie()).toContain('Start treningu');
   expect(naEkranie()).not.toContain(PO_PRZERWIE);
 });
+
+/** Napisy i przyciski wyboru w jednym rzędzie okna, np. „2 × 2 kg*”, gdzie * to wybrany. */
+const rzad = (etykieta: string) =>
+  [...(okno()?.querySelectorAll(`[aria-label="${etykieta}"] button`) ?? [])].map(
+    (p) => nazwa(p) + (p.getAttribute('aria-pressed') === 'true' ? '*' : ''),
+  );
+
+test('wynik w Historii da się poprawić, a „Anuluj” niczego nie zmienia', async () => {
+  const sesje = [
+    sesja('Nowsza', '2026-12-28T17:00:00.000Z'),
+    sesja('Starsza', '2026-12-26T17:00:00.000Z'),
+  ];
+  await otworz('#historia', { sesje });
+  await kliknij(
+    przyciski()
+      .map(nazwa)
+      .find((n) => n.includes('Nowsza')) ?? '',
+  );
+  await kliknij('Deska, 17 s, popraw');
+  expect(tytulOkna()).toBe('Popraw wynik');
+  await kliknij('Seria 1: więcej');
+  expect(okno()?.textContent).toContain('22 s');
+  await kliknij('Anuluj');
+  expect(tytulOkna()).toBe('Nowsza');
+  expect(naTelefonie().sesje).toEqual(sesje);
+
+  await kliknij('Deska, 17 s, popraw');
+  await kliknij('Seria 1: więcej');
+  await kliknij('Zapisz');
+  expect(tytulOkna()).toBe('Nowsza');
+  expect(okno()?.textContent).toContain('22 s');
+  expect(naTelefonie().sesje.map((s) => s.cwiczenia[0]?.serie)).toEqual([
+    [{ ile: 22, kg: null }],
+    [{ ile: 17, kg: null }],
+  ]);
+});
+
+test('ciężar poprawia się osobno w każdej serii, a dawny zostaje do wyboru', async () => {
+  const stara = sesja('Z hantlami', '2026-12-28T17:00:00.000Z');
+  const hantle: Sesja['cwiczenia'][number] = {
+    cwiczenieId: 'przysiad-z-hantlami',
+    nazwa: 'Przysiad z hantlami',
+    rodzaj: 'powtorzenia',
+    hantle: 2,
+    plan: { serie: 2, ile: 12 },
+    serie: [
+      { ile: 12, kg: 5 },
+      { ile: 10, kg: 5 },
+    ],
+  };
+  await otworz('#historia', { sesje: [{ ...stara, cwiczenia: [hantle] }] });
+  await kliknij(
+    przyciski()
+      .map(nazwa)
+      .find((n) => n.includes('Z hantlami')) ?? '',
+  );
+  await kliknij('Przysiad z hantlami, 2 × 5 kg, 12 · 10, popraw');
+  expect(rzad('Seria 2, ciężar')).toEqual(['2 × 2 kg', '2 × 5 kg*', '2 × 6 kg']);
+  document
+    .querySelector<HTMLButtonElement>('[aria-label="Seria 2, ciężar"] button:last-child')
+    ?.click();
+  await odswiez();
+  expect(rzad('Seria 1, ciężar')).toEqual(['2 × 2 kg', '2 × 5 kg*', '2 × 6 kg']);
+  expect(rzad('Seria 2, ciężar')).toEqual(['2 × 2 kg', '2 × 5 kg', '2 × 6 kg*']);
+  await kliknij('Zapisz');
+  expect(okno()?.textContent).toContain('2 × 5–6 kg');
+  expect(naTelefonie().sesje[0]?.cwiczenia[0]?.serie).toEqual([
+    { ile: 12, kg: 5 },
+    { ile: 10, kg: 6 },
+  ]);
+});
+
+test('poprawka na Podsumowaniu przetrwa zamknięcie aplikacji i trafia do sesji', async () => {
+  await doTreningu();
+  await calaSeria();
+  await kliknij('Zakończ trening');
+  await kliknij('Zakończ i zapisz');
+  await kliknij('Deska na kolanach, 20 s, popraw');
+  await kliknij('Seria 1: mniej');
+  await kliknij('Zapisz');
+  expect(okno()).toBeNull();
+  expect(naTelefonie().wToku).toMatchObject({ wykonane: [[{ ile: 15 }]], zakonczony: true });
+  await kliknij('Zapisz sesję');
+  expect(naTelefonie().sesje[0]?.cwiczenia[0]?.serie).toEqual([{ ile: 15, kg: null }]);
+});
+
+test('gdy poprawka się nie zapisze, okno zostaje z błędem', async () => {
+  await otworz('#historia', { sesje: [sesja('Nowsza', '2026-12-28T17:00:00.000Z')] });
+  await kliknij(
+    przyciski()
+      .map(nazwa)
+      .find((n) => n.includes('Nowsza')) ?? '',
+  );
+  await kliknij('Deska, 17 s, popraw');
+  localStorage.setItem(KLUCZ, JSON.stringify(PUSTY_ZAPIS));
+  await kliknij('Zapisz');
+  expect(tytulOkna()).toBe('Popraw wynik');
+  expect(okno()?.textContent).toContain('Nie udało się zapisać poprawki: tej sesji już nie ma');
+});

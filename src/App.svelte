@@ -54,6 +54,7 @@
   import WyborCwiczen from './WyborCwiczen.svelte';
   import {
     dopiszSesje,
+    poprawWynik,
     PUSTY_ZAPIS,
     usunSesje,
     wczytaj,
@@ -405,6 +406,8 @@
       onwczytaj={wybranoKopie}
       {bladZapisu}
       onusun={(s) => utrwal('zmiany', () => usunSesje(localStorage, s.poczatek))}
+      onpopraw={(s, id, serie) =>
+        utrwal('poprawki', () => poprawWynik(localStorage, s.poczatek, id, serie))}
     />
   {:else if wybrany && ekran === 'szczegoly'}
     <Szczegoly
@@ -474,6 +477,7 @@
       blad={bladZapisu}
       onzapisz={zapisz}
       onodrzuc={() => (pytanie = true)}
+      onzmiana={zmianaPrzebiegu}
     />
   {/if}
 </main>

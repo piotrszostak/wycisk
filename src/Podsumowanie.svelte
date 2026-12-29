@@ -1,6 +1,7 @@
 <script lang="ts">
+  import OknoPoprawki from './OknoPoprawki.svelte';
   import { objetosc } from './postepy';
-  import { sesjaZPrzebiegu, type Przebieg } from './przebieg';
+  import { poprawWykonane, sesjaZPrzebiegu, type Przebieg } from './przebieg';
   import { czas, godzina, serieSesji } from './teksty';
   import { liczbaSerii } from './treningi';
   import WynikiCwiczen from './WynikiCwiczen.svelte';
@@ -11,8 +12,9 @@
     blad: string | null;
     onzapisz: (sesja: Sesja) => void;
     onodrzuc: () => void;
+    onzmiana: (p: Przebieg) => void;
   };
-  let { przebieg, blad, onzapisz, onodrzuc }: Props = $props();
+  let { przebieg, blad, onzapisz, onodrzuc, onzmiana }: Props = $props();
 
   const SKALA = [
     'bardzo lekko',
@@ -30,6 +32,8 @@
   let trudnosc = $state<number | null>(null);
   let notatka = $state('');
   const sesja = $derived(sesjaZPrzebiegu(przebieg, trudnosc, notatka));
+  let poprawianeId = $state<string | null>(null);
+  const poprawiane = $derived(sesja.cwiczenia.find((c) => c.cwiczenieId === poprawianeId));
   const kilogramyRazem = $derived(objetosc(sesja));
 </script>
 
@@ -60,7 +64,9 @@
   {/if}
 </div>
 
-<div class="kafelek wyniki"><WynikiCwiczen cwiczenia={sesja.cwiczenia} /></div>
+<div class="kafelek wyniki">
+  <WynikiCwiczen cwiczenia={sesja.cwiczenia} onpopraw={(id) => (poprawianeId = id)} />
+</div>
 
 <fieldset class="kafelek">
   <legend class="tylko-czytnik">Odczucie trudności od 1 do 10 (opcjonalnie)</legend>
@@ -102,6 +108,17 @@
     Zapisz sesję
   </button>
 </div>
+
+{#if poprawiane}
+  <OknoPoprawki
+    cwiczenie={poprawiane}
+    onzapisz={(serie) => {
+      onzmiana(poprawWykonane(przebieg, poprawiane.cwiczenieId, serie));
+      poprawianeId = null;
+    }}
+    onwroc={() => (poprawianeId = null)}
+  />
+{/if}
 
 <style>
   header {
