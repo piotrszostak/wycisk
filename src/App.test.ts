@@ -2,10 +2,13 @@ import { render } from 'svelte/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
 import Cwiczenia from './Cwiczenia.svelte';
+import KartaRozgrzewki from './KartaRozgrzewki.svelte';
 import OknoCwiczenia from './OknoCwiczenia.svelte';
 import OknoSesji from './OknoSesji.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
+import { przedTreningiem, zacznijRozgrzewke } from './rozgrzewka';
+import RuchRozgrzewki from './RuchRozgrzewki.svelte';
 import TrybTreningu from './TrybTreningu.svelte';
 import { CALE_CIALO_15, NOGI_I_POSLADKI, TRENINGI } from './treningi';
 import { dopiszSesje, KLUCZ, PUSTY_ZAPIS, zmienZapis, type Sesja } from './zapis';
@@ -349,4 +352,42 @@ test('Tryb treningu pokazuje ostatni wynik ćwiczenia na czas w sekundach', () =
     },
   }).body;
   expect(html).toContain('Seria 1 z 3, ostatnio 22 s');
+});
+
+test('karta rozgrzewki pokazuje pięć ruchów z czasem i da się pominąć', () => {
+  const html = render(KartaRozgrzewki, {
+    props: { onzacznij: () => {}, onpomin: () => {}, onwyjdz: () => {} },
+  }).body;
+  expect(html).toContain('Przed treningiem · 6 min');
+  expect(html.match(/<li/g)).toHaveLength(5);
+  expect(html).toContain('3:00');
+  expect(html).toContain('Zacznij rozgrzewkę');
+  expect(html).toContain('Pomiń');
+});
+
+test('ruch rozgrzewki zapowiada następny, a ostatni pierwsze ćwiczenie treningu', () => {
+  const start = Date.UTC(2026, 11, 29, 17, 0, 0);
+  vi.useFakeTimers({ now: start });
+  const ruch = (numer: number) =>
+    render(RuchRozgrzewki, {
+      props: {
+        rozgrzewka: {
+          ...zacznijRozgrzewke(przedTreningiem(CALE_CIALO_15, start), start),
+          ruch: numer,
+        },
+        numer,
+        dzwiek: true,
+        onzmiana: () => {},
+        ondzwiek: () => {},
+        onwyjdz: () => {},
+      },
+    }).body;
+  const pierwszy = ruch(0);
+  expect(pierwszy).toContain('Ruch 1 z 5');
+  expect(pierwszy).toContain('3:00');
+  expect(pierwszy).toContain('Pięty w przód');
+  expect(pierwszy).not.toContain('Potem trening');
+  const ostatni = ruch(4);
+  expect(ostatni).toContain('Potem trening');
+  expect(ostatni).toContain('3 × 10');
 });

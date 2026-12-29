@@ -208,3 +208,26 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
   ```
 
 - **Założenia agenta:** „ostatnio” to najnowsza sesja, w której to ćwiczenie ma zrobioną serię, także z innego treningu. Gdy tej serii wtedy nie było albo ćwiczenie jest nowe, napisu nie ma. Ciężaru napis nie podaje, bo ćwiczenie i tak startuje od ostatniego. Format zapisu bez zmian.
+
+## 2026-12-29 – Rozgrzewka
+
+- **Prowadzi ruch po ruchu, z odliczaniem i ludzikiem.** Powód: nie trzeba pamiętać listy ani patrzeć na zegar. *Odrzucone:* lista z jednym zegarem; sama lista.
+- **Pełny zestaw NHS, 6 minut, taki sam przed każdym treningiem.** Źródło: [NHS](https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/), przejrzane 2026-06-24. Aplikacja nie obiecuje mniej kontuzji, bo dowody są słabe. *Odrzucone:* skrót do 3 minut (mniej, niż zaleca źródło); zestaw dobrany do treningu (bez źródła).
+- **Za każdym razem przed nowym treningiem, „Pomiń” jednym stuknięciem.** Powrót do przerwanego treningu jej nie pokazuje. *Odrzucone:* wyłącznik na stałe (zmiana zapisu danych); osobny przycisk na Szczegółach.
+- **Najpierw karta z listą**, potem ekran ruchu jak seria na czas. Koszt: jedno stuknięcie więcej, gdy się ją robi. *Odrzucone:* start od razu z ruchem; lista, która się odhacza (mały ludzik).
+
+  ```
+  (X)                         (X)    RUCH 1 Z 5    (♪)
+  Przed treningiem · 6 min           Rozgrzewka
+  Rozgrzewka                  ━━━━ ──── ──── ──── ────
+  Marsz w miejscu     3:00    [    ludzik w ruchu    ]
+  Pięty w przód       1:00    Marsz w miejscu
+  Unoszenie kolan     0:30    machaj rękami w rytm…
+  Krążenia barków     1:00          ( 2:41 )
+  Płytkie ugięcia     0:30            (II)
+  [ Zacznij rozgrzewkę ]      Pomiń ruch  Pomiń rozgrzewkę
+  [       Pomiń        ]      Następne: Pięty w przód
+  ```
+
+- **Czas treningu liczy się od pierwszej serii.** Powód: sesje da się porównać ze starymi, format zapisu bez zmian. *Odrzucone:* razem z rozgrzewką.
+- **Założenia agenta:** dla barków i ugięć NHS podaje tylko powtórzenia, więc ich czas (1:00 i 0:30) jest dobrany do 6 minut; odświeżenie strony kończy rozgrzewkę; szacowany czas na Szczegółach jej nie obejmuje; „Pomiń” na karcie nie działa przez 0,6 s, bo leży tam, gdzie „Start treningu”.

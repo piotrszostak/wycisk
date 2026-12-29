@@ -133,6 +133,56 @@ function odbij({ biodro, bark, dlonie, stopy }: Poza): Poza {
   };
 }
 
+const STOI_ROWNO: Poza = { ...NA_BACZNOSC, stopy: oba([100, 180]) };
+const MARSZ: Poza = {
+  ...NA_BACZNOSC,
+  dlonie: [
+    [80, 98],
+    [128, 88],
+  ],
+  stopy: [
+    [112, 150],
+    [100, 180],
+  ],
+};
+const PIETA_W_PRZOD: Poza = {
+  ...NA_BACZNOSC,
+  biodro: [96, 104],
+  bark: [96, 52],
+  stopy: [
+    [136, 178],
+    [94, 180],
+  ],
+  palce: [
+    [143, 170],
+    [104, 180],
+  ],
+};
+const KOLANO_W_GORE: Poza = {
+  ...NA_BACZNOSC,
+  dlonie: [
+    [92, 104],
+    [134, 97],
+  ],
+  stopy: [
+    [118, 142],
+    [100, 180],
+  ],
+};
+const BARKI = { biodro: [100, 102], glowa: [100, 26] } as const;
+
+/** Ruch raz jedną, raz drugą stroną, w widoku z boku. */
+function naZmiane(srodek: Poza, poza: Poza): readonly Poza[] {
+  const zamien = ([a, b]: Para): Para => [b, a];
+  const druga = {
+    ...poza,
+    dlonie: zamien(poza.dlonie),
+    stopy: zamien(poza.stopy),
+    ...(poza.palce && { palce: zamien(poza.palce) }),
+  };
+  return [srodek, poza, srodek, druga];
+}
+
 const POZY_WYKROKU_W_TYL: readonly Poza[] = [
   STOI_Z_HANTLAMI,
   {
@@ -621,6 +671,42 @@ export const LUDZIKI: Record<string, Ludzik> = {
     pozy: [
       { biodro: [76, 140], bark: [76, 85], dlonie: oba([102, 132]), stopy: oba([116, 180]) },
       { biodro: [76, 140], bark: [76, 88], dlonie: oba([102, 134]), stopy: oba([116, 180]) },
+    ],
+  },
+  'rozgrzewka-marsz': { stoi: true, pozy: naZmiane(STOI_ROWNO, MARSZ) },
+  'rozgrzewka-piety': { stoi: true, pozy: naZmiane(STOI_ROWNO, PIETA_W_PRZOD) },
+  'rozgrzewka-kolana': { stoi: true, pozy: naZmiane(STOI_ROWNO, KOLANO_W_GORE) },
+  // Barki zataczają koło, a głowa zostaje w miejscu.
+  'rozgrzewka-barki': {
+    stoi: true,
+    pozy: [
+      { ...BARKI, bark: [92, 51], dlonie: oba([94, 105]), stopy: oba([100, 180]) },
+      {
+        ...BARKI,
+        bark: [100, 43],
+        dlonie: oba([102, 97]),
+        stopy: [
+          [108, 162],
+          [100, 180],
+        ],
+      },
+      { ...BARKI, bark: [108, 51], dlonie: oba([110, 105]), stopy: oba([100, 180]) },
+      {
+        ...BARKI,
+        bark: [100, 57],
+        dlonie: oba([102, 111]),
+        stopy: [
+          [100, 180],
+          [108, 162],
+        ],
+      },
+    ],
+  },
+  'rozgrzewka-ugiecia': {
+    stoi: true,
+    pozy: [
+      { biodro: [100, 102], bark: [100, 50], dlonie: oba([154, 54]), stopy: oba([100, 180]) },
+      { biodro: [93, 112], bark: [102, 60], dlonie: oba([156, 64]), stopy: oba([100, 180]) },
     ],
   },
 };

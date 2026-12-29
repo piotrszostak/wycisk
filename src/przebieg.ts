@@ -135,7 +135,7 @@ export function zmienGume(p: Przebieg, opor: Opor): Przebieg {
   return { ...p, gumy: p.gumy.map((g, i) => (i === p.cwiczenie ? opor : g)) };
 }
 
-function podwojneStukniecie(p: Przebieg, teraz: number): boolean {
+export function podwojneStukniecie(p: Pick<Przebieg, 'fazaOd'>, teraz: number): boolean {
   // Ujemna różnica znaczy, że telefon cofnął zegar: wtedy przycisk ma działać.
   const minelo = teraz - p.fazaOd;
   return minelo >= 0 && minelo < PODWOJNE_STUKNIECIE;
@@ -171,7 +171,7 @@ function nastepnaFaza(p: Przebieg, teraz: number): Przebieg {
     : poPrzerwie(p, teraz);
 }
 
-export function zostalo(p: Przebieg, teraz: number): number {
+export function zostalo(p: Pick<Przebieg, 'doKiedy' | 'pauza'>, teraz: number): number {
   return p.pauza ?? Math.max(0, (p.doKiedy ?? 0) - teraz);
 }
 

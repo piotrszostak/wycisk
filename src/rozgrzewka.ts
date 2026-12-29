@@ -1,0 +1,93 @@
+import { element } from './lista';
+import { podwojneStukniecie, zostalo } from './przebieg';
+import type { Trening } from './treningi';
+
+export type Ruch = { id: string; nazwa: string; wskazowka: string; sekundy: number };
+
+/** Zestaw NHS, co najmniej 6 minut: https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/
+    Dla barków i ugięć NHS podaje tylko powtórzenia; ich czas jest dobrany tak, żeby spokojnie się zmieściły. */
+export const RUCHY: readonly Ruch[] = [
+  {
+    id: 'rozgrzewka-marsz',
+    nazwa: 'Marsz w miejscu',
+    wskazowka: 'machaj rękami w rytm kroków',
+    sekundy: 180,
+  },
+  {
+    id: 'rozgrzewka-piety',
+    nazwa: 'Pięty w przód',
+    wskazowka: 'na zmianę, palce stopy w górę',
+    sekundy: 60,
+  },
+  {
+    id: 'rozgrzewka-kolana',
+    nazwa: 'Unoszenie kolan',
+    wskazowka: 'kolano do przeciwnej dłoni',
+    sekundy: 30,
+  },
+  {
+    id: 'rozgrzewka-barki',
+    nazwa: 'Krążenia barków',
+    wskazowka: '5 razy w przód, 5 w tył, w marszu',
+    sekundy: 60,
+  },
+  {
+    id: 'rozgrzewka-ugiecia',
+    nazwa: 'Płytkie ugięcia',
+    wskazowka: '10 razy, najwyżej 10 cm w dół',
+    sekundy: 30,
+  },
+];
+
+/** Rozgrzewka przed treningiem, który jeszcze się nie zaczął; nie trafia do zapisu. */
+export type Rozgrzewka = {
+  trening: Trening;
+  /** Numer ruchu od zera; puste, gdy widać dopiero kartę z listą. */
+  ruch: number | null;
+  /** Te same pola co w Przebiegu. */
+  fazaOd: number;
+  doKiedy: number | null;
+  pauza: number | null;
+};
+
+export function przedTreningiem(trening: Trening, teraz: number): Rozgrzewka {
+  return { trening, ruch: null, fazaOd: teraz, doKiedy: null, pauza: null };
+}
+
+function ustawRuch(r: Rozgrzewka, ruch: number, teraz: number): Rozgrzewka {
+  const doKiedy = teraz + element(RUCHY, ruch).sekundy * 1000;
+  return { ...r, ruch, fazaOd: teraz, doKiedy, pauza: null };
+}
+
+export function zacznijRozgrzewke(r: Rozgrzewka, teraz: number): Rozgrzewka {
+  return ustawRuch(r, 0, teraz);
+}
+
+/** „Pomiń” na karcie leży tam, gdzie „Start treningu”, więc drugie szybkie stuknięcie to pomyłka. */
+export function pominRozgrzewke(karta: Rozgrzewka, teraz: number): Rozgrzewka | null {
+  return podwojneStukniecie(karta, teraz) ? karta : null;
+}
+
+/** Null znaczy, że ruchy się skończyły i czas na trening. */
+function kolejny(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
+  const ruch = (r.ruch ?? -1) + 1;
+  return ruch < RUCHY.length ? ustawRuch(r, ruch, teraz) : null;
+}
+
+/** Następny ruch, gdy czas bieżącego minął; null po ostatnim. */
+export function poCzasie(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
+  return r.doKiedy === null || teraz < r.doKiedy ? r : kolejny(r, teraz);
+}
+
+/** Pomija bieżący ruch; null po ostatnim. */
+export function nastepnyRuch(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
+  return podwojneStukniecie(r, teraz) ? r : kolejny(r, teraz);
+}
+
+export function przelaczPauzeRuchu(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
+  if (podwojneStukniecie(r, teraz)) return r;
+  if (r.pauza !== null) return { ...r, doKiedy: teraz + r.pauza, pauza: null };
+  if (r.doKiedy === null) return r;
+  if (teraz >= r.doKiedy) return kolejny(r, teraz);
+  return { ...r, doKiedy: null, pauza: zostalo(r, teraz) };
+}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Biblioteka from './Biblioteka.svelte';
   import Historia from './Historia.svelte';
+  import KartaRozgrzewki from './KartaRozgrzewki.svelte';
   import Kreator from './Kreator.svelte';
   import { nazwaKopii, trescKopii, zKopii } from './kopia';
   import {
@@ -30,6 +31,13 @@
     type Przebieg,
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
+  import {
+    pominRozgrzewke,
+    przedTreningiem,
+    zacznijRozgrzewke,
+    type Rozgrzewka,
+  } from './rozgrzewka';
+  import RuchRozgrzewki from './RuchRozgrzewki.svelte';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
   import { chronDane, pobierzPlik } from './telefon';
@@ -57,6 +65,8 @@
   /** Skąd otwarto Szczegóły: tam prowadzi „Wróć”. */
   let powrot = $state<'#start' | '#biblioteka'>('#start');
   let przebieg = $state.raw<Przebieg | null>(null);
+  /** Rozgrzewka przed nowym treningiem; sam trening zaczyna się dopiero po niej. */
+  let rozgrzewka = $state.raw<Rozgrzewka | null>(null);
   let pytanie = $state(false);
   /** Trening, który czeka na decyzję, co zrobić z przerwanym. */
   let nowy = $state.raw<Trening | null>(null);
@@ -88,6 +98,7 @@
   });
   // Trwający trening wygrywa z adresem, żeby przycisk „wstecz” w telefonie go nie zgubił.
   const ekran = $derived.by(() => {
+    if (rozgrzewka) return rozgrzewka.ruch === null ? 'karta-rozgrzewki' : 'rozgrzewka';
     if (przebieg) return przebieg.faza === 'koniec' ? 'podsumowanie' : 'trening';
     if (szkic && adres === WYBOR) return 'wybor';
     if (szkic && adres === KREATOR) return 'kreator';
@@ -112,9 +123,12 @@
     nowy = null;
     doWczytania = null;
     bladKopii = null;
-    if (przebieg && location.hash !== '#trening') {
-      location.hash = 'trening';
-      pytanie = true;
+    if (location.hash !== '#trening') {
+      if (rozgrzewka?.ruch === null) rozgrzewka = null;
+      if (przebieg || rozgrzewka) {
+        location.hash = 'trening';
+        pytanie = true;
+      }
     }
     if (szkic && !location.hash.startsWith(KREATOR)) {
       if (rozne(szkic.trening, szkic.poczatkowy)) {
@@ -125,7 +139,8 @@
     if (
       location.hash.startsWith(SZCZEGOLY) &&
       !adres.startsWith(SZCZEGOLY) &&
-      !adres.startsWith(KREATOR)
+      !adres.startsWith(KREATOR) &&
+      adres !== '#trening'
     ) {
       powrot = adres === '#biblioteka' ? '#biblioteka' : '#start';
     }
@@ -193,7 +208,29 @@
 
   function start(trening: Trening) {
     if (zapis.wToku) nowy = trening;
-    else pokaz(rozpocznij(trening, zapis.sesje, Date.now()));
+    else {
+      rozgrzewka = przedTreningiem(trening, Date.now());
+      location.hash = 'trening';
+    }
+  }
+
+  function zmianaRozgrzewki(r: Rozgrzewka | null) {
+    const trening = rozgrzewka?.trening;
+    rozgrzewka = r;
+    if (r || !trening) return;
+    // Ostatni ruch kończy się też pod otwartym oknem, a wtedy nie ma już czego przerywać.
+    pytanie = false;
+    pokaz(rozpocznij(trening, zapis.sesje, Date.now()));
+  }
+
+  function wyjdzZRozgrzewki() {
+    const id = rozgrzewka?.trening.id;
+    rozgrzewka = null;
+    pytanie = false;
+    if (!id) return;
+    // Bez czekania na zmianę adresu, bo na chwilę pokazałby się Start.
+    adres = SZCZEGOLY + id;
+    location.replace(adres);
   }
 
   function wroc() {
@@ -211,6 +248,10 @@
       bladZapisu = `Nie udało się zapisać ${co}: ${komunikat(e)}`;
       return false;
     }
+  }
+
+  function przelaczDzwiek() {
+    utrwal('wyłącznika dźwięku', () => zmienZapis(localStorage, { dzwiek: !zapis.dzwiek }));
   }
 
   function zapiszWToku() {
@@ -377,14 +418,29 @@
       }}
       onwroc={() => history.back()}
     />
+  {:else if rozgrzewka && rozgrzewka.ruch === null}
+    {const karta = $derived(rozgrzewka)}
+    <KartaRozgrzewki
+      onzacznij={() => zmianaRozgrzewki(karta && zacznijRozgrzewke(karta, Date.now()))}
+      onpomin={() => zmianaRozgrzewki(karta && pominRozgrzewke(karta, Date.now()))}
+      onwyjdz={wyjdzZRozgrzewki}
+    />
+  {:else if rozgrzewka && rozgrzewka.ruch !== null}
+    <RuchRozgrzewki
+      {rozgrzewka}
+      numer={rozgrzewka.ruch}
+      dzwiek={zapis.dzwiek}
+      onzmiana={zmianaRozgrzewki}
+      ondzwiek={przelaczDzwiek}
+      onwyjdz={() => (pytanie = true)}
+    />
   {:else if przebieg && ekran === 'trening'}
     <TrybTreningu
       {przebieg}
       sesje={zapis.sesje}
       dzwiek={zapis.dzwiek}
       onzmiana={zmianaPrzebiegu}
-      ondzwiek={() =>
-        utrwal('wyłącznika dźwięku', () => zmienZapis(localStorage, { dzwiek: !zapis.dzwiek }))}
+      ondzwiek={przelaczDzwiek}
       onzakoncz={() => (pytanie = true)}
     />
   {:else if przebieg}
@@ -398,6 +454,19 @@
 </main>
 
 {#if zakladka}<Pasek ekran={zakladka} />{/if}
+
+{#if pytanie && rozgrzewka}
+  <Pytanie
+    tytul="Przerwać rozgrzewkę?"
+    opis="Trening jeszcze się nie zaczął, więc nic nie przepadnie."
+    onwroc={() => (pytanie = false)}
+  >
+    <button class="przycisk przycisk-glowny" onclick={() => (pytanie = false)}>
+      Wróć do rozgrzewki
+    </button>
+    <button class="przycisk" onclick={wyjdzZRozgrzewki}>Wyjdź</button>
+  </Pytanie>
+{/if}
 
 {#if pytanie && przebieg}
   {const zrobione = $derived(przebieg ? zrobioneSerie(przebieg) : 0)}
