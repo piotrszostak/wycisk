@@ -15,13 +15,25 @@
     bladKopii: string | null;
     bladZapisu: string | null;
     onzapisz: () => void;
+    /** Brak, gdy przeglądarka nie umie wysyłać plików. */
+    onwyslij: (() => void) | undefined;
     onwczytaj: (plik: File) => void;
     /** Zwraca false, gdy zapis się nie udał. */
     onusun: (sesja: Sesja) => boolean;
     onpopraw: (sesja: Sesja, cwiczenieId: string, serie: Seria[]) => boolean;
   };
-  let { sesje, kopia, blad, bladKopii, bladZapisu, onzapisz, onwczytaj, onusun, onpopraw }: Props =
-    $props();
+  let {
+    sesje,
+    kopia,
+    blad,
+    bladKopii,
+    bladZapisu,
+    onzapisz,
+    onwyslij,
+    onwczytaj,
+    onusun,
+    onpopraw,
+  }: Props = $props();
 
   let wybor: HTMLInputElement;
   let dzis = $state(new Date());
@@ -72,10 +84,19 @@
   </div>
   {#if bladKopii}<p role="alert">{bladKopii}</p>{/if}
   <div class="przyciski">
-    {#if !blad}<button class="przycisk" onclick={onzapisz}>Zapisz kopię</button>{/if}
+    {#if !blad}
+      {#if onwyslij}<button class="przycisk" onclick={onwyslij}>Wyślij kopię</button>{/if}
+      <button class="przycisk" onclick={onzapisz}>Zapisz kopię</button>
+    {/if}
     <button class="przycisk" onclick={() => wybor.click()}>Wczytaj kopię</button>
   </div>
-  <input bind:this={wybor} type="file" accept=".json,application/json" hidden onchange={wybrano} />
+  <input
+    bind:this={wybor}
+    type="file"
+    accept=".json,.txt,application/json,text/plain"
+    hidden
+    onchange={wybrano}
+  />
 </section>
 
 <p class="wersja przygaszony">Wersja z {dzien(new Date(__ZBUDOWANO__))}</p>

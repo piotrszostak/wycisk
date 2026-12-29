@@ -72,6 +72,8 @@ afterEach(async () => {
   sygnaly.mockClear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  Reflect.deleteProperty(navigator, 'share');
+  Reflect.deleteProperty(navigator, 'canShare');
 });
 
 /** Czeka, aż przeglądarka zgłosi zmianę adresu, a ekran się odświeży. */
@@ -619,6 +621,73 @@ test('zły plik kopii pokazuje błąd zamiast pytania i niczego nie zmienia', as
     'Nie udało się wczytać pliku „kopia.json”: to nie jest plik kopii. Dane na telefonie zostają bez zmian.',
   );
   expect(naTelefonie()).toEqual(przed);
+});
+
+/** Menu udostępniania telefonu; `blad` to odpowiedź Brave na rezygnację albo odmowę. */
+function menuTelefonu(blad?: DOMException) {
+  const share = vi.fn<(dane: { files: File[] }) => Promise<void>>(() =>
+    blad ? Promise.reject(blad) : Promise.resolve(),
+  );
+  Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+  Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+  return share;
+}
+
+const NA_TELEFONIE = { sesje: [sesja('Z telefonu', '2026-11-20T17:00:00.000Z')] };
+
+test('„Wyślij kopię” podaje menu telefonu plik .txt z całą kopią i zapisuje jej datę', async () => {
+  const share = menuTelefonu();
+  await otworz('#historia', NA_TELEFONIE);
+  await kliknij('Wyślij kopię');
+  expect(share).toHaveBeenCalledTimes(1);
+  const plik = share.mock.calls[0]![0].files[0]!;
+  expect(plik.name).toBe('wycisk-kopia-2026-12-29.txt');
+  expect(plik.type).toBe('text/plain');
+  expect(naTelefonie().kopia).toBe('2026-12-29T17:00:00.000Z');
+  expect(JSON.parse(await plik.text())).toEqual(naTelefonie());
+  expect(naEkranie()).toContain('Ostatnia: 29 grudnia');
+});
+
+test('rezygnacja z wysyłania kopii niczego nie zmienia i nie jest błędem', async () => {
+  menuTelefonu(new DOMException('Share canceled', 'AbortError'));
+  await otworz('#historia', NA_TELEFONIE);
+  const przed = naTelefonie();
+  await kliknij('Wyślij kopię');
+  expect(naTelefonie()).toEqual(przed);
+  expect(document.querySelector('[role=alert]')).toBeNull();
+});
+
+test('przypomnienie na Starcie wysyła kopię i znika', async () => {
+  const share = menuTelefonu();
+  await otworz('#start', NA_TELEFONIE);
+  expect(naEkranie()).toContain('Wyślij kopię treningów');
+  expect(przyciski().map(nazwa)).not.toContain('Zapisz kopię');
+  await kliknij('Wyślij kopię');
+  expect(share).toHaveBeenCalledTimes(1);
+  expect(przyciski().map(nazwa)).not.toContain('Wyślij kopię');
+});
+
+test('nieudane wysłanie z przypomnienia pokazuje błąd i daje „Zapisz kopię”', async () => {
+  menuTelefonu(new DOMException('Permission denied', 'NotAllowedError'));
+  await otworz('#start', NA_TELEFONIE);
+  await kliknij('Wyślij kopię');
+  expect(document.querySelector('[role=alert]')?.textContent).toBe(
+    'Nie udało się wysłać kopii: Permission denied. Użyj „Zapisz kopię”.',
+  );
+  expect(przyciski().map(nazwa)).toContain('Zapisz kopię');
+  expect(naTelefonie().kopia).toBeUndefined();
+});
+
+test('bez menu udostępniania zostaje samo „Zapisz kopię”', async () => {
+  await otworz('#historia', NA_TELEFONIE);
+  expect(przyciski().map(nazwa)).toContain('Zapisz kopię');
+  expect(przyciski().map(nazwa)).not.toContain('Wyślij kopię');
+});
+
+test('do wczytania można wybrać kopię .txt i .json', async () => {
+  await otworz('#historia');
+  const typy = document.querySelector('input[type=file]')?.getAttribute('accept')?.split(',');
+  expect(typy).toEqual(expect.arrayContaining(['.txt', 'text/plain', '.json', 'application/json']));
 });
 
 /** Stary zapis z liczbami ustawionymi jeszcze w Kreatorze: gotowe na powtórzenia, na czas i własne. */

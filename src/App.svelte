@@ -49,7 +49,7 @@
   } from './sciezki';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
-  import { chronDane, pobierzPlik } from './telefon';
+  import { chronDane, pobierzPlik, wysylaPliki, wyslijPlik } from './telefon';
   import { liczbaSlowo, postep, SERIE, TRENINGI_ODMIANA } from './teksty';
   import { szacowaneMinuty, type Trening, type WlasneCwiczenie } from './treningi';
   import TrybTreningu from './TrybTreningu.svelte';
@@ -91,6 +91,7 @@
   /** Wczytana z pliku kopia, która czeka na zgodę na zastąpienie danych. */
   let doWczytania = $state.raw<Zapis | null>(null);
   let bladKopii = $state<string | null>(null);
+  const moznaWyslac = wysylaPliki();
 
   try {
     zapis = wczytaj(localStorage);
@@ -332,6 +333,18 @@
     pobierzPlik(nazwaKopii(teraz), trescKopii(zapis));
   }
 
+  async function wyslijKopie() {
+    const teraz = new Date();
+    const kopia = teraz.toISOString();
+    bladKopii = null;
+    try {
+      const wyslano = await wyslijPlik(nazwaKopii(teraz, 'txt'), trescKopii({ ...zapis, kopia }));
+      if (wyslano) utrwal('daty kopii', () => zmienZapis(localStorage, { kopia }));
+    } catch (e) {
+      bladKopii = `Nie udało się wysłać kopii: ${komunikat(e)}. Użyj „Zapisz kopię”.`;
+    }
+  }
+
   function odlozKopie() {
     utrwal('odłożenia kopii', () =>
       zmienZapis(localStorage, { kopiaOdlozona: new Date().toISOString() }),
@@ -388,7 +401,15 @@
     <p class="karta" role="alert">{bladZapisu}</p>
   {/if}
   {#if ekran === 'start'}
-    <Start treningi={naDzis} {zapis} onwroc={wroc} onkopia={zapiszKopie} onpozniej={odlozKopie} />
+    <Start
+      treningi={naDzis}
+      {zapis}
+      {bladKopii}
+      onwroc={wroc}
+      onzapisz={zapiszKopie}
+      onwyslij={moznaWyslac ? wyslijKopie : undefined}
+      onpozniej={odlozKopie}
+    />
   {:else if ekran === 'biblioteka'}
     <Biblioteka
       treningi={naDzis}
@@ -413,6 +434,7 @@
       blad={bladOdczytu !== null}
       {bladKopii}
       onzapisz={zapiszKopie}
+      onwyslij={moznaWyslac ? wyslijKopie : undefined}
       onwczytaj={wybranoKopie}
       {bladZapisu}
       onusun={(s) => utrwal('zmiany', () => usunSesje(localStorage, s.poczatek))}

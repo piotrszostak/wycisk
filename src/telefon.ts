@@ -21,6 +21,31 @@ export function pobierzPlik(nazwa: string, tresc: string, typ = 'application/jso
   setTimeout(() => URL.revokeObjectURL(adres), 60_000);
 }
 
+// Brave na Androidzie odrzuca .json, choć `canShare` mówi, że go przyjmie; .txt przechodzi.
+const plikTekstowy = (nazwa: string, tresc: string) =>
+  new File([tresc], nazwa, { type: 'text/plain' });
+
+/** Czy menu udostępniania przyjmie plik .txt. */
+export function wysylaPliki(): boolean {
+  const { share, canShare } = navigator as Partial<Navigator>;
+  if (!share || !canShare) return false;
+  return navigator.canShare({ files: [plikTekstowy('proba.txt', 'proba')] });
+}
+
+/** Otwiera menu udostępniania z plikiem .txt; zwraca false, gdy użytkownik zrezygnował. */
+export async function wyslijPlik(nazwa: string, tresc: string): Promise<boolean> {
+  try {
+    await navigator.share({ files: [plikTekstowy(nazwa, tresc)] });
+    return true;
+  } catch (e) {
+    // InvalidStateError: drugie stuknięcie, gdy menu już się otwiera.
+    if (e instanceof DOMException && ['AbortError', 'InvalidStateError'].includes(e.name)) {
+      return false;
+    }
+    throw e;
+  }
+}
+
 /** Prosi, żeby przeglądarka nie kasowała danych, gdy na telefonie brakuje miejsca. */
 export function chronDane() {
   // Brak w starszych przeglądarkach i na stronie bez https.

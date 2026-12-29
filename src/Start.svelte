@@ -28,15 +28,21 @@
     treningi: readonly Trening[];
     zapis: Zapis;
     onwroc: () => void;
-    onkopia: () => void;
+    bladKopii: string | null;
+    onzapisz: () => void;
+    /** Brak, gdy przeglądarka nie umie wysyłać plików. */
+    onwyslij: (() => void) | undefined;
     onpozniej: () => void;
   };
-  let { treningi, zapis, onwroc, onkopia, onpozniej }: Props = $props();
+  let { treningi, zapis, bladKopii, onwroc, onzapisz, onwyslij, onpozniej }: Props = $props();
   const { sesje, wToku } = $derived(zapis);
   const pierwsze = $derived.by(() => {
     const pierwsze = element(trening.cwiczenia, 0);
     return { id: wyglad(pierwsze), nazwa: pierwsze.nazwa };
   });
+
+  // Po nieudanym wysłaniu zostaje zapis do pliku.
+  const wyslij = $derived(bladKopii ? undefined : onwyslij);
 
   let dzis = $state(new Date());
   const plan = $derived(zapis.plan ?? []);
@@ -101,14 +107,20 @@
   <section class="karta trening">
     <div>
       <div class="nadtytul">Kopia danych</div>
-      <h2>Zapisz treningi w pliku</h2>
+      <h2>{wyslij ? 'Wyślij kopię treningów' : 'Zapisz treningi w pliku'}</h2>
       <div class="opis przygaszony">
         {#if zapis.kopia}Ostatnia kopia: {dzien(new Date(zapis.kopia))}.{/if}
-        Zapisany plik prześlij poza telefon, np. na komputer. Inaczej zginie razem z nim.
+        {wyslij ? 'Wyślij ją' : 'Zapisany plik prześlij'} poza telefon, np. na komputer. Inaczej zginie
+        razem z nim.
       </div>
     </div>
+    {#if bladKopii}<p role="alert">{bladKopii}</p>{/if}
     <div class="przyciski">
-      <button class="przycisk" onclick={onkopia}>Zapisz kopię</button>
+      {#if wyslij}
+        <button class="przycisk" onclick={wyslij}>Wyślij kopię</button>
+      {:else}
+        <button class="przycisk" onclick={onzapisz}>Zapisz kopię</button>
+      {/if}
       <button class="przycisk" onclick={onpozniej}>Później</button>
     </div>
   </section>

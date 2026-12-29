@@ -394,3 +394,11 @@ Przy gotowym ćwiczeniu tylko serie, jak ustalono wcześniej; tu to, co doszło 
   - Z gumą porównujemy tylko serie z tą samą gumą; hantle zostają w karcie „Ciężar hantla”.
   - Na początku widać 5 ostatnio robionych ćwiczeń, reszta po „Pokaż wszystkie (12)”. Powód: długa lista zepchnęłaby sesje w dół.
 - **Zapis danych bez zmian.**
+
+## 2026-12-29 – „Wyślij kopię”
+
+- **Plik `.txt`, a nie `.json`:** próba w Brave na telefonie: `.json` daje „Permission denied”, także z typem tekstowym, choć `canShare` zwraca `true`; `.txt` otwiera menu. Treść ta sama co w „Zapisz kopię”, które dalej daje `.json`. „Wczytaj kopię” przyjmuje oba.
+- **Historia:** „Wyślij kopię” nad „Zapisz kopię”.
+- **Przypomnienie na Starcie: „Wyślij kopię” zamiast „Zapisz kopię”.** Powód: kopia od razu trafia poza telefon. „Zapisz kopię” wraca tam, gdy przeglądarka nie umie wysyłać plików. _Odrzucone:_ oba przyciski (wyższa karta); Start bez zmian.
+- **Data „Ostatnia: …”** zmienia się dopiero po wybraniu, dokąd wysłać. Aplikacja nie wie, czy plik doszedł.
+- **Założenia agenta:** po nieudanym wysłaniu przypomnienie pokazuje błąd i „Zapisz kopię”; rada „Prześlij plik poza telefon” w Historii zostaje też po wysłaniu, bo zapis nie pamięta, którą drogą powstała kopia.

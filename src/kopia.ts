@@ -4,11 +4,11 @@ import { odczytaj, type Zapis } from './zapis';
 
 const MIESIAC_MS = 30 * 24 * 60 * 60 * 1000;
 
-export function nazwaKopii(data: Date): string {
+export function nazwaKopii(data: Date, rozszerzenie: 'json' | 'txt' = 'json'): string {
   const [miesiac, dzien] = [data.getMonth() + 1, data.getDate()].map((n) =>
     String(n).padStart(2, '0'),
   );
-  return `wycisk-kopia-${data.getFullYear()}-${miesiac}-${dzien}.json`;
+  return `wycisk-kopia-${data.getFullYear()}-${miesiac}-${dzien}.${rozszerzenie}`;
 }
 
 export function trescKopii(zapis: Zapis): string {

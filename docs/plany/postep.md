@@ -60,7 +60,7 @@ _Sprawdzenie:_ testy i podgląd 360×640. Bez zmian w zapisie danych, treningach
 2. (zrobione 2026-12-29) **Poprawianie zapisanej serii:** stuknięcie wyniku na Podsumowaniu albo w Historii zmienia liczbę lub ciężar. Powód: pomyłka wraca potem jako „ostatnio” i zafałszuje podpowiedź postępu.
 3. (zrobione 2026-12-29) **„Pomiń ćwiczenie” w trakcie treningu**; w Historii „pominięte”, jak dziś. Zmienia „na razie bez ⏮ i ⏭” z kroku 3. Powód: przy „Unoszeniu tułowia” radzimy przerwać przy bólu, a da się tylko zakończyć trening. Tryb treningu na 360×640 nie ma wolnej wysokości.
 4. (zrobione 2026-12-29) **Postęp także bez hantli**, np. „Pompki: 8 → 14”.
-5. **„Wyślij kopię”** przez menu udostępniania. Najpierw próba w Brave na telefonie: [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share) nie wymienia `.json`, tylko `.txt`; wtedy wczytywanie musi przyjąć też `.txt`.
+5. (zrobione 2026-12-29) **„Wyślij kopię”** przez menu udostępniania, w pliku `.txt`, bo `.json` Brave na telefonie odrzuca.
 
 ## Później albo nie
 
