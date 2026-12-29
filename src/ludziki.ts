@@ -12,6 +12,8 @@ type Poza = {
   bark: Punkt;
   /** Domyślnie na przedłużeniu tułowia. */
   glowa?: Punkt;
+  /** Miejsce, w którym zginają się plecy; domyślnie są proste. */
+  plecy?: Punkt;
   dlonie: Para;
   stopy: Para;
   /** Domyślnie wyliczone; podane, gdy łokieć ma zgiąć się w inną stronę. */
@@ -47,7 +49,8 @@ type Konczyna = readonly [Punkt, Punkt, Punkt];
 
 export type Szkielet = {
   glowa: Punkt;
-  tulow: readonly [Punkt, Punkt];
+  tulow: readonly [biodro: Punkt, bark: Punkt];
+  plecy: Punkt | undefined;
   rece: readonly [Konczyna, Konczyna];
   nogi: readonly [Konczyna, Konczyna];
   palce: Para;
@@ -59,6 +62,8 @@ const NOGA = 40;
 const SZYJA = 22;
 const STOPA = 10;
 const MARGINES = 20;
+/** Niżej kolano w drodze między pozami wyglądałoby, jakby klękało. */
+const KOLANO_NAD_PODLOGA = 168;
 
 const oba = (p: Punkt): Para => [p, p];
 
@@ -70,14 +75,45 @@ const STOI: Poza = {
   dlonie: oba([94, 104]),
   stopy: oba([90, 180]),
 };
-const STOI_Z_HANTLAMI: Poza = {
+const STOI_Z_LEWEJ: Poza = {
+  biodro: [40, 102],
+  bark: [40, 50],
+  dlonie: oba([44, 104]),
+  stopy: oba([40, 180]),
+};
+const STOI_Z_PRAWEJ: Poza = {
   biodro: [120, 102],
   bark: [120, 50],
   dlonie: oba([124, 104]),
   stopy: oba([120, 180]),
 };
-const WYKROK_W_TYL = { biodro: [82, 130], bark: [82, 78], dlonie: oba([86, 130]) } as const;
-const WYKROK = { biodro: [86, 130], bark: [86, 78], dlonie: oba([90, 132]) } as const;
+// Tylna stopa opiera się na palcach.
+const WYKROK_W_PRZOD: Poza = {
+  biodro: [86, 131],
+  bark: [86, 79],
+  dlonie: oba([90, 132]),
+  stopy: [
+    [128, 180],
+    [45, 171],
+  ],
+  palce: [
+    [138, 180],
+    [50, 180],
+  ],
+};
+const WYKROK_W_TYL: Poza = {
+  biodro: [78, 131],
+  bark: [78, 79],
+  dlonie: oba([82, 131]),
+  stopy: [
+    [120, 180],
+    [37, 171],
+  ],
+  palce: [
+    [130, 180],
+    [42, 180],
+  ],
+};
 
 const NA_BACZNOSC = { biodro: [100, 102], bark: [100, 50], dlonie: oba([104, 104]) } as const;
 const PRZODEM: Poza = {
@@ -99,39 +135,35 @@ const WYKROK_W_PRAWO: Poza = {
   ],
 };
 
-const PODPOR: Poza = {
-  biodro: [98, 144],
+// Kolana podane wprost, bo wyliczone opadają pod linię ciała.
+const PODPOR = {
+  biodro: [97, 142],
   bark: [146, 124],
   dlonie: oba([146, 178]),
-  stopy: oba([22, 176]),
-};
+  lokcie: oba([143, 151]),
+  stopy: oba([22, 170]),
+  kolana: oba([59, 156]),
+  palce: oba([25, 180]),
+} as const;
 const POZY_POMPEK: readonly Poza[] = [
   PODPOR,
   {
-    biodro: [101, 167],
-    bark: [152, 160],
-    dlonie: oba([146, 178]),
-    stopy: oba([22, 176]),
+    ...PODPOR,
+    biodro: [102, 167],
+    bark: [153, 164],
+    lokcie: oba([140, 153]),
+    kolana: oba([62, 169]),
   },
 ];
-const PRZY_BLACIE = {
-  dlonie: oba([164, 103]),
-  stopy: oba([46, 176]),
-  palce: oba([55, 181]),
-} as const;
-const KOLANO_PRZY_BLACIE: Poza = {
-  ...PRZY_BLACIE,
+const PODPOR_PRZY_BLACIE = {
   biodro: [91, 113],
   bark: [121, 70],
-  stopy: [
-    [112, 140],
-    [46, 176],
-  ],
-  palce: [
-    [120, 146],
-    [55, 181],
-  ],
-};
+  dlonie: oba([166, 103]),
+  lokcie: oba([142, 88]),
+  stopy: oba([46, 176]),
+  kolana: oba([68, 145]),
+  palce: oba([55, 181]),
+} as const;
 const LEZY = {
   biodro: [112, 172],
   bark: [60, 172],
@@ -139,14 +171,23 @@ const LEZY = {
   stopy: oba([150, 180]),
 } as const;
 
+/** Szczyt brzuszka: głowa i łopatki w górze, a dół pleców leży. */
+const BARKI_W_GORZE = { plecy: [88, 171], bark: [70, 151], glowa: [56, 134] } as const;
+
 const DESKA = {
   lokcie: oba([144, 178]),
   dlonie: oba([170, 178]),
-  stopy: oba([17, 178]),
+  stopy: oba([17, 168]),
+  palce: oba([20, 180]),
 } as const;
-const DESKA_STOI: Poza = { ...DESKA, bark: [144, 150], biodro: [95, 162] };
+const DESKA_STOI = {
+  ...DESKA,
+  bark: [144, 150],
+  biodro: [95, 157],
+  kolana: oba([56, 162]),
+} as const;
 const NA_CZWORAKACH: Poza = {
-  biodro: [86, 138],
+  biodro: [86, 136],
   bark: [136, 126],
   glowa: [154, 142],
   dlonie: oba([136, 178]),
@@ -204,7 +245,7 @@ const KOLANO_W_GORE: Poza = {
 const BARKI = { biodro: [100, 102], glowa: [100, 26] } as const;
 
 /** Ruch raz jedną, raz drugą stroną, w widoku z boku. */
-function naZmiane(srodek: Poza, poza: Poza): readonly Poza[] {
+function naZmiane(srodek: Poza, poza: Poza): readonly [Poza, Poza, Poza, Poza] {
   const zamien = ([a, b]: Para): Para => [b, a];
   const druga = {
     ...poza,
@@ -216,28 +257,11 @@ function naZmiane(srodek: Poza, poza: Poza): readonly Poza[] {
   return [srodek, poza, srodek, druga];
 }
 
-const POZY_WYKROKU_W_TYL: readonly Poza[] = [
-  STOI_Z_HANTLAMI,
-  {
-    ...WYKROK_W_TYL,
-    stopy: [
-      [120, 180],
-      [42, 176],
-    ],
-  },
-  STOI_Z_HANTLAMI,
-  {
-    ...WYKROK_W_TYL,
-    stopy: [
-      [42, 176],
-      [120, 180],
-    ],
-  },
-];
+const POZY_WYKROKU_W_TYL = naZmiane(STOI_Z_PRAWEJ, WYKROK_W_TYL);
 
 const POZY_MARTWEGO_CIAGU: readonly Poza[] = [
   STOI,
-  { biodro: [64, 116], bark: [108, 88], dlonie: oba([110, 142]), stopy: oba([90, 180]) },
+  { biodro: [70, 105], bark: [119, 87], dlonie: oba([108, 140]), stopy: oba([90, 180]) },
 ];
 
 const MOST_NA_DOLE: Poza = {
@@ -247,6 +271,19 @@ const MOST_NA_DOLE: Poza = {
   dlonie: oba([106, 180]),
   stopy: oba([140, 180]),
 };
+const MOST_NA_GORZE: Poza = { ...MOST_NA_DOLE, biodro: [99, 154] };
+const MOST_Z_PROSTA_NOGA: Poza = {
+  ...MOST_NA_GORZE,
+  stopy: [
+    [174, 126],
+    [140, 180],
+  ],
+  palce: [
+    [172, 117],
+    [150, 180],
+  ],
+};
+const [, PROSTA_BLIZSZA, , PROSTA_DALSZA] = naZmiane(MOST_NA_GORZE, MOST_Z_PROSTA_NOGA);
 const KRZESELKO: Poza = {
   biodro: [76, 140],
   bark: [76, 85],
@@ -284,29 +321,9 @@ const RYSUNKI = {
   },
   'wykroki-naprzemienne': {
     stoi: true,
-    pozy: [
-      STOI,
-      {
-        ...WYKROK,
-        stopy: [
-          [128, 180],
-          [48, 176],
-        ],
-      },
-      STOI,
-      {
-        ...WYKROK,
-        stopy: [
-          [48, 176],
-          [128, 180],
-        ],
-      },
-    ],
+    pozy: naZmiane(STOI_Z_LEWEJ, WYKROK_W_PRZOD),
   },
-  'most-biodrowy': {
-    stoi: true,
-    pozy: [MOST_NA_DOLE, { ...MOST_NA_DOLE, biodro: [92, 140] }],
-  },
+  'most-biodrowy': { stoi: true, pozy: [MOST_NA_DOLE, MOST_NA_GORZE] },
   'martwy-robak': {
     stoi: false,
     pozy: [
@@ -393,29 +410,23 @@ const RYSUNKI = {
     stoi: true,
     hantle: true,
     pozy: [
-      {
-        biodro: [102, 172],
-        bark: [50, 172],
-        glowa: [28, 168],
-        dlonie: oba([96, 158]),
-        stopy: oba([140, 180]),
-      },
-      {
-        biodro: [92, 140],
-        bark: [50, 172],
-        glowa: [28, 168],
-        dlonie: oba([84, 130]),
-        stopy: oba([140, 180]),
-      },
+      { ...MOST_NA_DOLE, dlonie: oba([96, 158]) },
+      { ...MOST_NA_GORZE, dlonie: oba([92, 143]) },
     ],
   },
-  pompki: { stoi: false, pozy: POZY_POMPEK },
+  pompki: { stoi: true, pozy: POZY_POMPEK },
   'pompki-przy-blacie': {
     stoi: true,
-    blat: [152, 111],
+    blat: [157, 111],
     pozy: [
-      { ...PRZY_BLACIE, biodro: [91, 113], bark: [121, 70], kolana: oba([68, 145]) },
-      { ...PRZY_BLACIE, biodro: [104, 124], bark: [143, 89], kolana: oba([75, 150]) },
+      PODPOR_PRZY_BLACIE,
+      {
+        ...PODPOR_PRZY_BLACIE,
+        biodro: [106, 127],
+        bark: [147, 94],
+        lokcie: oba([139, 94]),
+        kolana: oba([76, 152]),
+      },
     ],
   },
   'wyciskanie-nad-glowe': {
@@ -476,8 +487,8 @@ const RYSUNKI = {
     stoi: true,
     hantle: true,
     pozy: [
-      { ...LEZY, dlonie: oba([64, 146]) },
-      { ...LEZY, dlonie: oba([62, 116]) },
+      { ...LEZY, lokcie: oba([80, 179]), dlonie: oba([80, 151]) },
+      { ...LEZY, lokcie: oba([64, 144]), dlonie: oba([68, 117]) },
     ],
   },
   'unoszenie-hantli-bokiem': {
@@ -558,12 +569,12 @@ const RYSUNKI = {
       {
         ...PRZODEM,
         lokcie: [
-          [122, 66],
-          [78, 66],
+          [111, 55],
+          [89, 55],
         ],
         dlonie: [
-          [116, 60],
-          [84, 60],
+          [122, 60],
+          [78, 60],
         ],
       },
       {
@@ -616,66 +627,54 @@ const RYSUNKI = {
       {
         biodro: [90, 174],
         bark: [142, 172],
-        dlonie: oba([92, 166]),
-        stopy: oba([11, 175]),
+        dlonie: oba([86, 165]),
+        stopy: oba([10, 176]),
       },
       {
         biodro: [90, 174],
-        bark: [137, 151],
-        dlonie: oba([88, 152]),
-        stopy: oba([11, 175]),
+        bark: [140, 160],
+        dlonie: oba([84, 166]),
+        stopy: oba([10, 176]),
       },
     ],
   },
   deska: {
-    stoi: false,
-    pozy: [DESKA_STOI, { ...DESKA, bark: [144, 152], biodro: [95, 164] }],
+    stoi: true,
+    pozy: [DESKA_STOI, { ...DESKA, bark: [144, 152], biodro: [95, 159], kolana: oba([56, 163]) }],
   },
   brzuszki: {
     stoi: true,
     pozy: [
-      { ...LEZY, dlonie: oba([110, 158]) },
-      { ...LEZY, bark: [68, 146], glowa: [52, 131], dlonie: oba([122, 144]) },
+      { ...LEZY, plecy: [86, 172], dlonie: oba([112, 163]) },
+      { ...LEZY, ...BARKI_W_GORZE, dlonie: oba([126, 148]) },
     ],
   },
   'ptak-pies': {
     stoi: false,
-    pozy: [
-      NA_CZWORAKACH,
-      {
-        ...NA_CZWORAKACH,
-        dlonie: [
-          [190, 118],
-          [136, 178],
-        ],
-        kolana: [
-          [86, 176],
-          [48, 134],
-        ],
-        stopy: [
-          [48, 178],
-          [10, 130],
-        ],
-      },
-      NA_CZWORAKACH,
-      {
-        ...NA_CZWORAKACH,
-        dlonie: [
-          [136, 178],
-          [190, 118],
-        ],
-        kolana: [
-          [48, 134],
-          [86, 176],
-        ],
-        stopy: [
-          [10, 130],
-          [48, 178],
-        ],
-      },
-    ],
+    pozy: naZmiane(NA_CZWORAKACH, {
+      ...NA_CZWORAKACH,
+      dlonie: [
+        [190, 118],
+        [136, 178],
+      ],
+      kolana: [
+        [86, 176],
+        [46, 140],
+      ],
+      stopy: [
+        [48, 178],
+        [8, 146],
+      ],
+    }),
   },
   'unoszenie-nog': {
+    stoi: false,
+    pozy: [
+      { ...NOGI_W_GORE, kolana: oba([150, 160]), stopy: oba([188, 168]) },
+      { ...NOGI_W_GORE, kolana: oba([116, 132]), stopy: oba([133, 96]) },
+    ],
+  },
+  'unoszenie-prostych-nog': {
     stoi: false,
     pozy: [
       { ...NOGI_W_GORE, kolana: oba([150, 164]), stopy: oba([188, 156]) },
@@ -683,25 +682,22 @@ const RYSUNKI = {
     ],
   },
   wspinaczka: {
-    stoi: false,
-    pozy: [
-      {
-        ...PODPOR,
-        biodro: [100, 136],
-        stopy: [
-          [28, 176],
-          [128, 168],
-        ],
-      },
-      {
-        ...PODPOR,
-        biodro: [100, 136],
-        stopy: [
-          [128, 168],
-          [28, 176],
-        ],
-      },
-    ],
+    stoi: true,
+    pozy: naZmiane(PODPOR, {
+      ...PODPOR,
+      stopy: [
+        [110, 167],
+        [22, 170],
+      ],
+      kolana: [
+        [131, 138],
+        [59, 156],
+      ],
+      palce: [
+        [117, 174],
+        [25, 180],
+      ],
+    }),
   },
   // Pozycja stoi w miejscu, więc rusza się tylko oddech.
   'krzeselko-przy-scianie': {
@@ -717,20 +713,19 @@ const RYSUNKI = {
       { biodro: [66, 142], bark: [88, 95], dlonie: oba([140, 98]), stopy: oba([100, 180]) },
     ],
   },
+  // Biodra idą w górę na obu nogach, a noga prostuje się dopiero na górze.
   'most-na-jednej-nodze': {
     stoi: true,
-    pozy: naZmiane(MOST_NA_DOLE, {
-      ...MOST_NA_DOLE,
-      biodro: [92, 140],
-      stopy: [
-        [154, 93],
-        [140, 180],
-      ],
-      palce: [
-        [156, 83],
-        [150, 180],
-      ],
-    }),
+    pozy: [
+      MOST_NA_GORZE,
+      PROSTA_BLIZSZA,
+      MOST_NA_GORZE,
+      MOST_NA_DOLE,
+      MOST_NA_GORZE,
+      PROSTA_DALSZA,
+      MOST_NA_GORZE,
+      MOST_NA_DOLE,
+    ],
   },
   'wspiecia-przy-scianie': {
     stoi: true,
@@ -816,12 +811,20 @@ const RYSUNKI = {
     ],
   },
   'deska-z-unoszeniem-stop': {
-    stoi: false,
+    stoi: true,
     pozy: naZmiane(DESKA_STOI, {
       ...DESKA_STOI,
       stopy: [
-        [16, 152],
-        [17, 178],
+        [17, 153],
+        [17, 168],
+      ],
+      kolana: [
+        [56, 155],
+        [56, 162],
+      ],
+      palce: [
+        [9, 159],
+        [20, 180],
       ],
     }),
   },
@@ -840,11 +843,11 @@ const RYSUNKI = {
     pozy: naZmiane(NA_CZWORAKACH, {
       ...NA_CZWORAKACH,
       kolana: [
-        [48, 134],
+        [46, 140],
         [86, 176],
       ],
       stopy: [
-        [10, 130],
+        [8, 146],
         [48, 178],
       ],
     }),
@@ -852,14 +855,8 @@ const RYSUNKI = {
   'brzuszki-wolne': {
     stoi: true,
     pozy: [
-      { ...LEZY, lokcie: oba([80, 154]), dlonie: oba([66, 158]) },
-      {
-        ...LEZY,
-        bark: [68, 146],
-        glowa: [52, 131],
-        lokcie: oba([94, 141]),
-        dlonie: oba([80, 137]),
-      },
+      { ...LEZY, plecy: [86, 172], lokcie: oba([80, 154]), dlonie: oba([66, 158]) },
+      { ...LEZY, ...BARKI_W_GORZE, lokcie: oba([94, 152]), dlonie: oba([82, 145]) },
     ],
   },
   'unoszenie-zgietych-nog': {
@@ -877,14 +874,14 @@ const RYSUNKI = {
         bark: [142, 172],
         lokcie: oba([118, 160]),
         dlonie: oba([138, 180]),
-        stopy: oba([11, 175]),
+        stopy: oba([10, 176]),
       },
       {
         biodro: [90, 174],
-        bark: [137, 151],
-        lokcie: oba([113, 163]),
+        bark: [140, 160],
+        lokcie: oba([115, 162]),
         dlonie: oba([138, 180]),
-        stopy: oba([11, 175]),
+        stopy: oba([10, 176]),
       },
     ],
   },
@@ -898,35 +895,36 @@ const RYSUNKI = {
         glowa: [159, 155],
         lokcie: oba([169, 175]),
         dlonie: oba([196, 177]),
-        stopy: oba([11, 175]),
+        stopy: oba([10, 176]),
       },
       {
         biodro: [90, 174],
-        bark: [137, 151],
-        glowa: [154, 133],
-        lokcie: oba([164, 151]),
-        dlonie: oba([191, 150]),
-        stopy: oba([11, 175]),
+        bark: [140, 160],
+        glowa: [158, 141],
+        lokcie: oba([167, 162]),
+        dlonie: oba([194, 162]),
+        stopy: oba([10, 176]),
       },
     ],
   },
   'wspinaczka-przy-blacie': {
     stoi: true,
-    blat: [152, 111],
-    pozy: [
-      KOLANO_PRZY_BLACIE,
-      {
-        ...KOLANO_PRZY_BLACIE,
-        stopy: [
-          [46, 176],
-          [112, 140],
-        ],
-        palce: [
-          [55, 181],
-          [120, 146],
-        ],
-      },
-    ],
+    blat: [157, 111],
+    pozy: naZmiane(PODPOR_PRZY_BLACIE, {
+      ...PODPOR_PRZY_BLACIE,
+      stopy: [
+        [112, 140],
+        [46, 176],
+      ],
+      kolana: [
+        [129, 104],
+        [68, 145],
+      ],
+      palce: [
+        [120, 146],
+        [55, 181],
+      ],
+    }),
   },
   'rozgrzewka-marsz': { stoi: true, pozy: naZmiane(STOI_ROWNO, MARSZ) },
   'rozgrzewka-piety': { stoi: true, pozy: naZmiane(STOI_ROWNO, PIETA_W_PRZOD) },
@@ -982,7 +980,6 @@ const JAK_ZWYKLE: Record<string, keyof typeof RYSUNKI> = {
   'martwy-robak-wolny': 'martwy-robak',
   'ptak-pies-wolny': 'ptak-pies',
   'brzuszki-plytkie': 'brzuszki',
-  'unoszenie-prostych-nog': 'unoszenie-nog',
   'wspinaczka-szybka': 'wspinaczka',
   'przysiad-z-hantlami-wolny': 'przysiad-z-hantlami',
   'wykroki-w-tyl-z-hantlami-wolne': 'wykroki-w-tyl-z-hantlami',
@@ -1014,6 +1011,26 @@ function staw(a: Punkt, b: Punkt, dlugosc: number, strona: 1 | -1): Punkt {
   const wysokosc = Math.sqrt(Math.max(0, dlugosc ** 2 - (d / 2) ** 2));
   const srodek = miedzy(a, b, 0.5);
   return [srodek[0] + ((strona * dy) / d) * wysokosc, srodek[1] - ((strona * dx) / d) * wysokosc];
+}
+
+/** Kolano między dwiema pozami: krąży wokół biodra, żeby udo się po drodze nie skracało. */
+function luk(
+  [biodroA, kolanoA]: readonly [Punkt, Punkt],
+  [biodroB, kolanoB]: readonly [Punkt, Punkt],
+  t: number,
+): Punkt {
+  const udo = ([bx, by]: Punkt, [kx, ky]: Punkt) => ({
+    kat: Math.atan2(ky - by, kx - bx),
+    dlugosc: Math.hypot(kx - bx, ky - by),
+  });
+  const [a, b] = [udo(biodroA, kolanoA), udo(biodroB, kolanoB)];
+  // Krótszą drogą dookoła.
+  const obrot = Math.atan2(Math.sin(b.kat - a.kat), Math.cos(b.kat - a.kat));
+  const kat = a.kat + obrot * t;
+  const dlugosc = a.dlugosc + (b.dlugosc - a.dlugosc) * t;
+  const [x, y] = miedzy(biodroA, biodroB, t);
+  const najnizej = Math.max(kolanoA[1], kolanoB[1], KOLANO_NAD_PODLOGA);
+  return [x + dlugosc * Math.cos(kat), Math.min(najnizej, y + dlugosc * Math.sin(kat))];
 }
 
 /** Ułożenie ciała dla fazy ruchu: 0 to pierwsza poza, 1 druga, 0.5 połowa drogi między nimi. */
@@ -1048,7 +1065,7 @@ export function szkielet({ pozy, przodem, guma, skala = 1 }: Ludzik, faza: numbe
     const stopa = miedzy(a.stopy[i], b.stopy[i], t);
     const kolano =
       a.kolana && b.kolana
-        ? miedzy(a.kolana[i], b.kolana[i], t)
+        ? luk([a.biodro, a.kolana[i]], [b.biodro, b.kolana[i]], t)
         : staw(biodro, stopa, NOGA, przodem ? naZewnatrz(i) : 1);
     return [biodro, kolano, stopa];
   };
@@ -1061,6 +1078,7 @@ export function szkielet({ pozy, przodem, guma, skala = 1 }: Ludzik, faza: numbe
   return {
     glowa: mala(glowa),
     tulow: [mala(biodro), mala(bark)],
+    plecy: a.plecy && b.plecy && mala(miedzy(a.plecy, b.plecy, t)),
     rece,
     nogi,
     palce: czubki,

@@ -76,7 +76,9 @@
         {#if ludzik.stoi}<line x1={stopa[0]} y1={stopa[1]} x2={palce[0]} y2={palce[1]} />{/if}
       </g>
     {/each}
-    <polyline points={linia(cialo.tulow)} />
+    <polyline
+      points={linia(cialo.plecy ? [cialo.tulow[0], cialo.plecy, cialo.tulow[1]] : cialo.tulow)}
+    />
     {#each cialo.guma as kawalek, i (i)}
       <polyline class="guma" points={linia(kawalek)} stroke-width={grubosc / 2} />
     {/each}

@@ -420,3 +420,14 @@ Użytkownik przyjął wszystkie sześć punktów przeglądu. Tabela stopni, napi
   - Po długiej przerwie liczą się wyniki po niej, a gdy jeszcze ich nie ma, dawne: sama przerwa to nie nowy stopień.
   - Wyniki zrobione według dawnego, niższego celu (8–11 z 6 kg) nie pytają o powrót na łatwiejszy stopień.
   - Martwy ciąg z gumą stoi na końcu gotowych ćwiczeń.
+
+## 2026-12-29 – Ludziki zgodne z opisami
+
+Przegląd wszystkich 51 rysunków klatka po klatce: 22 pokazywały co innego niż opis ćwiczenia, np. martwy ciąg wyglądał jak przysiad. Użytkownik przyjął poprawki rysunków i testy.
+
+- **Rysunek nie może przeczyć opisowi**, a najważniejsze miejsca pilnują testy w `src/ludziki.test.ts` (ciało w linii, stojąca stopa, łokieć na podłodze).
+- **Wersje płytkie i wolne dalej mają rysunek i tempo zwykłej.** _Odrzucone:_ płytszy ruch, ściana przy płytkich wykrokach i wolniejsze tempo.
+- **Założenia agenta:**
+  - plecy ludzika mogą się zginać w jednym miejscu, na razie tylko w brzuszkach (dół pleców leży);
+  - most na jednej nodze ma dłuższy ruch: biodra w górę, wyprost nogi, odstawienie, biodra w dół;
+  - „Unoszenie prostych nóg” ma własny rysunek, bo zwykłe ma teraz nogi lekko ugięte.
