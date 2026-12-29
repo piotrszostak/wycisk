@@ -306,3 +306,15 @@ Kierunek potwierdzony przez użytkownika. Tabela stopni i kolejność budowy: [p
   - seria z innym ciężarem lub gumą niż na stopniu i ćwiczenie przerwane przed końcem nie liczą się do pytania;
   - przerwa 3 tygodni to czas bez żadnego treningu;
   - na ostatnim stopniu, na górze zakresu, cel już nie rośnie.
+
+## 2026-12-29 – Ścieżka, krok 1: pompki
+
+Zasady i napisy według dwóch poprzednich wpisów; tu tylko to, co doszło przy budowie. Wszystko to założenia agenta.
+
+- **Nazwy stopni:** „Pompki przy blacie”, „Pompki na kolanach”, „Pompki”, „Wolne pompki”. Nazwę wersji pamięta też sesja w Historii.
+- **Cel i pytanie liczą się tylko z treningów z wszystkimi seriami.** Powód: przerwane ćwiczenie nie mówi, ile wyszłoby w brakujących seriach. „Ostatnio” pokazuje także wynik przerwany.
+- **Przerwany trening pomiędzy dwoma pełnymi nie psuje „z rzędu”**, słabszy psuje.
+- **„Ostatnio” z tego samego treningu dotyczy wszystkich ćwiczeń**, także jeszcze bez ścieżki.
+- **Karta stopnia nie przyjmuje stuknięcia przez pierwsze 0,6 s**, jak reszta przycisków. Powód: następne pytanie staje w tym samym miejscu.
+- **Zapis:** nowe opcjonalne `stopnie` (trening, ćwiczenie, stopień, data „Jeszcze nie”) i `stopien` przy ćwiczeniu w sesji. Stare dane i kopie wczytują się bez zmian (testy ze stałymi przykładami).
+- **Do kroku 5:** w Kreatorze przy pompkach wciąż da się ustawić powtórzenia, ale trening bierze cel ze ścieżki.

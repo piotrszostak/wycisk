@@ -15,6 +15,8 @@ export type Cwiczenie = {
   /** Ile hantli naraz; 0 to ćwiczenie bez ciężaru. */
   hantle: 0 | 1 | 2;
   guma?: true;
+  /** Stopień ścieżki od 1; brak w treści treningu, ćwiczeniach bez ścieżki i starszych zapisach. */
+  stopien?: number;
 };
 
 export const PARTIE = ['Nogi', 'Góra', 'Core'] as const;

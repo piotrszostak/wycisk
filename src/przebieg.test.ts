@@ -16,7 +16,7 @@ import {
   zmienPowtorzenia,
   type Przebieg,
 } from './przebieg';
-import type { Trening } from './treningi';
+import type { Cwiczenie, Trening } from './treningi';
 import type { Sesja } from './zapis';
 
 const PROBNY: Trening = {
@@ -230,8 +230,12 @@ test('nowy trening startuje od ciężaru z ostatniej serii najnowszej sesji', ()
   expect(rozpocznij(PROBNY, historia, START).ciezary).toEqual([9, null]);
 });
 
-test('ostatni wynik serii pochodzi z najnowszej sesji, która ma to ćwiczenie', () => {
-  const sesja = (ile: number[], rodzaj: 'powtorzenia' | 'czas' = 'powtorzenia'): Sesja => ({
+test('ostatni wynik serii pochodzi z najnowszej sesji tego treningu i stopnia', () => {
+  const sesja = (
+    ile: number[],
+    rodzaj: 'powtorzenia' | 'czas' = 'powtorzenia',
+    stopien?: number,
+  ): Sesja => ({
     ...sesjaZPrzebiegu(calyPrzebieg(), null, ''),
     cwiczenia: [
       {
@@ -239,6 +243,7 @@ test('ostatni wynik serii pochodzi z najnowszej sesji, która ma to ćwiczenie',
         nazwa: 'Przysiad',
         rodzaj,
         hantle: 0,
+        ...(stopien && { stopien }),
         plan: { serie: 3, ile: 12 },
         serie: ile.map((i) => ({ ile: i, kg: null })),
       },
@@ -247,13 +252,37 @@ test('ostatni wynik serii pochodzi z najnowszej sesji, która ma to ćwiczenie',
   const przysiad = { id: 'przysiad', rodzaj: 'powtorzenia' } as const;
   // W najnowszej sesji przysiad został pominięty.
   const historia = [sesja([]), sesja([12, 9]), sesja([20, 20, 20])];
-  expect(ostatnioWSerii(historia, przysiad, 0)).toBe(12);
-  expect(ostatnioWSerii(historia, przysiad, 1)).toBe(9);
+  const ostatnio = (
+    sesje: Sesja[],
+    c: Parameters<typeof ostatnioWSerii>[2],
+    seria: number,
+    treningId = 'probny',
+  ) => ostatnioWSerii(sesje, treningId, c, seria);
+  expect(ostatnio(historia, przysiad, 0)).toBe(12);
+  expect(ostatnio(historia, przysiad, 1)).toBe(9);
   // Trzeciej serii ostatnio nie było, a starsza sesja to już nie „ostatnio”.
-  expect(ostatnioWSerii(historia, przysiad, 2)).toBeNull();
-  expect(ostatnioWSerii(historia, { ...przysiad, id: 'most' }, 0)).toBeNull();
+  expect(ostatnio(historia, przysiad, 2)).toBeNull();
+  expect(ostatnio(historia, { ...przysiad, id: 'most' }, 0)).toBeNull();
   // Ćwiczenie zmienione z czasu na powtórzenia: 30 s to nie 30 powtórzeń.
-  expect(ostatnioWSerii([sesja([30], 'czas'), sesja([11])], przysiad, 0)).toBe(11);
+  expect(ostatnio([sesja([30], 'czas'), sesja([11])], przysiad, 0)).toBe(11);
+  expect(ostatnio(historia, przysiad, 0, 'inny')).toBeNull();
+  // Dwanaście przy blacie to nie dwanaście na kolanach.
+  const poAwansie = [sesja([8], 'powtorzenia', 2), sesja([12], 'powtorzenia', 1), sesja([15])];
+  expect(ostatnio(poAwansie, { ...przysiad, stopien: 2 }, 0)).toBe(8);
+  expect(ostatnio(poAwansie, { ...przysiad, stopien: 1 }, 0)).toBe(12);
+  expect(ostatnio(poAwansie, { ...przysiad, stopien: 3 }, 0)).toBeNull();
+  expect(ostatnio(poAwansie, przysiad, 0)).toBe(15);
+});
+
+test('sesja pamięta stopień ćwiczenia, także po powrocie do przerwanego treningu', () => {
+  const [przysiad, most] = PROBNY.cwiczenia as [Cwiczenie, Cwiczenie];
+  const trening = { ...PROBNY, cwiczenia: [{ ...przysiad, stopien: 2 }, most] };
+  const p = zakonczSerie(rozpocznij(trening, [], START), poSekundach(20));
+  const zapis: unknown = JSON.parse(JSON.stringify(doZapisu(p, poSekundach(40))));
+  const po = zakoncz(wznow(zapis as ReturnType<typeof doZapisu>, poSekundach(50)), poSekundach(60));
+  const { cwiczenia } = sesjaZPrzebiegu(po, null, '');
+  expect(cwiczenia[0]?.stopien).toBe(2);
+  expect(cwiczenia[1]).not.toHaveProperty('stopien');
 });
 
 const NA_CZAS: Trening = {

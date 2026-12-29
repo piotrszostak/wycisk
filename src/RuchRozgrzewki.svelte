@@ -6,6 +6,7 @@
   import { zostalo } from './przebieg';
   import { nastepnyRuch, poCzasie, przelaczPauzeRuchu, RUCHY, type Rozgrzewka } from './rozgrzewka';
   import Scena from './Scena.svelte';
+  import { wyglad } from './sciezki';
   import Sterowanie from './Sterowanie.svelte';
   import { nieGasEkranu, sygnal } from './telefon';
   import { czas, dawka } from './teksty';
@@ -43,7 +44,8 @@
     if (nowy) return { ...nowy, podpis: 'Następne', opis: czas(nowy.sekundy * 1000) };
     const cwiczenie = element(r.trening.cwiczenia, 0);
     return {
-      ...cwiczenie,
+      id: wyglad(cwiczenie),
+      nazwa: cwiczenie.nazwa,
       podpis: 'Potem trening',
       opis: `${cwiczenie.serie} × ${dawka(cwiczenie)}`,
     };

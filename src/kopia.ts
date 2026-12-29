@@ -18,6 +18,7 @@ export function trescKopii(zapis: Zapis): string {
 type Nieznane = Record<string, unknown> | null | undefined;
 
 const toData = (d: unknown) => typeof d === 'string' && !Number.isNaN(Date.parse(d));
+const toLiczba = (n: unknown, od: number) => Number.isInteger(n) && (n as number) >= od;
 
 function toPrzerwany(w: Nieznane): boolean {
   const trening = w?.trening as Nieznane;
@@ -44,12 +45,14 @@ function toSesja(s: Nieznane): boolean {
     toData(s.poczatek) &&
     toData(s.koniec) &&
     Array.isArray(s.cwiczenia) &&
-    s.cwiczenia.every((c: Nieznane) => Array.isArray(c?.serie))
+    s.cwiczenia.every(
+      (c: Nieznane) =>
+        Array.isArray(c?.serie) && (c.stopien === undefined || toLiczba(c.stopien, 1)),
+    )
   );
 }
 
 const saTeksty = (o: Nieznane, ...pola: string[]) => pola.every((p) => typeof o?.[p] === 'string');
-const toLiczba = (n: unknown, od: number) => Number.isInteger(n) && (n as number) >= od;
 
 function toCwiczenie(c: Nieznane): boolean {
   return (
@@ -98,6 +101,14 @@ function toTydzien(t: Nieznane): boolean {
   );
 }
 
+function toStopien(s: Nieznane): boolean {
+  return (
+    saTeksty(s, 'treningId', 'cwiczenieId') &&
+    toLiczba(s?.stopien, 1) &&
+    (s?.odlozone === undefined || toData(s.odlozone))
+  );
+}
+
 const brakAlboLista = (lista: unknown, dobry: (e: Nieznane) => boolean) =>
   lista === undefined || (Array.isArray(lista) && lista.every(dobry));
 
@@ -120,6 +131,7 @@ export function zKopii(tekst: string): Zapis {
     cwiczenia,
     plan,
     szablony,
+    stopnie,
   }: Record<string, unknown> = zapis;
   const cale =
     (sesje as Nieznane[]).every(toSesja) &&
@@ -129,7 +141,8 @@ export function zKopii(tekst: string): Zapis {
     brakAlboLista(treningi, toTrening) &&
     brakAlboLista(cwiczenia, toWlasneCwiczenie) &&
     brakAlboLista(plan, toTydzien) &&
-    brakAlboLista(szablony, (s) => saTeksty(s, 'id', 'nazwa') && toDni(s?.dni));
+    brakAlboLista(szablony, (s) => saTeksty(s, 'id', 'nazwa') && toDni(s?.dni)) &&
+    brakAlboLista(stopnie, toStopien);
   if (!cale) throw new Error('w pliku brakuje części danych');
   return zapis;
 }

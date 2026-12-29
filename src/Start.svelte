@@ -9,6 +9,7 @@
   import { seriaTygodni, zPlanu } from './plan';
   import { tenTydzien } from './postepy';
   import { czekaNaZapis } from './przebieg';
+  import { wyglad } from './sciezki';
   import {
     CWICZENIA,
     dzien,
@@ -33,8 +34,8 @@
   let { treningi, zapis, onwroc, onkopia, onpozniej }: Props = $props();
   const { sesje, wToku } = $derived(zapis);
   const pierwsze = $derived.by(() => {
-    const { id, nazwa } = element(trening.cwiczenia, 0);
-    return { id, nazwa };
+    const pierwsze = element(trening.cwiczenia, 0);
+    return { id: wyglad(pierwsze), nazwa: pierwsze.nazwa };
   });
 
   let dzis = $state(new Date());

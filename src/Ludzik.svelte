@@ -50,6 +50,14 @@
       {const x = $derived(ludzik.sciana)}
       <line x1={x} y1="20" x2={x} y2="188" stroke="var(--kolor-pusty)" stroke-width="4" />
     {/if}
+    {#if ludzik.blat}
+      {const [x, y] = $derived(ludzik.blat)}
+      <polyline
+        points="{x},{y} 194,{y} 194,188"
+        stroke="var(--kolor-pusty)"
+        stroke-width={ruch ? 4 : grubosc / 2}
+      />
+    {/if}
     {#each [1, 0] as strona (strona)}
       {const noga = $derived(element(cialo.nogi, strona))}
       {const stopa = $derived(noga[2])}

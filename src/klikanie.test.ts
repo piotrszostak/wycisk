@@ -3,7 +3,7 @@ import { mount, tick, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
 import { RUCHY } from './rozgrzewka';
-import type { Trening } from './treningi';
+import { CALE_CIALO_15, type Trening } from './treningi';
 import { KLUCZ, PUSTY_ZAPIS, wczytaj, type Sesja, type Zapis } from './zapis';
 
 /** Dwie serie na czas: przed każdą jest „Przygotuj się”, a po ostatniej Podsumowanie. */
@@ -293,6 +293,80 @@ test('Start bez planu na ten tydzień prowadzi do Planu', async () => {
   await otworz('#start', { plan: [{ poniedzialek: '2026-12-28', dni }] });
   expect(naEkranie()).toContain('Z planu');
   expect(link()).toBeUndefined();
+});
+
+/** Sesja „Całe ciało 15” z samymi pompkami na pierwszym stopniu. */
+const zPompkami = (poczatek: string): Sesja => ({
+  ...sesja('Całe ciało 15', poczatek),
+  treningId: 'cale-cialo-15',
+  cwiczenia: [
+    {
+      cwiczenieId: 'pompki-na-kolanach',
+      nazwa: 'Pompki przy blacie',
+      rodzaj: 'powtorzenia',
+      hantle: 0,
+      stopien: 1,
+      plan: { serie: 3, ile: 12 },
+      serie: [12, 12, 12].map((ile) => ({ ile, kg: null })),
+    },
+  ],
+});
+const DWA_PELNE = [zPompkami('2026-12-28T17:00:00.000Z'), zPompkami('2026-12-26T17:00:00.000Z')];
+
+test('„Tak” na karcie stopnia od razu zmienia ćwiczenie na trudniejsze', async () => {
+  await otworz('#szczegoly/cale-cialo-15', { sesje: DWA_PELNE });
+  expect(naEkranie()).toContain('Gotowe na więcej?');
+  expect(naEkranie()).toContain('stopień 1 z 4');
+  await mija(1);
+  await kliknij('Tak');
+  expect(naEkranie()).not.toContain('Gotowe na więcej?');
+  expect(naEkranie()).toContain('stopień 2 z 4');
+  expect(naTelefonie().stopnie).toEqual([
+    { treningId: 'cale-cialo-15', cwiczenieId: 'pompki-na-kolanach', stopien: 2 },
+  ]);
+});
+
+test('podwójne stuknięcie „Tak” nie odpowiada na następne pytanie', async () => {
+  const pompki = CALE_CIALO_15.cwiczenia.find((c) => c.id === 'pompki-na-kolanach')!;
+  const obie = { ...CALE_CIALO_15, cwiczenia: [pompki, { ...pompki, id: 'pompki' }] };
+  const sesje = DWA_PELNE.map((s) => ({
+    ...s,
+    cwiczenia: s.cwiczenia.flatMap((c) => [c, { ...c, cwiczenieId: 'pompki' }]),
+  }));
+  await otworz('#szczegoly/cale-cialo-15', { sesje, treningi: [obie] });
+  await mija(1);
+  await kliknij('Tak');
+  await kliknij('Tak');
+  expect(naTelefonie().stopnie).toHaveLength(1);
+  await mija(1);
+  await kliknij('Tak');
+  expect(naTelefonie().stopnie).toHaveLength(2);
+});
+
+test('„Jeszcze nie” chowa kartę, a trening rusza na starym stopniu i go zapisuje', async () => {
+  const bezInnych = {
+    ...CALE_CIALO_15,
+    cwiczenia: CALE_CIALO_15.cwiczenia.filter((c) => c.id === 'pompki-na-kolanach'),
+  };
+  await otworz('#szczegoly/cale-cialo-15', { sesje: DWA_PELNE, treningi: [bezInnych] });
+  await mija(1);
+  await kliknij('Jeszcze nie');
+  expect(naEkranie()).not.toContain('Gotowe na więcej?');
+  await kliknij('Start treningu');
+  await mija(1);
+  await kliknij('Pomiń');
+  await mija(1);
+  expect(naEkranie()).toContain('Pompki przy blacie');
+  expect(naEkranie()).toContain('z 12 powtórzeń');
+  await kliknij('Zrobione');
+  await kliknij('Zakończ trening');
+  await kliknij('Zakończ i zapisz');
+  await kliknij('Zapisz sesję');
+  expect(naTelefonie().sesje[0]?.cwiczenia[0]).toMatchObject({
+    cwiczenieId: 'pompki-na-kolanach',
+    nazwa: 'Pompki przy blacie',
+    stopien: 1,
+  });
 });
 
 test('na samym dole Historii jest data wersji aplikacji', async () => {

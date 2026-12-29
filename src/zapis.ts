@@ -20,6 +20,8 @@ export type Sesja = {
     nazwa: string;
     rodzaj: Rodzaj;
     hantle: 0 | 1 | 2;
+    /** Stopień ścieżki od 1; brak w ćwiczeniach bez ścieżki i w starszych sesjach. */
+    stopien?: number;
     plan: { serie: number; ile: number };
     serie: Seria[];
   }[];
@@ -39,6 +41,15 @@ export type WToku = {
   zakonczony?: true;
 };
 
+/** Gdzie na ścieżce jest ćwiczenie w danym treningu. */
+export type StopienCwiczenia = {
+  treningId: string;
+  cwiczenieId: string;
+  stopien: number;
+  /** Początek najnowszej sesji w chwili „Jeszcze nie”; pytanie wraca po nowszej. */
+  odlozone?: string;
+};
+
 export type Zapis = {
   wersja: 2;
   sesje: Sesja[];
@@ -56,6 +67,8 @@ export type Zapis = {
   plan?: Tydzien[];
   /** Własne szablony tygodnia; brak w zapisach sprzed Planera. */
   szablony?: Szablon[];
+  /** Stopnie ćwiczeń; brak wpisu to pierwszy stopień, a w zapisach sprzed ścieżek brak całości. */
+  stopnie?: StopienCwiczenia[];
 };
 
 type SesjaV1 = Omit<Sesja, 'sekundy' | 'cwiczenia'> & {

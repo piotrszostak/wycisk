@@ -163,16 +163,34 @@ test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {
   expect(html).not.toContain('Wyczyść filtry');
 });
 
+const PRZYSIAD = CALE_CIALO_15.cwiczenia[0]!;
+
 test('okno ćwiczenia ma komentarz, a przy własnym samą wskazówkę', () => {
   const okno = (id: string) =>
     render(OknoCwiczenia, {
-      props: { cwiczenie: { id, nazwa: 'Przysiad', wskazowka: 'plecy proste' }, onwroc: () => {} },
+      props: {
+        cwiczenie: { ...PRZYSIAD, id, wskazowka: 'plecy proste' },
+        onwroc: () => {},
+      },
     }).body;
   const gotowe = okno('przysiad');
   for (const napis of ['Jak zrobić', 'Najczęstszy błąd', 'Łatwiej', 'Trudniej'])
     expect(gotowe).toContain(napis);
   expect(okno('wlasne-1')).toContain('plecy proste');
   expect(okno('wlasne-1')).not.toContain('Jak zrobić');
+});
+
+test('okno pompek pokazuje ścieżkę: cel przy obecnym stopniu i co dalej', () => {
+  const okno = (stopien: number, ile: number) =>
+    render(OknoCwiczenia, {
+      props: { cwiczenie: { ...PRZYSIAD, id: 'pompki', stopien, ile }, onwroc: () => {} },
+    }).body.replace(/<!--.*?-->/g, '');
+  const drugi = okno(2, 9);
+  expect(drugi).toContain('Twoja ścieżka');
+  expect(drugi).toMatch(/na kolanach&nbsp;· cel 9|na kolanach\s· cel 9/);
+  expect(drugi).toContain('Dalej: dwa razy z rzędu 3×12');
+  expect(okno(4, 12)).toContain('To ostatni stopień.');
+  expect(okno(4, 12)).not.toContain('Dalej:');
 });
 
 test('lista ćwiczeń w Bibliotece pokazuje każde raz, ze sprzętem', () => {

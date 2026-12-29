@@ -160,6 +160,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Oprzyj dłonie o stabilny blat albo zrób pompki na kolanach.',
     trudniej: 'Opuszczaj się przez 3 sekundy i zatrzymaj tuż nad podłogą.',
   },
+  'pompki-przy-blacie': {
+    jak: [
+      'Oprzyj dłonie na brzegu stabilnego blatu, szerzej niż barki. Cofnij stopy, aż ciało będzie w linii.',
+      'Z wdechem opuść klatkę do blatu. Łokcie idą skosem w tył, nie prosto na boki.',
+      'Z wydechem odepchnij blat, aż wyprostujesz ręce.',
+    ],
+    blad: 'Biodra opadają albo zostają z tyłu. Napnij brzuch i pośladki, a blat sprawdź, zanim się oprzesz.',
+    latwiej: 'Oprzyj dłonie o ścianę albo podejdź stopami bliżej blatu.',
+    trudniej: 'Opuszczaj się przez 3 sekundy albo cofnij stopy.',
+  },
+  'pompki-wolne': {
+    jak: [
+      'Oprzyj dłonie pod barkami i wyprostuj nogi. Napnij brzuch, pośladki i uda.',
+      'Z wdechem opuszczaj klatkę przez 3 sekundy, licząc w myślach, aż będzie tuż nad podłogą.',
+      'Z wydechem odepchnij podłogę w zwykłym tempie, aż wyprostujesz ręce.',
+    ],
+    blad: 'Pierwsza połowa jest wolna, a druga to spadanie. Licz równo i zatrzymaj się tuż nad podłogą.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię pompkami na kolanach, też wolno.',
+    trudniej: 'Postaw stopy wyżej, na stabilnym stopniu.',
+  },
   'wyciskanie-nad-glowe': {
     jak: [
       'Stań na szerokość bioder, hantle przy barkach, łokcie pod dłońmi. Napnij brzuch i pośladki.',

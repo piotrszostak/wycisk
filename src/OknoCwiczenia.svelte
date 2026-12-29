@@ -1,12 +1,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { KOMENTARZE } from './komentarze';
+  import ListaStopni from './ListaStopni.svelte';
   import Ludzik from './Ludzik.svelte';
   import Pytanie from './Pytanie.svelte';
+  import { SCIEZKI, wyglad } from './sciezki';
   import type { Cwiczenie } from './treningi';
 
   type Props = {
-    cwiczenie: Pick<Cwiczenie, 'id' | 'nazwa' | 'wskazowka'>;
+    cwiczenie: Cwiczenie;
     onwroc: () => void;
     /** Dodatki pod komentarzem. */
     children?: Snippet;
@@ -14,13 +16,17 @@
   let { cwiczenie: c, onwroc, children }: Props = $props();
 
   // Własne ćwiczenie nie ma komentarza: zostaje przy nim wskazówka użytkownika.
-  const komentarz = $derived(KOMENTARZE[c.id]);
+  const sciezka = $derived(SCIEZKI[c.id]);
+  const komentarz = $derived(KOMENTARZE[wyglad(c)]);
 </script>
 
 <Pytanie tytul={c.nazwa} opis={c.wskazowka} doCzytania {onwroc}>
   <div class="kafelek scena">
-    <Ludzik id={c.id} nazwa={c.nazwa} ruch opis="Animacja: {c.nazwa}" />
+    <Ludzik id={wyglad(c)} nazwa={c.nazwa} ruch opis="Animacja: {c.nazwa}" />
   </div>
+  {#if sciezka && c.stopien}
+    <ListaStopni {sciezka} stopien={c.stopien} cwiczenie={c} />
+  {/if}
   {#if komentarz}
     <h3 class="nadtytul">Jak zrobić</h3>
     <ol>

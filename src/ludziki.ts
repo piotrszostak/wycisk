@@ -37,6 +37,8 @@ export type Ludzik = {
   skala?: number;
   /** Położenie ściany za plecami. */
   sciana?: number;
+  /** Lewy brzeg blatu, o który opierają się dłonie. */
+  blat?: Punkt;
 };
 
 type Konczyna = readonly [Punkt, Punkt, Punkt];
@@ -101,6 +103,20 @@ const PODPOR: Poza = {
   dlonie: oba([146, 178]),
   stopy: oba([22, 176]),
 };
+const POZY_POMPEK: readonly Poza[] = [
+  PODPOR,
+  {
+    biodro: [101, 167],
+    bark: [152, 160],
+    dlonie: oba([146, 178]),
+    stopy: oba([22, 176]),
+  },
+];
+const PRZY_BLACIE = {
+  dlonie: oba([164, 103]),
+  stopy: oba([46, 176]),
+  palce: oba([55, 181]),
+} as const;
 const LEZY = {
   biodro: [112, 172],
   bark: [60, 172],
@@ -376,16 +392,14 @@ export const LUDZIKI: Record<string, Ludzik> = {
       },
     ],
   },
-  pompki: {
-    stoi: false,
+  pompki: { stoi: false, pozy: POZY_POMPEK },
+  'pompki-wolne': { stoi: false, pozy: POZY_POMPEK },
+  'pompki-przy-blacie': {
+    stoi: true,
+    blat: [152, 111],
     pozy: [
-      PODPOR,
-      {
-        biodro: [101, 167],
-        bark: [152, 160],
-        dlonie: oba([146, 178]),
-        stopy: oba([22, 176]),
-      },
+      { ...PRZY_BLACIE, biodro: [91, 113], bark: [121, 70], kolana: oba([68, 145]) },
+      { ...PRZY_BLACIE, biodro: [104, 124], bark: [143, 89], kolana: oba([75, 150]) },
     ],
   },
   'wyciskanie-nad-glowe': {

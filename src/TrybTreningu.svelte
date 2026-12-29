@@ -23,6 +23,7 @@
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
   import Scena from './Scena.svelte';
+  import { wyglad } from './sciezki';
   import Sterowanie from './Sterowanie.svelte';
   import { nieGasEkranu, sygnal } from './telefon';
   import { ciezar, czas, dawka, guma, NAZWY_GUM } from './teksty';
@@ -78,7 +79,7 @@
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
   const ostatnio = $derived.by(() => {
-    const ile = ostatnioWSerii(sesje, cwiczenie, p.seria);
+    const ile = ostatnioWSerii(sesje, p.trening.id, cwiczenie, p.seria);
     return ile === null ? null : `ostatnio ${dawka({ ...cwiczenie, ile })}`;
   });
   const potem = $derived.by(() => {
@@ -115,7 +116,7 @@
   </div>
 </NaglowekTreningu>
 
-<Scena id={cwiczenie.id} nazwa={cwiczenie.nazwa}>
+<Scena id={wyglad(cwiczenie)} nazwa={cwiczenie.nazwa}>
   {#if kg !== null}
     <button
       class="ciezar"
@@ -130,7 +131,7 @@
       <span>{guma([opor])}</span>
     </button>
   {/if}
-  {#if KOMENTARZE[cwiczenie.id]}
+  {#if KOMENTARZE[wyglad(cwiczenie)]}
     <button
       class="wskazowka przygaszony"
       aria-label="Jak zrobić: {cwiczenie.nazwa}"
@@ -201,7 +202,7 @@
 
 {#if potem}
   <Nastepne
-    id={potem.id}
+    id={wyglad(potem)}
     podpis={przerwa
       ? 'Po tej serii'
       : p.trening.przerwa === 0

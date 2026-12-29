@@ -73,14 +73,19 @@ function ostatnia<K extends 'kg' | 'opor'>(sesje: readonly Sesja[], id: string, 
   return null;
 }
 
-/** Powtórzenia albo sekundy tej samej serii (od zera) z najnowszej sesji, która ma to ćwiczenie. */
+/** Powtórzenia albo sekundy tej samej serii (od zera) z najnowszej sesji tego treningu,
+    która ma to ćwiczenie na tym samym stopniu. */
 export function ostatnioWSerii(
   sesje: readonly Sesja[],
-  { id, rodzaj }: Pick<Cwiczenie, 'id' | 'rodzaj'>,
+  treningId: string,
+  { id, rodzaj, stopien }: Pick<Cwiczenie, 'id' | 'rodzaj' | 'stopien'>,
   seria: number,
 ): number | null {
   for (const sesja of sesje) {
-    const c = sesja.cwiczenia.find((c) => c.cwiczenieId === id && c.rodzaj === rodzaj);
+    if (sesja.treningId !== treningId) continue;
+    const c = sesja.cwiczenia.find(
+      (c) => c.cwiczenieId === id && c.rodzaj === rodzaj && c.stopien === stopien,
+    );
     if (c && c.serie.length > 0) return c.serie[seria]?.ile ?? null;
   }
   return null;
@@ -260,6 +265,7 @@ export function sesjaZPrzebiegu(p: Przebieg, trudnosc: number | null, notatka: s
       nazwa: c.nazwa,
       rodzaj: c.rodzaj,
       hantle: c.hantle,
+      ...(c.stopien && { stopien: c.stopien }),
       plan: { serie: c.serie, ile: c.ile },
       serie: element(p.wykonane, i),
     })),

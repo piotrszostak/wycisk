@@ -1,11 +1,13 @@
 import { expect, test } from 'vitest';
 import { LUDZIKI, szkielet, type Punkt } from './ludziki';
+import { SCIEZKI } from './sciezki';
 import { TRENINGI } from './treningi';
 
 const odleglosc = (a: Punkt, b: Punkt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-test('każde ćwiczenie ma ludzika', () => {
-  for (const c of TRENINGI.flatMap((t) => t.cwiczenia))
+test('każde ćwiczenie i każdy stopień ma ludzika', () => {
+  const stopnie = Object.values(SCIEZKI).flatMap((s) => s?.stopnie ?? []);
+  for (const c of [...TRENINGI.flatMap((t) => t.cwiczenia), ...stopnie])
     expect(LUDZIKI[c.id], c.nazwa).toBeDefined();
 });
 

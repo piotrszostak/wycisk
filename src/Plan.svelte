@@ -23,6 +23,7 @@
   } from './plan';
   import Pole from './Pole.svelte';
   import Pytanie from './Pytanie.svelte';
+  import { wyglad } from './sciezki';
   import { pobierzPlik } from './telefon';
   import { dzienTygodnia, liczbaSlowo, nazwaDnia, skrotDnia, TYGODNIE, zakresDni } from './teksty';
   import { szacowaneMinuty, type Trening } from './treningi';
@@ -278,7 +279,7 @@
         <li>
           <button class="wiersz" onclick={() => wybierz(numer, t)}>
             <WierszCwiczenia
-              id={pierwsze.id}
+              id={wyglad(pierwsze)}
               nazwa={pierwsze.nazwa}
               tytul={t.nazwa}
               podpis={opis(t)}

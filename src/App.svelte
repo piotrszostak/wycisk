@@ -38,6 +38,7 @@
     type Rozgrzewka,
   } from './rozgrzewka';
   import RuchRozgrzewki from './RuchRozgrzewki.svelte';
+  import { naStopniach, odpowiedz, pytanieOStopien } from './sciezki';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
   import { chronDane, pobierzPlik } from './telefon';
@@ -87,6 +88,9 @@
   }
 
   const treningi = $derived(wszystkieTreningi(zapis));
+  /** Te same treningi z ćwiczeniami na swoich stopniach; Kreator zmienia treść bez stopni. */
+  const naDzis = $derived(treningi.map((t) => naStopniach(t, zapis)));
+  const zmienione = $derived(treningi.filter(zmieniony).map((t) => t.id));
   const wlasne = $derived(zapis.cwiczenia ?? []);
   /** Zapisana na telefonie wersja układanego treningu; brak przy nowym. */
   const zapisany = $derived(treningi.find((t) => t.id === szkic?.trening.id));
@@ -209,7 +213,7 @@
   function start(trening: Trening) {
     if (zapis.wToku) nowy = trening;
     else {
-      rozgrzewka = przedTreningiem(trening, Date.now());
+      rozgrzewka = przedTreningiem(naStopniach(trening, zapis), Date.now());
       location.hash = 'trening';
     }
   }
@@ -231,6 +235,12 @@
     // Bez czekania na zmianę adresu, bo na chwilę pokazałby się Start.
     adres = SZCZEGOLY + id;
     location.replace(adres);
+  }
+
+  function odpowiedzOStopniu(treningId: string, cwiczenieId: string, tak: boolean) {
+    utrwal('odpowiedzi', () =>
+      zmienZapis(localStorage, odpowiedz(wczytaj(localStorage), treningId, cwiczenieId, tak)),
+    );
   }
 
   function wroc() {
@@ -357,10 +367,11 @@
     <p class="karta" role="alert">{bladZapisu}</p>
   {/if}
   {#if ekran === 'start'}
-    <Start {treningi} {zapis} onwroc={wroc} onkopia={zapiszKopie} onpozniej={odlozKopie} />
+    <Start treningi={naDzis} {zapis} onwroc={wroc} onkopia={zapiszKopie} onpozniej={odlozKopie} />
   {:else if ekran === 'biblioteka'}
     <Biblioteka
-      {treningi}
+      treningi={naDzis}
+      {zmienione}
       {wlasne}
       blad={bladZapisu}
       onnowy={zacznijUkladac}
@@ -369,7 +380,7 @@
     />
   {:else if ekran === 'plan'}
     <Plan
-      {treningi}
+      treningi={naDzis}
       {zapis}
       blad={bladZapisu}
       onzmiana={(zmiana) => zmienWlasne('planu', zmiana)}
@@ -387,8 +398,10 @@
     />
   {:else if wybrany && ekran === 'szczegoly'}
     <Szczegoly
-      trening={wybrany}
+      trening={naStopniach(wybrany, zapis)}
       {powrot}
+      pytanie={pytanieOStopien(wybrany, zapis)}
+      onodpowiedz={(cwiczenieId, tak) => odpowiedzOStopniu(wybrany.id, cwiczenieId, tak)}
       onstart={() => start(wybrany)}
       onzmien={() => otworzKreator(wybrany)}
     />

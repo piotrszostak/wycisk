@@ -1,16 +1,30 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
+  import KartaStopnia from './KartaStopnia.svelte';
   import OknoCwiczenia from './OknoCwiczenia.svelte';
+  import { SCIEZKI, wyglad, type PytanieOStopien } from './sciezki';
   import { CWICZENIA, dawka, liczbaSlowo, MINUTY, odmien, SERIE, sprzetCwiczenia } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Cwiczenie, type Trening } from './treningi';
   import WierszCwiczenia from './WierszCwiczenia.svelte';
 
-  type Props = { trening: Trening; powrot: string; onstart: () => void; onzmien: () => void };
-  let { trening, powrot, onstart, onzmien }: Props = $props();
+  type Props = {
+    trening: Trening;
+    powrot: string;
+    /** Ćwiczenie, w którym czas na następny stopień. */
+    pytanie: PytanieOStopien | null;
+    onodpowiedz: (cwiczenieId: string, tak: boolean) => void;
+    onstart: () => void;
+    onzmien: () => void;
+  };
+  let { trening, powrot, pytanie, onodpowiedz, onstart, onzmien }: Props = $props();
 
   let otwarte = $state.raw<Cwiczenie | null>(null);
   const serie = $derived(liczbaSerii(trening));
   const minuty = $derived(szacowaneMinuty(trening));
+  const podpis = (c: Cwiczenie) =>
+    c.stopien
+      ? `stopień ${c.stopien} z ${SCIEZKI[c.id]?.stopnie.length}`
+      : `${liczbaSlowo(c.serie, SERIE)} · ${sprzetCwiczenia(c)}`;
   const kafelki = $derived([
     { liczba: minuty, podpis: odmien(minuty, MINUTY) },
     { liczba: trening.cwiczenia.length, podpis: odmien(trening.cwiczenia.length, CWICZENIA) },
@@ -37,15 +51,17 @@
   {/each}
 </div>
 
+{#if pytanie}
+  {#key pytanie.obecne.id}
+    <KartaStopnia {pytanie} onodpowiedz={(tak) => onodpowiedz(pytanie.obecne.id, tak)} />
+  {/key}
+{/if}
+
 <ul class="karta lista">
   {#each trening.cwiczenia as c (c.id)}
     <li>
       <button class="wiersz-cwiczenia" aria-haspopup="dialog" onclick={() => (otwarte = c)}>
-        <WierszCwiczenia
-          id={c.id}
-          nazwa={c.nazwa}
-          podpis="{liczbaSlowo(c.serie, SERIE)} · {sprzetCwiczenia(c)}"
-        />
+        <WierszCwiczenia id={wyglad(c)} nazwa={c.nazwa} podpis={podpis(c)} />
         <span class="dawka">{c.serie}×{dawka(c)}</span>
         <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
       </button>

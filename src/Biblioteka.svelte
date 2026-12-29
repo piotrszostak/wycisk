@@ -23,14 +23,17 @@
   import Filtry from './Filtry.svelte';
   import FormularzCwiczenia from './FormularzCwiczenia.svelte';
   import Ikona from './Ikona.svelte';
-  import { noweCwiczenie, noweId, zmieniony } from './kreator';
+  import { noweCwiczenie, noweId } from './kreator';
   import { element } from './lista';
   import Ludzik from './Ludzik.svelte';
+  import { wyglad } from './sciezki';
   import { liczbaSlowo, TRENINGI_ODMIANA } from './teksty';
   import { szacowaneMinuty, type Trening, type WlasneCwiczenie } from './treningi';
 
   type Props = {
     treningi: readonly Trening[];
+    /** Id gotowych treningów zmienionych w Kreatorze. */
+    zmienione: readonly string[];
     wlasne: readonly WlasneCwiczenie[];
     blad: string | null;
     onnowy: () => void;
@@ -38,7 +41,7 @@
     oncwiczenie: (c: WlasneCwiczenie) => boolean;
     onusuncwiczenie: (id: string) => boolean;
   };
-  let { treningi, wlasne, blad, onnowy, oncwiczenie, onusuncwiczenie }: Props = $props();
+  let { treningi, zmienione, wlasne, blad, onnowy, oncwiczenie, onusuncwiczenie }: Props = $props();
 
   let edytowane = $state.raw<WlasneCwiczenie | null>(null);
   let listaCwiczen = $state.raw<Cwiczenia>();
@@ -86,12 +89,12 @@
                 <span class="liczba">{szacowaneMinuty(t)}</span>
                 <span class="podpis przygaszony">min</span>
               </div>
-              <div class="ludzik"><Ludzik id={pierwsze.id} nazwa={pierwsze.nazwa} /></div>
+              <div class="ludzik"><Ludzik id={wyglad(pierwsze)} nazwa={pierwsze.nazwa} /></div>
             </div>
             <div>
               <h2>{t.nazwa}</h2>
               <div class="podpis przygaszony">
-                {t.sprzet} · {t.poziom}{zmieniony(t) ? ' · zmieniony' : ''}
+                {t.sprzet} · {t.poziom}{zmienione.includes(t.id) ? ' · zmieniony' : ''}
               </div>
             </div>
           </a>

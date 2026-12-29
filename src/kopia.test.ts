@@ -62,6 +62,21 @@ test('plan i szablony wracają z kopii', () => {
   expect(zKopii(KOPIA_Z_PLANEM)).toEqual(JSON.parse(KOPIA_Z_PLANEM));
 });
 
+// Stały przykład kopii ze ścieżką ćwiczeń. Nie zmieniaj go.
+const KOPIA_ZE_SCIEZKA =
+  '{"wersja":2,"sesje":[{"treningId":"gora-push","nazwa":"Góra – push",' +
+  '"poczatek":"2026-12-30T18:00:00.000Z","koniec":"2026-12-30T18:20:00.000Z","sekundy":1140,' +
+  '"trudnosc":null,"notatka":"","cwiczenia":[{"cwiczenieId":"pompki",' +
+  '"nazwa":"Pompki przy blacie","rodzaj":"powtorzenia","hantle":0,"stopien":1,' +
+  '"plan":{"serie":3,"ile":8},"serie":[{"ile":12,"kg":null}]}]}],"wToku":null,"dzwiek":true,' +
+  '"stopnie":[{"treningId":"gora-push","cwiczenieId":"pompki","stopien":1,' +
+  '"odlozone":"2026-12-30T18:00:00.000Z"},{"treningId":"cale-cialo-15",' +
+  '"cwiczenieId":"pompki-na-kolanach","stopien":2}]}';
+
+test('stopnie ćwiczeń wracają z kopii', () => {
+  expect(zKopii(KOPIA_ZE_SCIEZKA)).toEqual(JSON.parse(KOPIA_ZE_SCIEZKA));
+});
+
 function zPrzerwanym(zmiana: object): string {
   const start = Date.UTC(2026, 11, 27, 17);
   const p = zakonczSerie(rozpocznij(CALE_CIALO_15, [], start), start + 30_000);
@@ -95,6 +110,13 @@ test.each([
   ['plan ze złą godziną', KOPIA_Z_PLANEM.replace('18:00', '25:00')],
   ['plan bez treningu', KOPIA_Z_PLANEM.replace('"treningId":"core-20",', '')],
   ['szablon bez nazwy', KOPIA_Z_PLANEM.replace('"nazwa":"Lekki",', '')],
+  ['stopień zero', KOPIA_ZE_SCIEZKA.replace('"stopien":2', '"stopien":0')],
+  ['stopień bez treningu', KOPIA_ZE_SCIEZKA.replace('"treningId":"cale-cialo-15",', '')],
+  ['stopień ze złą datą', KOPIA_ZE_SCIEZKA.replace('"odlozone":"2026', '"odlozone":"x')],
+  [
+    'sesja ze złym stopniem',
+    KOPIA_ZE_SCIEZKA.replace('"stopien":1,"plan"', '"stopien":"1","plan"'),
+  ],
   ['zakończony ze złym oznaczeniem', zPrzerwanym({ zakonczony: 'tak' })],
   ['przerwany ze złą datą', zPrzerwanym({ zapisano: 'x' })],
 ])('%s: błąd zamiast wczytania', (_, tekst) => {

@@ -47,7 +47,7 @@ _Sprawdzenie:_ testy i podgląd 360×640. Bez zmian w zapisie danych, treningach
 
      Komentarze „Trudniej” przy Przysiadzie sumo i Wykrokach w bok każą wziąć hantel. W ścieżce go nie ma, bo ćwiczenia bez sprzętu nie mogą go wymagać.
    - **Kolejność budowy** (każdy krok: testy, podgląd 360×640, commit):
-     1. Pompki od początku do końca: zasady, nowe pola zapisu, karta z pytaniem, „stopień 2 z 4” na liście i ścieżka w oknie ćwiczenia, „ostatnio” z tego samego treningu i stopnia.
+     1. (zrobione 2026-12-29) Pompki od początku do końca: zasady, nowe pola zapisu, karta z pytaniem, „stopień 2 z 4” na liście i ścieżka w oknie ćwiczenia, „ostatnio” z tego samego treningu i stopnia.
      2. Reszta ćwiczeń bez sprzętu, z nowymi ludzikami i komentarzami.
      3. Hantle i gumy: przyciski 2 · 6 · 10, start od 2 kg i lekkiej gumy, komentarze „Dodaj kilogram” do zmiany.
      4. Powrót o stopień i przerwa 3 tygodni.

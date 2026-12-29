@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest';
 import { KOMENTARZE } from './komentarze';
+import { SCIEZKI } from './sciezki';
 import { TRENINGI } from './treningi';
 
-const ID = [...new Set(TRENINGI.flatMap((t) => t.cwiczenia).map((c) => c.id))];
+const STOPNIE = Object.values(SCIEZKI).flatMap((s) => s?.stopnie ?? []);
+const ID = [...new Set([...TRENINGI.flatMap((t) => t.cwiczenia), ...STOPNIE].map((c) => c.id))];
 
-test('komentarz ma każde gotowe ćwiczenie i nic poza nimi', () => {
+test('komentarz ma każde gotowe ćwiczenie i każdy stopień, i nic poza nimi', () => {
   expect(Object.keys(KOMENTARZE).sort()).toEqual(ID.sort());
 });
 
