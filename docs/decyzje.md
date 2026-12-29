@@ -247,3 +247,20 @@ Kroki i źródła: [plan postępu](plany/postep.md). Użytkownik przyjął popra
 - **Start bez planu dostaje link „Zaplanuj tydzień”, a Historia datę wersji.**
 - *Odłożone:* zapowiedzi głosem (niesprawdzony polski głos bez internetu). *Odrzucone na razie:* dwa ćwiczenia na zmianę (cięższe w odczuciu, przebudowa Trybu treningu).
 - **Pomysły z openGym i Kalimory, bez ich kodu.** Powód: AGPL i GPL są ostrzejsze niż licencja MIT wycisku.
+
+## 2026-12-29 – Poprawki po drugiej ocenie
+
+- **Założenia agenta:** „Zaplanuj tydzień” stoi na Starcie obok „Wszystkie treningi”, w tym samym stylu, i znika, gdy bieżący tydzień ma choć jeden trening. „Wersja z 29 grudnia 2026” to chwila zbudowania aplikacji według zegara telefonu, więc po każdym `git push` telefon pobiera nową wersję, także gdy zmieniła się tylko dokumentacja.
+
+## 2026-12-29 – Ścieżka od początkującego do zaawansowanego: wypytanie
+
+Kierunek i wygląd nie są jeszcze potwierdzone; zostały sprawy z [planu](plany/postep.md), punkt B1.
+
+- **Hantle użytkownika:** dwa gryfy po 2 kg i cztery talerze po 2 kg. Jeden hantel waży więc 2 kg (sam gryf) albo 6 kg (dwa talerze), a w ćwiczeniach z jednym hantlem także 10 kg (cztery talerze; mieszczą się). Dokładanie po kilogramie nie wchodzi w grę.
+- **Poziom aplikacja poznaje z wyników**, a każde ćwiczenie zaczyna od najniższego stopnia („zaczynamy od najniższej”). _Odrzucone:_ pytania na start; ręczny wybór stopnia.
+- **Każde ćwiczenie rośnie osobno.** Powód: nogi, ręce i brzuch rosną w różnym tempie. _Odrzucone:_ cały trening naraz.
+- **Osobne ścieżki bez sprzętu i z hantlami.** Powód: trening „bez sprzętu” nigdy nie zażąda hantli. _Odrzucone:_ jedna wspólna.
+- **Powtórzenia rosną same, o zgodę aplikacja pyta tylko przy trudniejszej wersji albo większym ciężarze.** Powód: rzadkie pytania coś znaczą. Zawęża „użytkownik zatwierdza” z drugiej oceny. _Odrzucone:_ pytanie przy każdej zmianie.
+- **Z samym gryfem 2 kg najpierw do 20 powtórzeń**, dopiero potem pytanie o talerze; po ich założeniu cel wraca do 8. Powód: 2 → 6 kg to trzy razy więcej. _Odrzucone:_ do 12, jak bez sprzętu.
+- **Po dwóch słabszych treningach z rzędu** aplikacja proponuje powrót do łatwiejszej wersji; można zostać. _Odrzucone:_ tylko ręczny powrót.
+- **Po przerwie dłuższej niż 3 tygodnie** powtórzenia wracają na dół zakresu, a wersja zostaje. _Odrzucone:_ stopień łatwiej; bez zmian.
