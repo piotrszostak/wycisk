@@ -92,7 +92,8 @@ async function otworz(adres: string, zapis: Partial<Zapis> = {}) {
 
 const okno = () => document.querySelector('dialog');
 const tytulOkna = () => okno()?.querySelector('h2')?.textContent;
-const naEkranie = () => document.body.textContent;
+/** Bez zawinięć wierszy z kodu, tak jak pokazuje przeglądarka. */
+const naEkranie = () => document.body.textContent.replace(/\s+/g, ' ');
 const naTelefonie = () => wczytaj(localStorage);
 
 const nazwa = (e: Element) =>
@@ -973,9 +974,29 @@ test('gdy poprawka się nie zapisze, okno zostaje z błędem', async () => {
 const NOWY_STOPIEN =
   'Nowy stopień: zrób, ile wyjdzie, z zapasem 2–3 powtórzeń albo 5 sekund. Cel dopasuje się sam.';
 
+const PIERWSZY_RAZ =
+  'Pierwszy raz: zrób, ile wyjdzie, z zapasem 2–3 powtórzeń albo 5 sekund. Cel dopasuje się sam.';
+
+test('trening, którego jeszcze nie było, mówi o pierwszym razie, a nie o stopniu i przerwie', async () => {
+  const inny = { ...sesja('Inny', '2026-11-20T17:00:00.000Z'), treningId: 'core-20' };
+  await otworz('#szczegoly/probny', { sesje: [inny] });
+  expect(naEkranie()).toContain(PIERWSZY_RAZ);
+  expect(naEkranie()).not.toContain('Nowy stopień');
+  expect(naEkranie()).not.toContain(PO_PRZERWIE);
+});
+
+test('robiony już trening z ćwiczeniem na nowym stopniu mówi o nowym stopniu', async () => {
+  await otworz('#szczegoly/probny', {
+    sesje: [sesja('Próbny', '2026-12-28T17:00:00.000Z')],
+    stopnie: [{ treningId: 'probny', cwiczenieId: 'deska', stopien: 2 }],
+  });
+  expect(naEkranie()).toContain(NOWY_STOPIEN);
+  expect(naEkranie()).not.toContain(PIERWSZY_RAZ);
+});
+
 test('pierwszy raz na stopniu: seria na czas idzie do 45 s i kończy ją „Zakończ serię”', async () => {
   await otworz('#szczegoly/probny');
-  expect(naEkranie()).toContain(NOWY_STOPIEN);
+  expect(naEkranie()).toContain(PIERWSZY_RAZ);
   expect(naEkranie()).toContain('2×20 s');
   await kliknij('Start treningu');
   await mija(1);
@@ -1001,6 +1022,7 @@ test('pierwszy raz na stopniu: seria na czas idzie do 45 s i kończy ją „Zako
   location.hash = '#szczegoly/probny';
   await odswiez();
   expect(naEkranie()).not.toContain(NOWY_STOPIEN);
+  expect(naEkranie()).not.toContain(PIERWSZY_RAZ);
   await kliknij('Start treningu');
   await mija(1);
   await kliknij('Pomiń rozgrzewkę');

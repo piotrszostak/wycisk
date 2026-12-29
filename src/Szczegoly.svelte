@@ -22,6 +22,8 @@
     powrot: string;
     /** Cele spadły po długiej przerwie. */
     poPrzerwie: boolean;
+    /** Tego treningu jeszcze nie było. */
+    pierwszyTrening: boolean;
     /** Któreś ćwiczenie jest pierwszy raz na swoim stopniu. */
     nowyStopien: boolean;
     /** Ćwiczenie, w którym czas na trudniejszy albo łatwiejszy stopień. */
@@ -30,8 +32,17 @@
     onstart: () => void;
     onzmien: () => void;
   };
-  let { trening, powrot, poPrzerwie, nowyStopien, pytanie, onodpowiedz, onstart, onzmien }: Props =
-    $props();
+  let {
+    trening,
+    powrot,
+    poPrzerwie,
+    pierwszyTrening,
+    nowyStopien,
+    pytanie,
+    onodpowiedz,
+    onstart,
+    onzmien,
+  }: Props = $props();
 
   let otwarte = $state.raw<Cwiczenie | null>(null);
   const serie = $derived(liczbaSerii(trening));
@@ -78,7 +89,8 @@
 
 {#if nowyStopien}
   <p class="przerwa przygaszony">
-    Nowy stopień: zrób, ile wyjdzie, z zapasem 2–3 powtórzeń albo 5 sekund. Cel dopasuje się sam.
+    {pierwszyTrening ? 'Pierwszy raz' : 'Nowy stopień'}: zrób, ile wyjdzie, z zapasem 2–3 powtórzeń
+    albo 5 sekund. Cel dopasuje się sam.
   </p>
 {/if}
 

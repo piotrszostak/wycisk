@@ -837,10 +837,15 @@ function poPrzerwie(sesje: readonly Sesja[], teraz: number): readonly Sesja[] {
   return koniec === -1 ? sesje : sesje.slice(0, koniec);
 }
 
+/** Czy ten trening był już kiedyś zrobiony. */
+export function bylRobiony(treningId: string, sesje: readonly Sesja[]): boolean {
+  return sesje.some((s) => s.treningId === treningId);
+}
+
 /** Czy cele w tym treningu są niższe, bo od ostatniej sesji minęła długa przerwa. */
 export function poDlugiejPrzerwie(t: Trening, sesje: readonly Sesja[], teraz: number): boolean {
   return (
-    sesje.length > 0 &&
+    bylRobiony(t.id, sesje) &&
     poPrzerwie(sesje, teraz).length === 0 &&
     t.cwiczenia.some((c) => SCIEZKI[c.id])
   );

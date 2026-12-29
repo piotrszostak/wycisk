@@ -579,12 +579,14 @@ test('wygląd bierze się ze stopnia, a bez niego z ćwiczenia', () => {
 });
 
 test('o niższych celach mówi się od 21. dnia bez treningu, do następnego zapisanego', () => {
-  const dawna = sesja(1, [10, 10, 10], 1, 'gora-push');
+  const dawna = sesja(1, [10, 10, 10], 1);
   const poPrzerwie = (sesje: Sesja[], dzien: number, t: Trening = CALE_CIALO_15) =>
     sciezki.poDlugiejPrzerwie(t, sesje, stycznia(dzien));
   expect(poPrzerwie([dawna], 21)).toBe(false);
   expect(poPrzerwie([dawna], 22)).toBe(true);
-  expect(poPrzerwie([sesja(24, [8, 8, 8], 1), dawna], 25)).toBe(false);
+  expect(poPrzerwie([sesja(24, [8, 8, 8], 1, 'gora-push'), dawna], 25)).toBe(false);
+  // Trening, którego jeszcze nie było, nie miał celów, które mogłyby spaść.
+  expect(poPrzerwie([sesja(1, [10, 10, 10], 1, 'gora-push')], 25)).toBe(false);
   expect(poPrzerwie([], 25)).toBe(false);
   const wlasne = CALE_CIALO_15.cwiczenia.map((c, i) => ({ ...c, id: `wlasne-${i}` }));
   expect(poPrzerwie([dawna], 25, { ...CALE_CIALO_15, cwiczenia: wlasne })).toBe(false);

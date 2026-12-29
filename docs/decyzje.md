@@ -457,3 +457,9 @@ Gotowe treningi porównane z sześcioma planami do domu. Użytkownik przyjął c
 - **Po zamknięciu aplikacji** trening wraca do pierwszego niedokończonego ćwiczenia, nie do wybranego na pasku. Powód: format zapisu bez zmian.
 - **Ostrzeżenie „Przerwij przy bólu w klatce, zawrotach albo duszności.”** jest na ekranie rozgrzewki; zdanie o zestawie NHS zniknęło z aplikacji.
 - **Założenia agenta:** „Pomiń ruch” i skok w zatrzymanej rozgrzewce zostawiają ją zatrzymaną; stuknięcie w kreskę ćwiczenia pominiętego przez „Pomiń tylko to ćwiczenie” przywraca je do treningu; ikony z zestawu Tango (domena publiczna).
+
+## 2026-12-29 – Drobne założenia sprawdzone z użytkownikiem
+
+Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
+
+- **Przed pierwszym razem w danym treningu** Szczegóły mówią „Pierwszy raz: zrób, ile wyjdzie…”, bez „Nowy stopień” i bez napisu o 3 tygodniach przerwy. Powód: stopień nic jeszcze nie znaczy, a cele nie miały z czego spaść. Dalej, przy ćwiczeniu na nowym stopniu, zostaje „Nowy stopień: …”.

@@ -38,6 +38,7 @@
     naStopniach,
     odpowiedz,
     pierwszyRaz,
+    bylRobiony,
     poDlugiejPrzerwie,
     pytanieOStopien,
     type PytanieOStopien,
@@ -440,6 +441,7 @@
     {const trening = $derived(naStopniach(wybrany, zapis, teraz))}
     <Szczegoly
       {trening}
+      pierwszyTrening={!bylRobiony(trening.id, zapis.sesje)}
       nowyStopien={trening.cwiczenia.some((c) => pierwszyRaz(trening.id, c, zapis.sesje, teraz))}
       {powrot}
       poPrzerwie={poDlugiejPrzerwie(wybrany, zapis.sesje, teraz)}
