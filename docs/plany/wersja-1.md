@@ -59,10 +59,7 @@ Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commi
 8. **Start i Historia w całości.** Seria tygodni, ten tydzień, wykres 8 tygodni, postęp ciężaru. *Sprawdzenie:* liczby policzone testami na stałych przykładach, także na przełomie roku.
    - Liczenie serii tygodni: zrobione 2026-12-29, jeszcze nie widać go na ekranie.
    - Kafelki „Seria” i „Ten tydzień” na Starcie, wykres 8 tygodni i postęp ciężaru w Historii: wolne, ustalone 2026-12-29 (`docs/decyzje.md`).
-
-## Do rozstrzygnięcia po drodze
-
-- Krok 8: czy „Objętość” liczy oba hantle, czy jeden.
+   - „Objętość” na Podsumowaniu, z oboma hantlami: wolne, ustalone 2026-12-29 (`docs/decyzje.md`).
 
 ## Poza wersją 1
 
