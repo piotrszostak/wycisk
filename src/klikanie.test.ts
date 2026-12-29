@@ -300,3 +300,54 @@ test('na samym dole Historii jest data wersji aplikacji', async () => {
   const ostatni = document.querySelector('main')?.lastElementChild;
   expect(ostatni?.textContent).toMatch(/^Wersja z \d{1,2} \p{L}+ \d{4}$/u);
 });
+
+async function wybierzKopie(tresc: string) {
+  const pole = document.querySelector('input[type=file]');
+  if (!pole) throw new Error('Brak pola wyboru pliku');
+  // Okna wyboru pliku nie da się otworzyć w teście, więc plik trafia do pola wprost.
+  Object.defineProperty(pole, 'files', {
+    configurable: true,
+    value: [new File([tresc], 'kopia.json', { type: 'application/json' })],
+  });
+  pole.dispatchEvent(new Event('change', { bubbles: true }));
+  await odswiez();
+}
+
+test('wczytanie kopii pyta: rezygnacja niczego nie zmienia, a zgoda zastępuje dane', async () => {
+  const naKopii: Zapis = {
+    ...PUSTY_ZAPIS,
+    dzwiek: false,
+    sesje: [
+      sesja('Z kopii', '2026-12-20T17:00:00.000Z'),
+      sesja('Z kopii 2', '2026-12-18T17:00:00.000Z'),
+    ],
+  };
+  await otworz('#historia', { sesje: [sesja('Z telefonu', '2026-12-28T17:00:00.000Z')] });
+  const przed = naTelefonie();
+
+  await wybierzKopie(JSON.stringify(naKopii));
+  expect(tytulOkna()).toBe('Wczytać kopię?');
+  expect(okno()?.textContent).toContain('Na telefonie: 1 trening, w kopii: 2 treningi.');
+  await kliknij('Zostaw, jak jest');
+  expect(okno()).toBeNull();
+  expect(naTelefonie()).toEqual(przed);
+  expect(naEkranie()).toContain('Z telefonu');
+
+  await wybierzKopie(JSON.stringify(naKopii));
+  await kliknij('Wczytaj kopię');
+  expect(okno()).toBeNull();
+  expect(naTelefonie()).toEqual(naKopii);
+  expect(naEkranie()).toContain('Z kopii 2');
+  expect(naEkranie()).not.toContain('Z telefonu');
+});
+
+test('zły plik kopii pokazuje błąd zamiast pytania i niczego nie zmienia', async () => {
+  await otworz('#historia', { sesje: [sesja('Z telefonu', '2026-12-28T17:00:00.000Z')] });
+  const przed = naTelefonie();
+  await wybierzKopie('to nie kopia');
+  expect(okno()).toBeNull();
+  expect(document.querySelector('[role=alert]')?.textContent).toBe(
+    'Nie udało się wczytać pliku „kopia.json”: to nie jest plik kopii. Dane na telefonie zostają bez zmian.',
+  );
+  expect(naTelefonie()).toEqual(przed);
+});
