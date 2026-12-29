@@ -36,9 +36,9 @@
     <p>{komentarz.trudniej}</p>
   {/if}
   {@render children?.()}
-  <div class="dol">
+  {#snippet dol()}
     <button class="przycisk przycisk-glowny" onclick={onwroc}>Zamknij</button>
-  </div>
+  {/snippet}
 </Pytanie>
 
 <style>
@@ -70,18 +70,5 @@
   .numer {
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Komentarz bywa dłuższy niż ekran, a w trakcie treningu okno trzeba zamknąć od razu. */
-  .dol {
-    position: sticky;
-    bottom: calc(-1 * var(--odstep-xl));
-    margin: 0 calc(-1 * var(--odstep-xl)) calc(-1 * var(--odstep-xl));
-    padding: var(--odstep-m) var(--odstep-xl) var(--odstep-xl);
-    background: var(--kolor-pasek);
-  }
-
-  .dol .przycisk {
-    width: 100%;
   }
 </style>

@@ -119,3 +119,9 @@ export function zmienZapis(pamiec: Pamiec, zmiana: Partial<Omit<Zapis, 'wersja'>
 export function dopiszSesje(pamiec: Pamiec, sesja: Sesja): Zapis {
   return zmienZapis(pamiec, { sesje: [sesja, ...wczytaj(pamiec).sesje], wToku: null });
 }
+
+/** Sesję rozpoznaje jej początek: dwie nie mogą zacząć się w tej samej chwili. */
+export function usunSesje(pamiec: Pamiec, poczatek: string): Zapis {
+  const { sesje } = wczytaj(pamiec);
+  return zmienZapis(pamiec, { sesje: sesje.filter((s) => s.poczatek !== poczatek) });
+}

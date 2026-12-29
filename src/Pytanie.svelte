@@ -4,12 +4,16 @@
   type Props = {
     tytul: string;
     opis?: string;
+    /** Mały napis nad tytułem. */
+    nadtytul?: string;
     /** Długa treść: fokus dostaje okno, bo pierwszy przycisk przewinąłby je w dół. */
     doCzytania?: boolean;
     onwroc: () => void;
     children: Snippet;
+    /** Przyciski, które przy długiej treści zostają na dole okna. */
+    dol?: Snippet;
   };
-  let { tytul, opis, doCzytania = false, onwroc, children }: Props = $props();
+  let { tytul, opis, nadtytul, doCzytania = false, onwroc, children, dol }: Props = $props();
 
   let okno: HTMLDialogElement;
   $effect(() => {
@@ -27,9 +31,13 @@
   aria-describedby={opis ? 'pytanie-opis' : undefined}
   onclose={onwroc}
 >
+  {#if nadtytul}<div class="nadtytul">{nadtytul}</div>{/if}
   <h2 id="pytanie-tytul">{tytul}</h2>
   {#if opis}<p id="pytanie-opis" class="przygaszony">{opis}</p>{/if}
-  <div class="przyciski">{@render children()}</div>
+  <div class="przyciski">
+    {@render children()}
+    {#if dol}<div class="dol">{@render dol()}</div>{/if}
+  </div>
 </dialog>
 
 <style>
@@ -63,5 +71,21 @@
     display: flex;
     flex-direction: column;
     gap: var(--odstep-s);
+  }
+
+  .nadtytul {
+    margin-bottom: var(--odstep-xs);
+  }
+
+  /* Treść bywa dłuższa niż ekran, a w trakcie treningu okno trzeba zamknąć od razu. */
+  .dol {
+    position: sticky;
+    bottom: calc(-1 * var(--odstep-xl));
+    margin: 0 calc(-1 * var(--odstep-xl)) calc(-1 * var(--odstep-xl));
+    padding: var(--odstep-m) var(--odstep-xl) var(--odstep-xl);
+    display: grid;
+    grid-auto-flow: column;
+    gap: var(--odstep-s);
+    background: var(--kolor-pasek);
   }
 </style>

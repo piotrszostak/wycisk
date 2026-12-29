@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { dopiszSesje, KLUCZ, wczytaj, zmienZapis, type Sesja, type WToku } from './zapis';
+import {
+  dopiszSesje,
+  KLUCZ,
+  usunSesje,
+  wczytaj,
+  zmienZapis,
+  type Sesja,
+  type WToku,
+} from './zapis';
 
 class Pamiec {
   dane = new Map<string, string>();
@@ -128,6 +136,20 @@ test('dopisana sesja jest pierwsza po ponownym wczytaniu', () => {
     '2026-12-27T10:00:00.000Z',
     '2026-12-26T10:00:00.000Z',
   ]);
+});
+
+test('usunięcie sesji zostawia pozostałe i trening w toku', () => {
+  const pamiec = new Pamiec();
+  dopiszSesje(pamiec, sesja('2026-12-25T10:00:00.000Z'));
+  dopiszSesje(pamiec, sesja('2026-12-26T10:00:00.000Z'));
+  dopiszSesje(pamiec, sesja('2026-12-27T10:00:00.000Z'));
+  zmienZapis(pamiec, { wToku: W_TOKU });
+  usunSesje(pamiec, '2026-12-26T10:00:00.000Z');
+  expect(wczytaj(pamiec).sesje.map((s) => s.poczatek)).toEqual([
+    '2026-12-27T10:00:00.000Z',
+    '2026-12-25T10:00:00.000Z',
+  ]);
+  expect(wczytaj(pamiec).wToku).toEqual(W_TOKU);
 });
 
 test.each([

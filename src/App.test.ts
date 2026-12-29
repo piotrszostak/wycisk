@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
 import Cwiczenia from './Cwiczenia.svelte';
 import OknoCwiczenia from './OknoCwiczenia.svelte';
+import OknoSesji from './OknoSesji.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
 import { CALE_CIALO_15, NOGI_I_POSLADKI, TRENINGI } from './treningi';
@@ -233,6 +234,34 @@ test('nieczytelnego zapisu nie da się skopiować, ale można wczytać kopię', 
   const html = ekran('#historia', new Map([[KLUCZ, 'zepsute']]));
   expect(html).not.toContain('Zapisz kopię');
   expect(html).toContain('Wczytaj kopię');
+});
+
+test('okno sesji pokazuje serie, ciężar, pominięte ćwiczenie i notatkę', () => {
+  const przysiad = SESJA.cwiczenia[0]!;
+  const sesja: Sesja = {
+    ...SESJA,
+    cwiczenia: [
+      {
+        ...przysiad,
+        nazwa: 'Przysiad z hantlami',
+        hantle: 2,
+        serie: [
+          { ile: 12, kg: 5 },
+          { ile: 10, kg: 6 },
+        ],
+      },
+      { ...przysiad, cwiczenieId: 'deska', nazwa: 'Deska', rodzaj: 'czas', serie: [] },
+    ],
+  };
+  const html = render(OknoSesji, {
+    props: { sesja, blad: null, onusun: () => true, onwroc: () => {} },
+  }).body;
+  expect(html).toContain('niedziela · 27 grudnia');
+  expect(html).toContain('14 min · 2 serie · trudność 6/10');
+  expect(html).toContain('2 × 5–6 kg');
+  expect(html).toContain('12 · 10');
+  expect(html.match(/pominięte/g)).toHaveLength(1);
+  expect(html).toContain('lekkie kolano');
 });
 
 test('Podsumowanie treningu przerwanego po jednej serii', () => {

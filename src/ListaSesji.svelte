@@ -1,27 +1,41 @@
 <script lang="ts">
-  import { liczbaSlowo, minutySesji, SERIE, serieSesji, skrotMiesiaca } from './teksty';
+  import Ikona from './Ikona.svelte';
+  import { opisSesji, skrotMiesiaca } from './teksty';
   import type { Sesja } from './zapis';
 
-  let { sesje, notatki = false }: { sesje: Sesja[]; notatki?: boolean } = $props();
+  type Props = {
+    sesje: Sesja[];
+    notatki?: boolean;
+    /** Brak: wierszy nie da się stuknąć. */
+    onwybierz?: (sesja: Sesja) => void;
+  };
+  let { sesje, notatki = false, onwybierz }: Props = $props();
 </script>
+
+{#snippet wiersz(s: Sesja)}
+  {const data = $derived(new Date(s.poczatek))}
+  <div class="data">
+    <div class="liczba">{data.getDate()}</div>
+    <div class="miesiac przygaszony">{skrotMiesiaca(data)}</div>
+  </div>
+  <div class="opis">
+    <div class="nazwa">{s.nazwa}</div>
+    <div class="szczegoly przygaszony">{opisSesji(s)}</div>
+    {#if notatki && s.notatka}<div class="szczegoly notatka">{s.notatka}</div>{/if}
+  </div>
+{/snippet}
 
 <ul class="karta lista">
   {#each sesje as s (s.poczatek)}
-    {const data = $derived(new Date(s.poczatek))}
     <li>
-      <div class="data">
-        <div class="liczba">{data.getDate()}</div>
-        <div class="miesiac przygaszony">{skrotMiesiaca(data)}</div>
-      </div>
-      <div class="opis">
-        <div class="nazwa">{s.nazwa}</div>
-        <div class="szczegoly przygaszony">
-          {minutySesji(s)} min · {liczbaSlowo(serieSesji(s), SERIE)}{s.trudnosc === null
-            ? ''
-            : ` · trudność ${s.trudnosc}/10`}
-        </div>
-        {#if notatki && s.notatka}<div class="szczegoly notatka">{s.notatka}</div>{/if}
-      </div>
+      {#if onwybierz}
+        <button class="wiersz-cwiczenia" aria-haspopup="dialog" onclick={() => onwybierz(s)}>
+          {@render wiersz(s)}
+          <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
+        </button>
+      {:else}
+        <div class="wiersz">{@render wiersz(s)}</div>
+      {/if}
     </li>
   {/each}
 </ul>
@@ -31,7 +45,7 @@
     padding-block: var(--odstep-xs);
   }
 
-  li {
+  .wiersz {
     display: flex;
     gap: var(--odstep-m);
   }
@@ -52,6 +66,7 @@
   }
 
   .opis {
+    flex: 1;
     min-width: 0;
   }
 

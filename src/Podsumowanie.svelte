@@ -1,8 +1,9 @@
 <script lang="ts">
   import { objetosc } from './postepy';
   import { sesjaZPrzebiegu, type Przebieg } from './przebieg';
-  import { ciezar, czas, godzina, serieSesji, wynikSerii, guma } from './teksty';
+  import { czas, godzina, serieSesji } from './teksty';
   import { liczbaSerii } from './treningi';
+  import WynikiCwiczen from './WynikiCwiczen.svelte';
   import type { Sesja } from './zapis';
 
   type Props = {
@@ -59,28 +60,7 @@
   {/if}
 </div>
 
-<ul class="kafelek lista">
-  {#each sesja.cwiczenia as c (c.cwiczenieId)}
-    <li>
-      {const kilogramy = $derived(c.serie.flatMap((s) => s.kg ?? []))}
-      {const opory = $derived(c.serie.flatMap((s) => s.opor ?? []))}
-      <div>
-        {c.nazwa}
-        {#if kilogramy.length > 0}
-          <div class="podpis przygaszony">{ciezar(c.hantle, kilogramy)}</div>
-        {/if}
-        {#if opory.length > 0}
-          <div class="podpis przygaszony">{guma(opory)}</div>
-        {/if}
-      </div>
-      {#if c.serie.length > 0}
-        <span class="wynik">{wynikSerii(c)}</span>
-      {:else}
-        <span class="przygaszony">pominięte</span>
-      {/if}
-    </li>
-  {/each}
-</ul>
+<div class="kafelek wyniki"><WynikiCwiczen cwiczenia={sesja.cwiczenia} /></div>
 
 <fieldset class="kafelek">
   <legend class="tylko-czytnik">Odczucie trudności od 1 do 10 (opcjonalnie)</legend>
@@ -155,21 +135,8 @@
     font-size: 13px;
   }
 
-  .lista {
+  .wyniki {
     padding-block: var(--odstep-xs);
-  }
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--odstep-m);
-    font-size: 14px;
-  }
-
-  .wynik {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
 
   fieldset {

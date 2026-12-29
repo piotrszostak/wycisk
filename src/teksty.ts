@@ -79,6 +79,12 @@ export function serieSesji(sesja: Sesja): number {
   return sesja.cwiczenia.reduce((suma, c) => suma + c.serie.length, 0);
 }
 
+/** Np. „14 min · 2 serie · trudność 6/10”. */
+export function opisSesji(sesja: Sesja): string {
+  const opis = `${minutySesji(sesja)} min · ${liczbaSlowo(serieSesji(sesja), SERIE)}`;
+  return sesja.trudnosc === null ? opis : `${opis} · trudność ${sesja.trudnosc}/10`;
+}
+
 const formatDnia = new Intl.DateTimeFormat('pl-PL', { weekday: 'long' });
 const formatDaty = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long' });
 const formatDniaZRokiem = new Intl.DateTimeFormat('pl-PL', {

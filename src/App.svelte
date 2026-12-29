@@ -40,6 +40,7 @@
   import {
     dopiszSesje,
     PUSTY_ZAPIS,
+    usunSesje,
     wczytaj,
     zastapZapis,
     zmienZapis,
@@ -340,6 +341,8 @@
       {bladKopii}
       onzapisz={zapiszKopie}
       onwczytaj={wybranoKopie}
+      {bladZapisu}
+      onusun={(s) => utrwal('zmiany', () => usunSesje(localStorage, s.poczatek))}
     />
   {:else if wybrany && ekran === 'szczegoly'}
     <Szczegoly

@@ -166,3 +166,27 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **Rekomendacja agenta:** zostać przy wycisku, a przed wersją na Androida wypróbować openGym. (użytkownik nie odniósł się do niej osobno)
 - **Sygnał także na start serii na czas:** ten sam dźwięk i wibracja, gdy kończy się „Przygotuj się”. Uzupełnia „Sygnał” z kroku 3. Powód: w desce patrzy się w podłogę. „Pomiń odliczanie” nie daje sygnału, bo palec jest wtedy na ekranie. (drugie zdanie: założenie)
 - **Rada o kopii:** przypomnienie na Starcie i karta w Historii mówią, żeby przesłać plik poza telefon. Powód: plik w pobranych ginie razem z telefonem. (napisy: założenie)
+
+## 2026-12-29 – Szczegóły sesji w Historii
+
+- **Okno jak Podsumowanie:** stuknięcie sesji w Historii otwiera okno z jedną linią na ćwiczenie. Powód: krótkie i znane z ekranu po treningu. Koszt: po zmianie ciężaru w trakcie widać zakres, a nie ciężar każdej serii. *Odrzucone:* każda seria osobno (długie przewijanie); rozwinięcie w liście (lista skacze, „Usuń” blisko innych sesji).
+
+  ```
+  ┌────────────────────────────┐
+  │ niedziela · 27 grudnia     │
+  │ Całe ciało z hantlami      │
+  │ 24 min · 9 serii · 6/10    │
+  │                            │
+  │ Przysiad z hantlami        │
+  │ 2 × 5–6 kg    12 · 12 · 10 │
+  │ ────────────────────────── │
+  │ Deska         30 · 30 · 22 s│
+  │                            │
+  │ „Ciężko, ale dobrze”       │
+  │                            │
+  │ [Usuń]          [Zamknij]  │
+  └────────────────────────────┘
+  ```
+
+- **„Usuń” pyta** i mówi, że sesja zniknie też z wykresu, postępu ciężaru i planu tygodnia, bo wszystkie liczą się z sesji. Format zapisu bez zmian.
+- **Założenia agenta:** trzy ostatnie sesje na Starcie dalej nie reagują na stuknięcie; przyciski zostają na dole okna, gdy treść się przewija; długi wynik (do 10 serii) łamie się do drugiej linii, także na Podsumowaniu.
