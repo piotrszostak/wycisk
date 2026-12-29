@@ -6,7 +6,7 @@ Każdy krok kończy się sprawdzeniem i commitem. Zapis danych się nie zmienia.
 
 ## Kroki bez pytania
 
-1. **Okno „Zakończyć trening?” (9).** Błąd: gdy okno jest otwarte, a kończy się ostatnia seria na czas, okno zmienia się w „Odrzucić sesję?” i „Odrzuć” wchodzi częściowo w miejsce „Zakończ i zapisz”. Stuknięcie kasuje trening bez dalszych pytań (`src/App.svelte`, okno `pytanie`). Dotyczy „Całe ciało z hantlami” i „Nogi i pośladki”, bo kończą się serią na czas.
+1. **Okno „Zakończyć trening?” (9).** (zrobione 2026-12-29) Błąd: gdy okno jest otwarte, a kończy się ostatnia seria na czas, okno zmienia się w „Odrzucić sesję?” i „Odrzuć” wchodzi częściowo w miejsce „Zakończ i zapisz”. Stuknięcie kasuje trening bez dalszych pytań (`src/App.svelte`, okno `pytanie`). Dotyczy „Całe ciało z hantlami” i „Nogi i pośladki”, bo kończą się serią na czas.
    - Naprawa: gdy trening skończy się pod otwartym oknem, okno się zamyka i widać Podsumowanie.
    - _Sprawdzenie:_ test oraz podgląd 360×640: trening w toku z jedną pozostałą serią na czas, „Wróć do treningu”, X i czekanie do końca serii.
 2. **Napisy (7, 10).** W „Unoszenie tułowia” (`src/komentarze.ts`): „Gdy bolą plecy, przerwij” zamiast przejścia do innego ćwiczenia. Po zapisaniu kopii rada, żeby przesłać plik poza telefon; przypomnienie na Starcie nie może sugerować, że plik w pobranych chroni przed utratą telefonu.

@@ -225,6 +225,8 @@
       p.ciezary !== przebieg.ciezary ||
       p.gumy !== przebieg.gumy;
     przebieg = p;
+    // Ostatnia seria na czas kończy się też pod otwartym oknem; „Odrzuć” weszłoby pod palec zamiast „Zakończ i zapisz”.
+    if (p.faza === 'koniec') pytanie = false;
     if (doUtrwalenia) zapiszWToku();
   }
 
