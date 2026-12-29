@@ -277,3 +277,20 @@ test('„wstecz” w trakcie ruchu pyta, a „Wyjdź” wraca do Szczegółów',
   expect(naEkranie()).toContain('Start treningu');
   expect(naTelefonie().wToku).toBeNull();
 });
+
+test('Start bez planu na ten tydzień prowadzi do Planu', async () => {
+  const link = () =>
+    [...document.querySelectorAll('a')].find((a) => nazwa(a) === 'Zaplanuj tydzień');
+  const dni = [{ treningId: PROBNY.id, nazwa: PROBNY.nazwa }, null, null, null, null, null, null];
+
+  await otworz('#start', { plan: [{ poniedzialek: '2026-12-21', dni }] });
+  link()?.click();
+  await odswiez();
+  expect(location.hash).toBe('#plan');
+  expect(document.querySelector('h1')?.textContent).toBe('Plan');
+
+  if (aplikacja) await unmount(aplikacja);
+  await otworz('#start', { plan: [{ poniedzialek: '2026-12-28', dni }] });
+  expect(naEkranie()).toContain('Z planu');
+  expect(link()).toBeUndefined();
+});

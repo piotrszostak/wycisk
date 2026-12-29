@@ -135,9 +135,12 @@
     </div>
   </section>
 {/if}
-<a class="wszystkie przygaszony" href="#biblioteka" onclick={pokazWszystkieTreningi}>
-  Wszystkie treningi
-</a>
+<div class="linki">
+  {#if tydzien.zaplanowane === 0}
+    <a class="przygaszony" href="#plan">Zaplanuj tydzień</a>
+  {/if}
+  <a class="przygaszony" href="#biblioteka" onclick={pokazWszystkieTreningi}>Wszystkie treningi</a>
+</div>
 
 {#if sesje.length > 0}
   <div class="tytul-listy">
@@ -225,12 +228,17 @@
     font-weight: 600;
   }
 
-  .wszystkie {
-    align-self: center;
+  .linki {
+    display: flex;
+    justify-content: center;
+    gap: var(--odstep-s);
+  }
+
+  .linki a {
     padding: 0 var(--odstep-l);
   }
 
-  .wszystkie,
+  .linki a,
   .tytul-listy a {
     min-height: 44px;
     display: flex;
