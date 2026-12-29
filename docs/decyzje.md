@@ -190,3 +190,7 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 
 - **„Usuń” pyta** i mówi, że sesja zniknie też z wykresu, postępu ciężaru i planu tygodnia, bo wszystkie liczą się z sesji. Format zapisu bez zmian.
 - **Założenia agenta:** trzy ostatnie sesje na Starcie dalej nie reagują na stuknięcie; przyciski zostają na dole okna, gdy treść się przewija; długi wynik (do 10 serii) łamie się do drugiej linii, także na Podsumowaniu.
+
+## 2026-12-29 – aktualizacja z centrali cac44d5 → 6483352
+
+- Naniesiona z sesji centrali, za zgodą użytkownika. Hook `.claude/hooks/adb-poza-sandboksem.js` odmawia komendom adb, które trafiłyby do sandboksa i nie widzą telefonu; test 31 w `/sprawdz-izolacje`.
