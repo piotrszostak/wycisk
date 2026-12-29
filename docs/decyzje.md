@@ -254,7 +254,7 @@ Kroki i źródła: [plan postępu](plany/postep.md). Użytkownik przyjął popra
 
 ## 2026-12-29 – Ścieżka od początkującego do zaawansowanego: wypytanie
 
-Kierunek i wygląd nie są jeszcze potwierdzone; zostały sprawy z [planu](plany/postep.md), punkt B1.
+Reszta ustaleń i potwierdzony kierunek: następny wpis.
 
 - **Hantle użytkownika:** dwa gryfy po 2 kg i cztery talerze po 2 kg. Jeden hantel waży więc 2 kg (sam gryf) albo 6 kg (dwa talerze), a w ćwiczeniach z jednym hantlem także 10 kg (cztery talerze; mieszczą się). Dokładanie po kilogramie nie wchodzi w grę.
 - **Poziom aplikacja poznaje z wyników**, a każde ćwiczenie zaczyna od najniższego stopnia („zaczynamy od najniższej”). _Odrzucone:_ pytania na start; ręczny wybór stopnia.
@@ -264,3 +264,45 @@ Kierunek i wygląd nie są jeszcze potwierdzone; zostały sprawy z [planu](plany
 - **Z samym gryfem 2 kg najpierw do 20 powtórzeń**, dopiero potem pytanie o talerze; po ich założeniu cel wraca do 8. Powód: 2 → 6 kg to trzy razy więcej. _Odrzucone:_ do 12, jak bez sprzętu.
 - **Po dwóch słabszych treningach z rzędu** aplikacja proponuje powrót do łatwiejszej wersji; można zostać. _Odrzucone:_ tylko ręczny powrót.
 - **Po przerwie dłuższej niż 3 tygodnie** powtórzenia wracają na dół zakresu, a wersja zostaje. _Odrzucone:_ stopień łatwiej; bez zmian.
+
+## 2026-12-29 – Ścieżka: stopnie, pytanie i ekrany
+
+Kierunek potwierdzony przez użytkownika. Tabela stopni i kolejność budowy: [plan](plany/postep.md), punkt B1.
+
+- **Każde gotowe ćwiczenie ma 3–4 stopnie** z opisów „Łatwiej” i „Trudniej”; nowy ludzik tylko przy innej pozycji. Powód: rośnie cały trening. _Odrzucone:_ tylko główne ruchy; dwa stopnie bez łatwiejszej wersji.
+- **Trzy zakresy:** 8–12 w cięższych, 12–20 w lżejszych i liczonych na obie nogi, 20–45 s na czas. Z hantlem 2 kg 8–20, jak ustalono wcześniej. Powód: wykroki 16 to po 8 na nogę. Podział jest propozycją agenta, badania takich liczb nie podają. _Odrzucone:_ wszędzie 8–12; zakres od liczby z planu.
+- **Pytanie po dwóch treningach z rzędu**, w których wszystkie serie doszły do góry zakresu. Powód: jeden dobry dzień to za mało. _Odrzucone:_ po jednym; z oceną trudności (dotyczy całego treningu).
+- **Cel to najsłabsza seria z ostatniego razu + 1**, na czas + 5 s. Powód: kto robi więcej, idzie szybciej. _Odrzucone:_ stałe +1 albo +2 po udanym treningu.
+- **Stopień osobny w każdym treningu.** Skutek: ten sam awans zatwierdza się w każdym z nich. _Odrzucone:_ wspólny, polecany przez agenta (jedna siła, jedno pytanie).
+- **Gumy: lekka, średnia i mocna**; użytkownik ma wszystkie trzy, więc są stopniami.
+- **Ciężar przeskakuje między 2 i 6 kg, a z jednym hantlem także 10 kg; start od 2 kg.** Zmienia „co 1 kg, pierwszy raz 5 kg, zakres 1–60” z kroku 3, bo takich hantli użytkownik nie ma. Stare wyniki zostają w Historii. _Odrzucone:_ co 1 kg od 2; lista hantli w ustawieniach.
+- **Gotowe ćwiczenia rosną także w treningach z Kreatora, własne stoją na wpisanej liczbie.** Przy gotowym ustawia się w Kreatorze tylko serie. _Odrzucone:_ zmienione treningi bez postępu; przełącznik przy ćwiczeniu.
+- **Zapis danych:** dochodzą opcjonalne pola ze stopniem i odpowiedzią na pytanie, a sesja pamięta stopień ćwiczenia. Obecne dane i stare kopie wczytują się bez zmian. _Odrzucone:_ zgadywanie stopnia z Historii (gubi „jeszcze nie”, a usunięcie sesji cofa stopień).
+- **Pytanie na Szczegółach treningu, jako karta nad listą ćwiczeń.** Powód: przechodzi przez nie każdy start i od razu wiadomo, czy założyć talerze. Bez odpowiedzi trening rusza na starym stopniu. _Odrzucone:_ na Podsumowaniu; okno po „Start treningu”.
+- **„Stopień 2 z 4” na liście ćwiczeń, cała ścieżka w oknie po stuknięciu.** Zastępuje „3 serie · bez sprzętu”. _Odrzucone:_ kropki; osobna lista w Historii.
+
+  ```
+  (<)                  [Zmień]    Pompki na kolanach
+  Góra – push                     [     ludzik w ruchu     ]
+  [16 min] [5 ćwicz.] [15 ser.]   TWOJA ŚCIEŻKA
+  ┌──────────────────────────┐    ✓ 1. przy blacie
+  │ GOTOWE NA WIĘCEJ?        │    ● 2. na kolanach · cel 9
+  │ Pompki na kolanach       │    ○ 3. zwykłe
+  │ Dwa razy z rzędu 12·12·12│    ○ 4. wolne, 3 s w dół
+  │ przy blacie. Teraz 3×8.  │    Dalej: dwa razy z rzędu 3×12
+  │ [Jeszcze nie] [Tak]      │    JAK ZROBIĆ …
+  └──────────────────────────┘    [         Zamknij         ]
+  Pompki przy blacie   3×12 >
+  stopień 1 z 4
+  [▶     Start treningu     ]
+  ```
+
+- **Założenia potwierdzone w streszczeniu:**
+  - pierwszy trening po zmianie będzie lżejszy niż dziś, bo dawne wyniki nie podnoszą stopnia;
+  - „ostatnio” pokazuje ten sam trening i stopień (zmienia „także z innego treningu” z wpisu o ostatnim wyniku);
+  - „Jeszcze nie” wraca po następnym treningu na górze zakresu;
+  - słabszy trening to taki, w którym któraś seria jest poniżej dołu zakresu; po dwóch ta sama karta proponuje „Zostaję” albo „Wróć”;
+  - kilka pytań pokazuje się jedno po drugim;
+  - seria z innym ciężarem lub gumą niż na stopniu i ćwiczenie przerwane przed końcem nie liczą się do pytania;
+  - przerwa 3 tygodni to czas bez żadnego treningu;
+  - na ostatnim stopniu, na górze zakresu, cel już nie rośnie.
