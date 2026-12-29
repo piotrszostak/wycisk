@@ -19,9 +19,9 @@
   type Props = {
     trening: Trening;
     powrot: string;
-    /** Ćwiczenie, w którym czas na następny stopień. */
+    /** Ćwiczenie, w którym czas na trudniejszy albo łatwiejszy stopień. */
     pytanie: PytanieOStopien | null;
-    onodpowiedz: (cwiczenieId: string, tak: boolean) => void;
+    onodpowiedz: (pytanie: PytanieOStopien, tak: boolean) => void;
     onstart: () => void;
     onzmien: () => void;
   };
@@ -64,7 +64,7 @@
 
 {#if pytanie}
   {#key pytanie.obecne.id}
-    <KartaStopnia {pytanie} onodpowiedz={(tak) => onodpowiedz(pytanie.obecne.id, tak)} />
+    <KartaStopnia {pytanie} onodpowiedz={(tak) => onodpowiedz(pytanie, tak)} />
   {/key}
 {/if}
 

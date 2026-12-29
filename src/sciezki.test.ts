@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { naStopniach, obciazenie, odpowiedz, pytanieOStopien, SCIEZKI, wyglad } from './sciezki';
+import * as sciezki from './sciezki';
+import { obciazenie, SCIEZKI, wyglad } from './sciezki';
 import {
   CALE_CIALO_15,
   CALE_CIALO_Z_HANTLAMI,
@@ -14,9 +15,21 @@ import { PUSTY_ZAPIS, type Seria, type Sesja, type Zapis } from './zapis';
 
 const POMPKI = 'pompki-na-kolanach';
 
+/** Dzień stycznia 2027; „dziś” jest 8 stycznia, tuż po próbnych sesjach. */
+const stycznia = (dzien: number) => Date.UTC(2027, 0, dzien, 17);
+const naStopniach = (t: Trening, z: Zapis, teraz = stycznia(8)) => sciezki.naStopniach(t, z, teraz);
+const pytanieOStopien = (t: Trening, z: Zapis, teraz = stycznia(8)) =>
+  sciezki.pytanieOStopien(t, z, teraz);
+/** Zapis po odpowiedzi na kartę, która teraz stoi na ekranie. */
+function poOdpowiedzi(t: Trening, z: Zapis, tak: boolean): Zapis {
+  const pytanie = pytanieOStopien(t, z);
+  if (!pytanie) throw new Error('Nie ma pytania');
+  return { ...z, ...sciezki.odpowiedz(z, t.id, pytanie, tak) };
+}
+
 /** Trening z samymi pompkami; dzień stycznia 2027 odróżnia sesje. */
 function sesja(dzien: number, serie: number[], stopien?: number, treningId = 'cale-cialo-15') {
-  const poczatek = new Date(Date.UTC(2027, 0, dzien, 17)).toISOString();
+  const poczatek = new Date(stycznia(dzien)).toISOString();
   return {
     treningId,
     nazwa: 'Całe ciało 15',
@@ -174,7 +187,8 @@ test('po dwóch treningach 3×20 z 2 kg pytanie o 6 kg, od 8 powtórzeń', () =>
   expect(pytanieOStopien(Z_HANTLAMI, zapis(pelne(2, 20)))).toMatchObject({
     obecne: { nazwa: 'Przysiad z hantlami', stopien: 1 },
     nowe: { nazwa: 'Przysiad z hantlami', ile: 8, stopien: 2 },
-    gora: 20,
+    kierunek: 'wyzej',
+    granica: 20,
   });
 });
 
@@ -182,7 +196,8 @@ test('pytanie o trzeci stopień przychodzi już po 3×12 z 6 kg', () => {
   const sesje = [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, 12, 12, 12), 2));
   expect(pytanieOStopien(Z_HANTLAMI, naStopniu(Z_HANTLAMI, sesje, 2))).toMatchObject({
     nowe: { nazwa: 'Wolny przysiad, hantle', ile: 8, stopien: 3 },
-    gora: 12,
+    kierunek: 'wyzej',
+    granica: 12,
   });
 });
 
@@ -205,7 +220,8 @@ test('guma: do 12 powtórzeń, a serie z inną gumą się nie liczą', () => {
   expect(pytanieOStopien(Z_GUMA, zapis(dwa('mocna')))).toBeNull();
   expect(pytanieOStopien(Z_GUMA, zapis(dwa('lekka')))).toMatchObject({
     nowe: { nazwa: 'Wiosłowanie gumą', ile: 8, stopien: 2 },
-    gora: 12,
+    kierunek: 'wyzej',
+    granica: 12,
   });
 });
 
@@ -246,7 +262,8 @@ test('po dwóch deskach po 45 sekund pytanie o zwykłą, od 20 sekund', () => {
   expect(pytanieOStopien(CORE_20, zapis(sesje))).toMatchObject({
     obecne: { id: 'deska', nazwa: 'Deska na kolanach' },
     nowe: { nazwa: 'Deska', ile: 20, stopien: 2 },
-    gora: 45,
+    kierunek: 'wyzej',
+    granica: 45,
   });
 });
 
@@ -301,13 +318,14 @@ test('pytanie podaje obecną i następną wersję z celem', () => {
   expect(pytanieOStopien(CALE_CIALO_15, z)).toMatchObject({
     obecne: { id: POMPKI, nazwa: 'Pompki przy blacie', serie: 3 },
     nowe: { nazwa: 'Pompki na kolanach', serie: 3, ile: 8 },
-    gora: 12,
+    kierunek: 'wyzej',
+    granica: 12,
   });
 });
 
 test('„Tak” podnosi stopień tylko w tym treningu', () => {
   const z = zapis([sesja(5, PELNE, 1), sesja(3, PELNE, 1)]);
-  const po = { ...z, ...odpowiedz(z, 'cale-cialo-15', POMPKI, true) };
+  const po = poOdpowiedzi(CALE_CIALO_15, z, true);
   expect(pompki(po)).toMatchObject({ nazwa: 'Pompki na kolanach', ile: 8, stopien: 2 });
   expect(pytanieOStopien(CALE_CIALO_15, po)).toBeNull();
   expect(naStopniach(GORA_PUSH, po).cwiczenia[0]?.stopien).toBe(1);
@@ -316,7 +334,7 @@ test('„Tak” podnosi stopień tylko w tym treningu', () => {
 test('„Jeszcze nie” wraca dopiero po następnym treningu na górze zakresu', () => {
   const sesje = [sesja(5, PELNE, 1), sesja(3, PELNE, 1)];
   const z = zapis(sesje);
-  const po = { ...z, ...odpowiedz(z, 'cale-cialo-15', POMPKI, false) };
+  const po = poOdpowiedzi(CALE_CIALO_15, z, false);
   expect(pompki(po)).toMatchObject({ stopien: 1, ile: 12 });
   const pyta = (nowe: Sesja[]) =>
     pytanieOStopien(CALE_CIALO_15, { ...po, sesje: [...nowe, ...sesje] }) !== null;
@@ -326,11 +344,117 @@ test('„Jeszcze nie” wraca dopiero po następnym treningu na górze zakresu',
 });
 
 test('odpowiedź po „Jeszcze nie” nie zostawia dwóch wpisów', () => {
-  const z = zapis([sesja(5, PELNE, 1), sesja(3, PELNE, 1)]);
-  const nie = { ...z, ...odpowiedz(z, 'cale-cialo-15', POMPKI, false) };
-  expect(odpowiedz(nie, 'cale-cialo-15', POMPKI, true).stopnie).toEqual([
+  const sesje = [sesja(5, PELNE, 1), sesja(3, PELNE, 1)];
+  const nie = poOdpowiedzi(CALE_CIALO_15, zapis(sesje), false);
+  const znowu = { ...nie, sesje: [sesja(7, PELNE, 1), ...sesje] };
+  expect(poOdpowiedzi(CALE_CIALO_15, znowu, true).stopnie).toEqual([
     { treningId: 'cale-cialo-15', cwiczenieId: POMPKI, stopien: 2 },
   ]);
+});
+
+const SLABE = [9, 8, 7];
+
+test.each<[string, Zapis, boolean]>([
+  ['dwa razy z rzędu', zapis([sesja(5, SLABE, 2), sesja(3, SLABE, 2)], 2), true],
+  ['dopiero raz', zapis([sesja(5, SLABE, 2)], 2), false],
+  ['dół zakresu to nie za mało', zapis([sesja(5, [8, 8, 8], 2), sesja(3, SLABE, 2)], 2), false],
+  [
+    'z dobrym treningiem pomiędzy',
+    zapis([sesja(7, SLABE, 2), sesja(5, [9, 9, 8], 2), sesja(3, SLABE, 2)], 2),
+    false,
+  ],
+  [
+    'przerwany pomiędzy się nie liczy',
+    zapis([sesja(7, SLABE, 2), sesja(5, [3], 2), sesja(3, SLABE, 2)], 2),
+    true,
+  ],
+  ['drugi raz w innym treningu', zapis([sesja(5, SLABE, 2), sesja(3, SLABE, 2, 'x')], 2), false],
+  ['pierwszy stopień', zapis([sesja(5, SLABE, 1), sesja(3, SLABE, 1)]), false],
+  ['ostatni stopień', zapis([sesja(5, SLABE, 4), sesja(3, SLABE, 4)], 4), true],
+])('pytanie o powrót: %s', (_, z, jest) => {
+  expect(pytanieOStopien(CALE_CIALO_15, z) !== null).toBe(jest);
+});
+
+test('pytanie o powrót podaje łatwiejszą wersję, jej cel i dół zakresu', () => {
+  const z = zapis([sesja(5, SLABE, 2), sesja(3, SLABE, 2)], 2);
+  expect(pytanieOStopien(CALE_CIALO_15, z)).toMatchObject({
+    kierunek: 'nizej',
+    obecne: { nazwa: 'Pompki na kolanach', stopien: 2 },
+    nowe: { nazwa: 'Pompki przy blacie', stopien: 1, serie: 3, ile: 8 },
+    granica: 8,
+  });
+});
+
+test('„Wróć” daje łatwiejszą wersję od dołu zakresu, mimo dawnych wyników z góry', () => {
+  const dawne = [sesja(2, PELNE, 1), sesja(1, PELNE, 1)];
+  const z = zapis([sesja(5, SLABE, 2), sesja(3, SLABE, 2), ...dawne], 2);
+  const po = poOdpowiedzi(CALE_CIALO_15, z, true);
+  expect(pompki(po)).toMatchObject({ nazwa: 'Pompki przy blacie', ile: 8, stopien: 1 });
+  expect(pytanieOStopien(CALE_CIALO_15, po)).toBeNull();
+  // Jeden pełny trening po powrocie to jeszcze nie dwa z rzędu.
+  const raz = { ...po, sesje: [sesja(7, PELNE, 1), ...po.sesje] };
+  expect(pompki(raz)?.ile).toBe(12);
+  expect(pytanieOStopien(CALE_CIALO_15, raz)).toBeNull();
+});
+
+test('„Zostaję” zostawia stopień, a karta wraca po następnym słabszym treningu', () => {
+  const sesje = [sesja(5, SLABE, 2), sesja(3, SLABE, 2)];
+  const po = poOdpowiedzi(CALE_CIALO_15, zapis(sesje, 2), false);
+  expect(pompki(po)).toMatchObject({ stopien: 2, ile: 8 });
+  const pyta = (nowe: Sesja[]) =>
+    pytanieOStopien(CALE_CIALO_15, { ...po, sesje: [...nowe, ...sesje] }) !== null;
+  expect(pyta([])).toBe(false);
+  expect(pyta([sesja(7, [8, 8, 8], 2)])).toBe(false);
+  expect(pyta([sesja(7, SLABE, 2)])).toBe(true);
+});
+
+test('po dwóch słabszych treningach z 6 kg karta proponuje 2 kg', () => {
+  const sesje = [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, 8, 7, 6), 2));
+  const pytanie = pytanieOStopien(Z_HANTLAMI, naStopniu(Z_HANTLAMI, sesje, 2));
+  expect(pytanie).toMatchObject({ kierunek: 'nizej', nowe: { stopien: 1, ile: 8 }, granica: 8 });
+  expect(obciazenie(pytanie!.nowe)).toEqual({ kg: 2 });
+});
+
+test('po dwóch deskach poniżej 20 sekund karta proponuje łatwiejszą', () => {
+  const z = {
+    ...PUSTY_ZAPIS,
+    sesje: [deska(5, [25, 20, 19], 2), deska(3, [20, 15, 10], 2)],
+    stopnie: [{ treningId: 'core-20', cwiczenieId: 'deska', stopien: 2 }],
+  };
+  expect(pytanieOStopien(CORE_20, z)).toMatchObject({
+    kierunek: 'nizej',
+    nowe: { nazwa: 'Deska na kolanach', ile: 20 },
+    granica: 20,
+  });
+});
+
+test('po 3 tygodniach bez treningu cel wraca na dół zakresu, a stopień zostaje', () => {
+  const z = zapis([sesja(1, [10, 10, 10], 2)], 2);
+  const kiedy = (dzien: number) => naStopniach(CALE_CIALO_15, z, stycznia(dzien));
+  const pompkiDnia = (dzien: number) => kiedy(dzien).cwiczenia.find((c) => c.id === POMPKI);
+  expect(pompkiDnia(21)).toMatchObject({ stopien: 2, ile: 11 });
+  expect(pompkiDnia(22)).toMatchObject({ stopien: 2, ile: 8 });
+});
+
+test('inny trening w ciągu 3 tygodni to nie przerwa', () => {
+  const z = zapis([sesja(15, [9, 9, 9], 1, 'gora-push'), sesja(1, [10, 10, 10], 1)]);
+  const dzis = naStopniach(CALE_CIALO_15, z, stycznia(30));
+  expect(dzis.cwiczenia.find((c) => c.id === POMPKI)?.ile).toBe(11);
+});
+
+test('po przerwie pierwszy inny trening nie przywraca dawnego celu', () => {
+  const z = zapis([sesja(29, [9, 9, 9], 1, 'gora-push'), sesja(1, [10, 10, 10], 1)]);
+  const dzis = naStopniach(CALE_CIALO_15, z, stycznia(30));
+  expect(dzis.cwiczenia.find((c) => c.id === POMPKI)?.ile).toBe(8);
+});
+
+test('wyniki sprzed przerwy nie pytają o stopień w żadną stronę', () => {
+  const dwa = (serie: number[], stopien: number) =>
+    zapis([sesja(3, serie, stopien), sesja(1, serie, stopien)], stopien);
+  for (const z of [dwa(PELNE, 1), dwa(SLABE, 2)]) {
+    expect(pytanieOStopien(CALE_CIALO_15, z, stycznia(23))).not.toBeNull();
+    expect(pytanieOStopien(CALE_CIALO_15, z, stycznia(24))).toBeNull();
+  }
 });
 
 test('stopień wyższy niż koniec ścieżki to ostatni stopień', () => {

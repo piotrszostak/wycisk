@@ -46,7 +46,7 @@ export type StopienCwiczenia = {
   treningId: string;
   cwiczenieId: string;
   stopien: number;
-  /** Początek najnowszej sesji w chwili „Jeszcze nie”; pytanie wraca po nowszej. */
+  /** Początek najnowszej sesji w chwili „Jeszcze nie” albo „Zostaję”; pytanie wraca po nowszej. */
   odlozone?: string;
 };
 

@@ -622,6 +622,8 @@ type Dane = Pick<Zapis, 'sesje' | 'stopnie'>;
 type Wynik = Sesja['cwiczenia'][number];
 
 const DO_PYTANIA = 2;
+/** Po takiej przerwie bez żadnego treningu dawne wyniki nic już nie mówią o sile. */
+const PRZERWA_MS = 21 * 24 * 60 * 60 * 1000;
 /** O ile rośnie cel po treningu: powtórzenia albo sekundy. */
 const KROK: Record<Rodzaj, number> = { powtorzenia: 1, czas: 5 };
 
@@ -654,6 +656,18 @@ function serieStopnia({ cwiczenieId: id, stopien, serie }: Wynik) {
   );
 }
 
+/** Sesje od najnowszej do ostatniej długiej przerwy, także tej, która trwa do teraz. */
+function poPrzerwie(sesje: readonly Sesja[], teraz: number): readonly Sesja[] {
+  let nowsza = teraz;
+  const koniec = sesje.findIndex(({ poczatek }) => {
+    const starsza = Date.parse(poczatek);
+    const przerwa = nowsza - starsza >= PRZERWA_MS;
+    nowsza = starsza;
+    return przerwa;
+  });
+  return koniec === -1 ? sesje : sesje.slice(0, koniec);
+}
+
 /** Wyniki ćwiczenia w tym treningu od najnowszego, tylko z wszystkimi seriami takimi jak na stopniu. */
 function pelneWyniki(sesje: readonly Sesja[], treningId: string, id: string) {
   return sesje
@@ -670,65 +684,73 @@ const najslabsza = ({ serie }: Pick<Wynik, 'serie'>) => Math.min(...serie.map((s
 const wpis = ({ stopnie = [] }: Dane, treningId: string, id: string) =>
   stopnie.find((s) => s.treningId === treningId && s.cwiczenieId === id);
 
-function naStopniu(c: Cwiczenie, sciezka: Sciezka, stopien: number, ile: number): Cwiczenie {
+function naStopniu(c: Cwiczenie, sciezka: Sciezka, stopien: number, ile: number) {
   const { nazwa, wskazowka } = element(sciezka.stopnie, stopien - 1);
   return { ...c, nazwa, wskazowka, ile, stopien };
 }
 
-function dzisiejsze(c: Cwiczenie, treningId: string, dane: Dane): Cwiczenie {
+function dzisiejsze(c: Cwiczenie, treningId: string, dane: Dane, teraz: number): Cwiczenie {
   const sciezka = SCIEZKI[c.id];
   if (!sciezka) return c;
   const stopien = Math.min(wpis(dane, treningId, c.id)?.stopien ?? 1, sciezka.stopnie.length);
   const gora = goraZakresu(sciezka, stopien);
-  const ostatni = pelneWyniki(dane.sesje, treningId, c.id).find((w) => w.stopien === stopien);
-  const cel = ostatni ? najslabsza(ostatni) + KROK[c.rodzaj] : sciezka.od;
+  // Wyniki sprzed zmiany stopnia się nie liczą, więc powrót też zaczyna od dołu zakresu.
+  const [ostatni] = pelneWyniki(poPrzerwie(dane.sesje, teraz), treningId, c.id);
+  const cel = ostatni?.stopien === stopien ? najslabsza(ostatni) + KROK[c.rodzaj] : sciezka.od;
   return naStopniu(c, sciezka, stopien, Math.min(gora, Math.max(sciezka.od, cel)));
 }
 
 /** Trening na dziś: ćwiczenia ze ścieżką w wersji ze swojego stopnia i z celem z ostatniego razu. */
-export function naStopniach(t: Trening, dane: Dane): Trening {
-  return { ...t, cwiczenia: t.cwiczenia.map((c) => dzisiejsze(c, t.id, dane)) };
+export function naStopniach(t: Trening, dane: Dane, teraz: number): Trening {
+  return { ...t, cwiczenia: t.cwiczenia.map((c) => dzisiejsze(c, t.id, dane, teraz)) };
 }
 
 export type PytanieOStopien = {
-  obecne: Cwiczenie;
-  nowe: Cwiczenie;
-  /** Powtórzenia albo sekundy, które wyszły w każdej serii. */
-  gora: number;
+  kierunek: 'wyzej' | 'nizej';
+  obecne: Cwiczenie & { stopien: number };
+  nowe: Cwiczenie & { stopien: number };
+  /** Góra zakresu, która wyszła w każdej serii, albo dół, do którego któraś nie doszła. */
+  granica: number;
 };
 
-/** Pierwsze ćwiczenie, w którym czas zapytać o następny stopień. */
-export function pytanieOStopien(t: Trening, dane: Dane): PytanieOStopien | null {
-  for (const obecne of naStopniach(t, dane).cwiczenia) {
-    const sciezka = SCIEZKI[obecne.id];
-    const { stopien } = obecne;
-    if (!sciezka || !stopien || stopien === sciezka.stopnie.length) continue;
-    const gora = goraZakresu(sciezka, stopien);
-    const ostatnie = pelneWyniki(dane.sesje, t.id, obecne.id).slice(0, DO_PYTANIA);
-    const odlozone = wpis(dane, t.id, obecne.id)?.odlozone;
+/** Pierwsze ćwiczenie, w którym czas zapytać o następny stopień albo o powrót do łatwiejszego. */
+export function pytanieOStopien(t: Trening, dane: Dane, teraz: number): PytanieOStopien | null {
+  const sesje = poPrzerwie(dane.sesje, teraz);
+  for (const c of naStopniach(t, dane, teraz).cwiczenia) {
+    const sciezka = SCIEZKI[c.id];
+    const { stopien } = c;
+    if (!sciezka || !stopien) continue;
+    const ostatnie = pelneWyniki(sesje, t.id, c.id).slice(0, DO_PYTANIA);
+    const odlozone = wpis(dane, t.id, c.id)?.odlozone;
     if (
-      ostatnie.length === DO_PYTANIA &&
-      ostatnie.every((w) => w.stopien === stopien && najslabsza(w) >= gora) &&
-      (odlozone === undefined || element(ostatnie, 0).poczatek > odlozone)
-    ) {
-      return {
-        obecne,
-        nowe: naStopniu(obecne, sciezka, stopien + 1, sciezka.od),
-        gora,
-      };
-    }
+      ostatnie.length < DO_PYTANIA ||
+      ostatnie.some((w) => w.stopien !== stopien) ||
+      (odlozone !== undefined && element(ostatnie, 0).poczatek <= odlozone)
+    )
+      continue;
+    const pytanie = (kierunek: PytanieOStopien['kierunek'], nowy: number, granica: number) => ({
+      kierunek,
+      obecne: { ...c, stopien },
+      nowe: naStopniu(c, sciezka, nowy, sciezka.od),
+      granica,
+    });
+    const gora = goraZakresu(sciezka, stopien);
+    if (stopien < sciezka.stopnie.length && ostatnie.every((w) => najslabsza(w) >= gora))
+      return pytanie('wyzej', stopien + 1, gora);
+    if (stopien > 1 && ostatnie.every((w) => najslabsza(w) < sciezka.od))
+      return pytanie('nizej', stopien - 1, sciezka.od);
   }
   return null;
 }
 
-/** Odpowiedź na pytanie: następny stopień albo odłożenie do nowszego treningu na górze zakresu. */
+/** Odpowiedź na pytanie: nowy stopień albo odłożenie do nowszego treningu z takim samym wynikiem. */
 export function odpowiedz(
   dane: Dane,
   treningId: string,
-  cwiczenieId: string,
+  { obecne, nowe }: PytanieOStopien,
   tak: boolean,
 ): Pick<Zapis, 'stopnie'> {
-  const stopien = wpis(dane, treningId, cwiczenieId)?.stopien ?? 1;
+  const cwiczenieId = obecne.id;
   const ostatnia = pelneWyniki(dane.sesje, treningId, cwiczenieId)[0]?.poczatek;
   return {
     stopnie: [
@@ -738,7 +760,7 @@ export function odpowiedz(
       {
         treningId,
         cwiczenieId,
-        stopien: tak ? stopien + 1 : stopien,
+        stopien: (tak ? nowe : obecne).stopien,
         ...(!tak && ostatnia && { odlozone: ostatnia }),
       },
     ],

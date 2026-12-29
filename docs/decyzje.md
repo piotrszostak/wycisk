@@ -340,3 +340,14 @@ Stopnie, zakresy i ciężary według wcześniejszych wpisów; tu to, co doszło 
 - **Lista ćwiczeń pokazuje sprzęt przy stopniu** („stopień 1 z 3 · 2 × 2 kg”), a karta z pytaniem ciężar obok nazwy. Powód: wiadomo, co przygotować, a nazwa przy zmianie samego ciężaru się nie zmienia.
 - **„Trudniej” nie każe już brać większego ciężaru ani mocniejszej gumy**, bo robi to aplikacja.
 - **Zapis danych bez nowych pól:** ciężar i guma stopnia wynikają z jego numeru.
+
+## 2026-12-29 – Ścieżka, krok 4: powrót o stopień i przerwa 3 tygodni
+
+Zasady według wypytania i potwierdzonego kierunku; tu to, co doszło przy budowie. Wszystko to założenia agenta.
+
+- **Napisy karty powrotu:** „Za ciężko?”, „dwa razy z rzędu seria poniżej 8. W łatwiejszej wersji cel to 3×8.”, „Zostaję” i „Wróć”. Układ jak w karcie „Gotowe na więcej?”.
+- **Po „Wróć” cel zaczyna od dołu zakresu**, mimo dawnych wyników z góry na tym stopniu. Powód: jak przy każdej zmianie stopnia; kto robi więcej, i tak idzie szybciej.
+- **„Zostaję” odkłada kartę do następnego słabszego treningu**, tak jak „Jeszcze nie”. Na pierwszym stopniu karty powrotu nie ma.
+- **Przerwa to 21 dni od początku ostatniego treningu, dowolnego.** Wyniki sprzed niej nie liczą się do celu także w treningach robionych później po powrocie. Powód: inaczej już drugi inny trening po przerwie wracałby do dawnej liczby.
+- **Wyniki sprzed przerwy nie liczą się też do karty, w żadną stronę.** Powód: propozycja trudniejszej wersji przeczyłaby niższemu celowi.
+- **Zapis danych bez nowych pól:** przerwę widać z dat sesji, a „Zostaję” używa pola po „Jeszcze nie”.

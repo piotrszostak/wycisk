@@ -50,7 +50,7 @@ _Sprawdzenie:_ testy i podgląd 360×640. Bez zmian w zapisie danych, treningach
      1. (zrobione 2026-12-29) Pompki od początku do końca: zasady, nowe pola zapisu, karta z pytaniem, „stopień 2 z 4” na liście i ścieżka w oknie ćwiczenia, „ostatnio” z tego samego treningu i stopnia.
      2. (zrobione 2026-12-29) Reszta ćwiczeń bez sprzętu, z nowymi ludzikami i komentarzami.
      3. (zrobione 2026-12-29) Hantle i gumy: przyciski 2 · 6 · 10, start od 2 kg i lekkiej gumy, komentarze „Dodaj kilogram” do zmiany.
-     4. Powrót o stopień i przerwa 3 tygodni.
+     4. (zrobione 2026-12-29) Powrót o stopień i przerwa 3 tygodni.
      5. Kreator: przy gotowym ćwiczeniu tylko serie.
    - **Pilnować:** nazwy do 23 znaków i wskazówki do 26–30 (Tryb treningu nie ma wolnej wysokości); stare dane i kopie w teście ze stałym przykładem; przerwany trening sprzed zmiany wraca bez zmian. Dosłowne napisy podaje plan przed każdym krokiem.
    - **Źródła:**

@@ -38,7 +38,7 @@
     type Rozgrzewka,
   } from './rozgrzewka';
   import RuchRozgrzewki from './RuchRozgrzewki.svelte';
-  import { naStopniach, odpowiedz, pytanieOStopien } from './sciezki';
+  import { naStopniach, odpowiedz, pytanieOStopien, type PytanieOStopien } from './sciezki';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
   import { chronDane, pobierzPlik } from './telefon';
@@ -87,9 +87,12 @@
     bladOdczytu = komunikat(e);
   }
 
+  /** Chwila, od której liczy się przerwa w treningach; aplikacja bywa otwarta w tle całymi dniami. */
+  let teraz = $state(Date.now());
+
   const treningi = $derived(wszystkieTreningi(zapis));
   /** Te same treningi z ćwiczeniami na swoich stopniach; Kreator zmienia treść bez stopni. */
-  const naDzis = $derived(treningi.map((t) => naStopniach(t, zapis)));
+  const naDzis = $derived(treningi.map((t) => naStopniach(t, zapis, teraz)));
   const zmienione = $derived(treningi.filter(zmieniony).map((t) => t.id));
   const wlasne = $derived(zapis.cwiczenia ?? []);
   /** Zapisana na telefonie wersja układanego treningu; brak przy nowym. */
@@ -213,7 +216,7 @@
   function start(trening: Trening) {
     if (zapis.wToku) nowy = trening;
     else {
-      rozgrzewka = przedTreningiem(naStopniach(trening, zapis), Date.now());
+      rozgrzewka = przedTreningiem(naStopniach(trening, zapis, teraz), Date.now());
       location.hash = 'trening';
     }
   }
@@ -237,9 +240,9 @@
     location.replace(adres);
   }
 
-  function odpowiedzOStopniu(treningId: string, cwiczenieId: string, tak: boolean) {
+  function odpowiedzOStopniu(treningId: string, naCo: PytanieOStopien, tak: boolean) {
     utrwal('odpowiedzi', () =>
-      zmienZapis(localStorage, odpowiedz(wczytaj(localStorage), treningId, cwiczenieId, tak)),
+      zmienZapis(localStorage, odpowiedz(wczytaj(localStorage), treningId, naCo, tak)),
     );
   }
 
@@ -354,6 +357,7 @@
 <svelte:document
   onvisibilitychange={() => {
     if (document.visibilityState === 'hidden') zapiszWToku();
+    else teraz = Date.now();
   }}
 />
 
@@ -398,10 +402,10 @@
     />
   {:else if wybrany && ekran === 'szczegoly'}
     <Szczegoly
-      trening={naStopniach(wybrany, zapis)}
+      trening={naStopniach(wybrany, zapis, teraz)}
       {powrot}
-      pytanie={pytanieOStopien(wybrany, zapis)}
-      onodpowiedz={(cwiczenieId, tak) => odpowiedzOStopniu(wybrany.id, cwiczenieId, tak)}
+      pytanie={pytanieOStopien(wybrany, zapis, teraz)}
+      onodpowiedz={(naCo, tak) => odpowiedzOStopniu(wybrany.id, naCo, tak)}
       onstart={() => start(wybrany)}
       onzmien={() => otworzKreator(wybrany)}
     />

@@ -420,6 +420,57 @@ test('karta stopnia mówi, o jaki ciężar chodzi, a zgoda od razu go zmienia', 
   expect(naEkranie()).toContain('stopień 2 z 3 · 2 × 6 kg');
 });
 
+/** Dwa treningi z pompkami na kolanach, w których ostatnia seria wyszła poniżej ośmiu. */
+const PO_SLABSZYCH: Partial<Zapis> = {
+  sesje: DWA_PELNE.map((s) => ({
+    ...s,
+    cwiczenia: s.cwiczenia.map((c) => ({
+      ...c,
+      nazwa: 'Pompki na kolanach',
+      stopien: 2,
+      serie: [9, 8, 6].map((ile) => ({ ile, kg: null })),
+    })),
+  })),
+  stopnie: [{ treningId: 'cale-cialo-15', cwiczenieId: 'pompki-na-kolanach', stopien: 2 }],
+};
+
+test('po dwóch słabszych treningach „Wróć” od razu daje łatwiejszą wersję', async () => {
+  await otworz('#szczegoly/cale-cialo-15', PO_SLABSZYCH);
+  const karta = document.querySelector('section.karta')?.textContent.replace(/\s+/g, ' ');
+  expect(karta).toContain('Za ciężko?');
+  expect(karta).toContain('Pompki na kolanach: dwa razy z rzędu seria poniżej 8.');
+  expect(karta).toContain('W łatwiejszej wersji cel to 3×8.');
+  expect(karta).not.toContain('Gotowe na więcej?');
+  await mija(1);
+  await kliknij('Wróć');
+  expect(naEkranie()).not.toContain('Za ciężko?');
+  expect(naEkranie()).toContain('Pompki przy blacie');
+  expect(naTelefonie().stopnie).toEqual([
+    { treningId: 'cale-cialo-15', cwiczenieId: 'pompki-na-kolanach', stopien: 1 },
+  ]);
+});
+
+test('„Zostaję” chowa kartę i zostawia stopień', async () => {
+  await otworz('#szczegoly/cale-cialo-15', PO_SLABSZYCH);
+  await mija(1);
+  await kliknij('Zostaję');
+  expect(naEkranie()).not.toContain('Za ciężko?');
+  expect(naEkranie()).toContain('stopień 2 z 4');
+  expect(naTelefonie().stopnie?.[0]).toMatchObject({ stopien: 2 });
+});
+
+test('gdy 3 tygodnie mijają przy otwartej aplikacji, po powrocie do niej cel jest już niższy', async () => {
+  const [ostatnia] = DWA_PELNE;
+  await otworz('#szczegoly/cale-cialo-15', { sesje: [ostatnia!] });
+  const wiersz = () =>
+    przyciski().find((p) => p.textContent.includes('Pompki przy blacie'))?.textContent;
+  expect(wiersz()).toContain('3×12');
+  vi.setSystemTime(new Date('2027-01-19T17:00:00Z'));
+  document.dispatchEvent(new Event('visibilitychange'));
+  await odswiez();
+  expect(wiersz()).toContain('3×8');
+});
+
 test('na samym dole Historii jest data wersji aplikacji', async () => {
   await otworz('#historia');
   const ostatni = document.querySelector('main')?.lastElementChild;
