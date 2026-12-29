@@ -22,34 +22,39 @@ const PUSTE_DNI: DniPlanu = [null, null, null, null, null, null, null];
 
 const naDzien = (treningId: string): PozycjaPlanu => ({ treningId, nazwa: '' });
 
-export const GOTOWE_SZABLONY: readonly Szablon[] = [
-  {
-    id: 'gotowy-3',
-    nazwa: '3 treningi',
-    dni: [
-      naDzien('cale-cialo-z-hantlami'),
-      null,
-      naDzien('cale-cialo-z-hantlami'),
-      null,
-      naDzien('cale-cialo-z-hantlami'),
-      null,
-      null,
-    ],
-  },
-  {
-    id: 'gotowy-4',
-    nazwa: '4 treningi',
-    dni: [
-      naDzien('nogi-i-posladki'),
-      naDzien('gora-push'),
-      null,
-      naDzien('cale-cialo-z-hantlami'),
-      null,
-      naDzien('plecy-z-guma'),
-      null,
-    ],
-  },
-];
+const CALE_CIALO_A = 'cale-cialo-z-hantlami';
+const CALE_CIALO_B = 'cale-cialo-b';
+
+/** „3 treningi” idą na zmianę: A–B–A, a gdy poprzedni tydzień skończył się na A, to B–A–B. */
+export function gotoweSzablony(poprzedni: DniPlanu): readonly Szablon[] {
+  const ostatni = poprzedni.findLast(
+    (p) => p?.treningId === CALE_CIALO_A || p?.treningId === CALE_CIALO_B,
+  );
+  const [skrajny, srodkowy] =
+    ostatni?.treningId === CALE_CIALO_A
+      ? [CALE_CIALO_B, CALE_CIALO_A]
+      : [CALE_CIALO_A, CALE_CIALO_B];
+  return [
+    {
+      id: 'gotowy-3',
+      nazwa: '3 treningi',
+      dni: [naDzien(skrajny), null, naDzien(srodkowy), null, naDzien(skrajny), null, null],
+    },
+    {
+      id: 'gotowy-4',
+      nazwa: '4 treningi',
+      dni: [
+        naDzien('nogi-i-posladki'),
+        naDzien('gora-push'),
+        null,
+        naDzien(CALE_CIALO_A),
+        null,
+        naDzien('plecy-z-guma'),
+        null,
+      ],
+    },
+  ];
+}
 
 const dwie = (n: number) => String(n).padStart(2, '0');
 

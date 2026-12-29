@@ -393,6 +393,19 @@ const zPompkami = (poczatek: string): Sesja => ({
 });
 const DWA_PELNE = [zPompkami('2026-12-28T17:00:00.000Z'), zPompkami('2026-12-26T17:00:00.000Z')];
 
+test('„3 treningi” w następnym tygodniu wstawia kolejność odwrotną, taką jak w podpisie', async () => {
+  await otworz('#plan');
+  const tydzien = (numer: number) =>
+    naTelefonie().plan?.[numer]?.dni.flatMap((p) => (p ? [p.nazwa] : []));
+  await kliknij('Wypełnij tydzień');
+  await kliknij('3 treningi Całe ciało: pon A · śr B · pt A');
+  expect(tydzien(0)).toEqual(['Całe ciało A', 'Całe ciało B', 'Całe ciało A']);
+  await kliknij('Następny tydzień');
+  await kliknij('Wypełnij tydzień');
+  await kliknij('3 treningi Całe ciało: pon B · śr A · pt B');
+  expect(tydzien(1)).toEqual(['Całe ciało B', 'Całe ciało A', 'Całe ciało B']);
+});
+
 test('„Tak” na karcie stopnia od razu zmienia ćwiczenie na trudniejsze', async () => {
   await otworz('#szczegoly/cale-cialo-15', { sesje: DWA_PELNE });
   expect(naEkranie()).toContain('Gotowe na więcej?');

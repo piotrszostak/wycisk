@@ -3,8 +3,8 @@ import {
   bezTreninguWPlanie,
   dataDnia,
   dniTygodnia,
-  GOTOWE_SZABLONY,
   doWypelnienia,
+  gotoweSzablony,
   poniedzialek,
   przesunTydzien,
   seriaTygodni,
@@ -158,14 +158,41 @@ test('kopiowany tydzień pomija treningi, których już nie ma, i bierze obecne 
   );
 });
 
+const A: PozycjaPlanu = { treningId: 'cale-cialo-z-hantlami', nazwa: 'Całe ciało A' };
+const B: PozycjaPlanu = { treningId: 'cale-cialo-b', nazwa: 'Całe ciało B' };
+const PUSTY: DniPlanu = [null, null, null, null, null, null, null];
+
 test('gotowe szablony mają 3 i 4 istniejące treningi', () => {
-  const uklad = GOTOWE_SZABLONY.map((s) =>
+  const uklad = gotoweSzablony(PUSTY).map((s) =>
     doWypelnienia(s.dni, TRENINGI).map((p) => p?.nazwa ?? '-'),
   );
   expect(uklad).toEqual([
-    ['Całe ciało A', '-', 'Całe ciało A', '-', 'Całe ciało A', '-', '-'],
+    ['Całe ciało A', '-', 'Całe ciało B', '-', 'Całe ciało A', '-', '-'],
     ['Nogi i pośladki', 'Góra – push', '-', 'Całe ciało A', '-', 'Plecy z gumą', '-'],
   ]);
+});
+
+test.each<[string, DniPlanu, string]>([
+  ['A–B–A', [A, null, B, null, A, null, null], 'BAB'],
+  ['B–A–B', [B, null, A, null, B, null, null], 'ABA'],
+  ['trzy razy A, jak w dawnym szablonie', [A, null, A, null, A, null, null], 'BAB'],
+  ['po ostatnim A jeszcze inny trening', [B, null, A, null, null, CORE, null], 'BAB'],
+  ['A tylko w niedzielę', [null, null, null, null, null, null, A], 'BAB'],
+  ['same inne treningi', DNI, 'ABA'],
+])('„3 treningi” po tygodniu: %s', (_, poprzedni, litery) => {
+  const nazwy = { A: 'cale-cialo-z-hantlami', B: 'cale-cialo-b' };
+  const [pon, sr, pt] = [...litery].map((l) => nazwy[l as 'A' | 'B']);
+  const [trzy, cztery] = gotoweSzablony(poprzedni);
+  expect(trzy?.dni.map((p) => p?.treningId)).toEqual([
+    pon,
+    undefined,
+    sr,
+    undefined,
+    pt,
+    undefined,
+    undefined,
+  ]);
+  expect(cztery).toEqual(gotoweSzablony(PUSTY)[1]);
 });
 
 test('wydarzenie kalendarza ma godzinę z telefonu, długość treningu i przypomnienie', () => {

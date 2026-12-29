@@ -6,7 +6,7 @@
     dataDnia,
     dniTygodnia,
     doWypelnienia,
-    GOTOWE_SZABLONY,
+    gotoweSzablony,
     nazwaWydarzenia,
     numerDnia,
     poczatekTreningu,
@@ -73,8 +73,16 @@
   const trening = (p: PozycjaPlanu | null | undefined) =>
     treningi.find((t) => t.id === p?.treningId);
   const opis = (t: Trening) => `${szacowaneMinuty(t)} min · ${t.sprzet}`;
-  const dniSzablonu = (s: Szablon) =>
-    s.dni.flatMap((p, i) => (p ? [skrotDnia(dataDnia(tydzien, i))] : [])).join(' · ');
+  const dniSzablonu = (s: Szablon) => {
+    // Kolejność A i B zmienia się co tydzień, więc podpis mówi, która się wstawi.
+    const naZmiane = s.id === 'gotowy-3';
+    const dniTreningow = s.dni.flatMap((p, i) => {
+      if (!p) return [];
+      const skrot = skrotDnia(dataDnia(tydzien, i));
+      return [naZmiane ? `${skrot} ${trening(p)?.nazwa.at(-1)}` : skrot];
+    });
+    return `${naZmiane ? 'Całe ciało: ' : ''}${dniTreningow.join(' · ')}`;
+  };
 
   function otworz(numer: number) {
     pobrano = false;
@@ -297,7 +305,7 @@
       Skopiuj poprzedni
     </button>
     <ul class="lista">
-      {#each [...GOTOWE_SZABLONY, ...szablony] as s (s.id)}
+      {#each [...gotoweSzablony(poprzedni), ...szablony] as s (s.id)}
         <li class="szablon">
           <button class="wiersz" onclick={() => wypelnij(doWypelnienia(s.dni, treningi))}>
             <div class="opis">
