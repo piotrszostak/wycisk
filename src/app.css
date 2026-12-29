@@ -113,6 +113,26 @@ button {
   padding: var(--odstep-m) var(--odstep-l);
 }
 
+/* Dwa kafelki z liczbą obok siebie. */
+.para-kafelkow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--odstep-m);
+}
+
+.para-kafelkow .liczba {
+  margin-top: var(--odstep-xs);
+  font-size: 44px;
+}
+
+.para-kafelkow .liczba span {
+  font-size: 18px;
+}
+
+.para-kafelkow .podpis {
+  font-size: 13px;
+}
+
 .lista > li {
   padding: var(--odstep-m) 0;
 }

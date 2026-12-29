@@ -6,9 +6,20 @@
   import ListaSesji from './ListaSesji.svelte';
   import Ludzik from './Ludzik.svelte';
   import { przypomniecOKopii } from './kopia';
-  import { zPlanu } from './plan';
+  import { seriaTygodni, zPlanu } from './plan';
+  import { tenTydzien } from './postepy';
   import { czekaNaZapis } from './przebieg';
-  import { CWICZENIA, dzien, dzienTygodnia, liczbaSlowo, opisZPlanu, postep } from './teksty';
+  import {
+    CWICZENIA,
+    dzien,
+    dzienTygodnia,
+    liczbaSlowo,
+    odmien,
+    opisZPlanu,
+    postep,
+    TRENINGI_ODMIANA,
+    TYGODNIE,
+  } from './teksty';
   import { szacowaneMinuty, type Trening } from './treningi';
   import type { Zapis } from './zapis';
 
@@ -27,7 +38,10 @@
   });
 
   let dzis = $state(new Date());
-  const planowany = $derived(zPlanu(zapis.plan ?? [], treningi, sesje, dzis));
+  const plan = $derived(zapis.plan ?? []);
+  const planowany = $derived(zPlanu(plan, treningi, sesje, dzis));
+  const seria = $derived(seriaTygodni(plan, sesje, dzis));
+  const tydzien = $derived(tenTydzien(plan, sesje, dzis));
   const trening = $derived(planowany?.trening ?? proponowany(treningi, sesje));
 </script>
 
@@ -38,6 +52,29 @@
   <div class="dzien przygaszony">{dzienTygodnia(dzis)}</div>
   <h1 class="naglowek">Cześć, ćwiczymy?</h1>
 </header>
+
+<div class="para-kafelkow">
+  <div class="kafelek">
+    <div class="podpis przygaszony">Seria</div>
+    <div class="liczba">
+      {seria}<span class="slowo przygaszony">
+        {plan.length > 0 ? odmien(seria, TYGODNIE) : 'bez planu'}
+      </span>
+    </div>
+  </div>
+  <div class="kafelek">
+    <div class="podpis przygaszony">Ten tydzień</div>
+    <div class="liczba">
+      {#if tydzien.zaplanowane > 0}
+        {tydzien.zrobione}<span class="przygaszony">/{tydzien.zaplanowane}</span>
+      {:else}
+        {tydzien.zrobione}<span class="slowo przygaszony">
+          {odmien(tydzien.zrobione, TRENINGI_ODMIANA)}
+        </span>
+      {/if}
+    </div>
+  </div>
+</div>
 
 {#if wToku}
   {const skonczony = $derived(wToku !== null && czekaNaZapis(wToku))}
@@ -126,6 +163,12 @@
     margin-top: var(--odstep-xs);
   }
 
+  /* Mniejsze niż „/3”, żeby „10 tygodni” zmieściło się w jednej linii na wąskim telefonie. */
+  .para-kafelkow .slowo {
+    margin-inline-start: var(--odstep-s);
+    font-size: 14px;
+  }
+
   .trening {
     padding: var(--odstep-xl);
     display: flex;
@@ -170,7 +213,7 @@
     flex-shrink: 0;
   }
 
-  .liczba {
+  .dol .liczba {
     font-size: 64px;
   }
 

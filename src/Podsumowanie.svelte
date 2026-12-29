@@ -35,7 +35,7 @@
   <h1 class="naglowek">{sesja.nazwa}</h1>
 </header>
 
-<div class="kafelki">
+<div class="para-kafelkow">
   <div class="kafelek">
     <div class="podpis przygaszony">Czas</div>
     <div class="liczba">{czas(sesja.sekundy * 1000)}</div>
@@ -119,21 +119,6 @@
 
   .naglowek {
     margin-top: var(--odstep-xs);
-  }
-
-  .kafelki {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--odstep-m);
-  }
-
-  .kafelki .liczba {
-    margin-top: var(--odstep-xs);
-    font-size: 44px;
-  }
-
-  .liczba span {
-    font-size: 18px;
   }
 
   .podpis {
