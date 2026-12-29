@@ -160,7 +160,7 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 
 ## 2026-12-29 – Ocena projektu
 
-- **Przyjęte wszystkie poprawki z oceny**, stan w planie: [plan poprawek](plany/poprawki-po-ocenie.md). Wygląd szczegółów sesji, ostatniego wyniku i rozgrzewki oraz biblioteka do testów klikania czekają na osobny wybór.
+- **Przyjęte wszystkie poprawki z oceny**, wszystkie zrobione tego samego dnia. Wygląd szczegółów sesji, ostatniego wyniku i rozgrzewki oraz biblioteka do testów klikania czekają na osobny wybór.
 - **Szablon „4 treningi” zmieniony:** w czwartek „Całe ciało z hantlami” zamiast „Core 20”. Zastępuje „bez zmian” z „Plany porównane ze źródłami”. Powód: klatka i przysiady są w nim raz w tygodniu, a WHO zaleca co najmniej 2 dni.
 - **Gotowe aplikacje sprawdzone pierwszy raz** (opisy autorów, bez instalowania): [openGym](https://github.com/DuarteSantos8/openGym) (AGPL-3.0, 1.4.7 z 2026-12-13, po polsku, bez konta, reguły zwiększania ciężaru, przerwa w powiadomieniach; animacje nie są otwarte, plik ok. 315 MB), [LiftLog](https://github.com/LiamMorrow/LiftLog) (AGPL-3.0, 4.28.0 z 2026-12-28, po polsku, przerwa rusza sama), [Kalimory](https://github.com/WildeBeast2521/kalimory) (GPL-3.0, 1.6.0 z 2026-12-26, bez polskiego), [Flex](https://github.com/brandonp2412/Flex) (MIT, 2.2.54 z 2026-12-23, po polsku). Pominięte: wger (wymaga konta), Liftosaur (płatne powiadomienie o przerwie), Feeel (ostatnie wydanie z 2022 r.).
 - **Rekomendacja agenta:** zostać przy wycisku, a przed wersją na Androida wypróbować openGym. (użytkownik nie odniósł się do niej osobno)
@@ -237,3 +237,13 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 - **happy-dom 21.0.4** (MIT, Szwecja, wydanie z 2026-10-20, 9 pakietów, ok. 12,5 MB): przeglądarka udawana w pamięci, tylko do testów, nie trafia do aplikacji. Powód: umie okna dialogowe, z których korzysta aplikacja, i ma mniej zależności. Koszt: od 2024 zgłoszono w niej 8 luk (2 krytyczne), w tej wersji załatanych; groźne są przy obcym kodzie, a testy uruchamiają tylko nasz, w kontenerze bez sieci. _Odrzucone:_ jsdom 31.3.0 (dojrzalszy, ale bez otwierania okien dialogowych, 29 pakietów); bez biblioteki, czyli klikanie w podglądzie (bramka niczego nie pilnuje).
 - **Czego te testy nie widzą:** wyglądu, układu i prawdziwego dźwięku. To dalej sprawdza podgląd i telefon.
 - **Założenia agenta:** testy są w `src/klikanie.test.ts`; przyciski znajdują po napisie albo nazwie dla czytnika ekranu, a przy otwartym oknie tylko w nim. W testach (nie w aplikacji) `vite.config.ts` wybiera przeglądarkową wersję Svelte.
+
+## 2026-12-29 – Druga ocena projektu
+
+Kroki i źródła: [plan postępu](plany/postep.md). Użytkownik przyjął poprawki i rekomendacje.
+
+- **Ścieżka od początkującego do zaawansowanego.** Powód: cel treningu jest dziś stały, więc po kilku tygodniach przestaje rozwijać. Aplikacja podpowiada następny krok, a użytkownik go zatwierdza. Szczegóły do ustalenia w wypytaniu.
+- **Poprawianie zapisanej serii, „Pomiń ćwiczenie”, postęp także bez hantli i „Wyślij kopię”:** tak, po ścieżce i w tej kolejności. „Pomiń ćwiczenie” zmienia „na razie bez ⏮ i ⏭” z kroku 3, bo przy bólu da się dziś tylko zakończyć cały trening.
+- **Start bez planu dostaje link „Zaplanuj tydzień”, a Historia datę wersji.**
+- *Odłożone:* zapowiedzi głosem (niesprawdzony polski głos bez internetu). *Odrzucone na razie:* dwa ćwiczenia na zmianę (cięższe w odczuciu, przebudowa Trybu treningu).
+- **Pomysły z openGym i Kalimory, bez ich kodu.** Powód: AGPL i GPL są ostrzejsze niż licencja MIT wycisku.
