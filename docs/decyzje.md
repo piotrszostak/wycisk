@@ -402,3 +402,16 @@ Przy gotowym ćwiczeniu tylko serie, jak ustalono wcześniej; tu to, co doszło 
 - **Przypomnienie na Starcie: „Wyślij kopię” zamiast „Zapisz kopię”.** Powód: kopia od razu trafia poza telefon. „Zapisz kopię” wraca tam, gdy przeglądarka nie umie wysyłać plików. _Odrzucone:_ oba przyciski (wyższa karta); Start bez zmian.
 - **Data „Ostatnia: …”** zmienia się dopiero po wybraniu, dokąd wysłać. Aplikacja nie wie, czy plik doszedł.
 - **Założenia agenta:** po nieudanym wysłaniu przypomnienie pokazuje błąd i „Zapisz kopię”; rada „Prześlij plik poza telefon” w Historii zostaje też po wysłaniu, bo zapis nie pamięta, którą drogą powstała kopia.
+
+## 2026-12-29 – Progresja po porównaniu z wytycznymi
+
+Użytkownik przyjął wszystkie sześć punktów przeglądu. Tabela stopni, napisy i kolejność budowy: [plan](plany/progresja.md).
+
+- **Wykroki w tył z hantlami: 12–20 kroków na każdym stopniu.** Zmienia 8–20 i 8–12. Powód: kroki liczą się na obie nogi, więc 8–12 dawało 4–6 na nogę.
+- **Pierwszy trening na stopniu to „ile wyjdzie, z zapasem 2–3 powtórzeń”**, na czas do góry zakresu. Powód: kto trafiał dokładnie w cel, robił na 2 kg 14 treningów, a lekki ciężar działa głównie blisko granicy sił.
+- **Ręce i barki dostają stopień między 2 × 2 a 2 × 6 kg**, bez kupowania talerzy. Powód: według szacunku agenta 6 kg × 8 jest o 25–65% trudniejsze niż 2 kg × 20.
+- **Przysiad, martwy ciąg i most z hantlami: od 6 kg zakres 12–20.** Zmienia „z 6 i 10 kg 8–12”. Powód: pracuje głównie masa ciała, więc 6 kg × 8 było o 4–17% lżejsze niż 2 kg × 20.
+- **Karta rozgrzewki mówi, kiedy przerwać trening.** Powód: ostrzeżenie było tylko przy bólu pleców.
+- **„Plecy z gumą”: deska zamiast martwego ciągu z gumą.** Powód: w szablonie „4 treningi” brzuch był raz w tygodniu, a tył uda trzy razy.
+- **Źródła:** przeczytane streszczenie [ACSM 2026](https://cdr.lib.unc.edu/concern/articles/ks65hv253) (2–3 serie, siła od 80% maksimum, wzrost mięśni od 10 serii tygodniowo; bez stałego wpływu ćwiczenia do upadku i czasu pod napięciem) i [WHO](https://www.who.int/europe/news-room/fact-sheets/item/physical-activity). Tylko z wyników wyszukiwania: [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/), [Lasevicius 2022](https://www.researchgate.net/publication/338232079_Muscle_Failure_Promotes_Greater_Muscle_Hypertrophy_in_Low-Load_but_Not_in_High-Load_Resistance_Training), [Robinson 2024](https://link.springer.com/article/10.1007/s40279-024-02069-2). Procenty trudności: wzór Epleya z przybliżoną masą kończyn dla osób 60–90 kg, ponad 10 powtórzeń mało dokładny.
+- **Założenia agenta:** nazwy nowych wersji i dosłowne napisy z planu; zakres 12–20 na stopniach pośrednich; nowy stopień ma w zapisie numer 4, a na ekranie miejsce drugie, żeby stare zapisy znaczyły to samo.
