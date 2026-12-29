@@ -28,6 +28,7 @@ Ogólne zasady są w osobistym `~/.claude/CLAUDE.md`; tu tylko dodatki projektu 
 
 - W planie przed zmianą jest też punkt „Podagenci: które kroki równolegle”.
 - Moje „ok” na plan to wyraźna prośba o podagentów z punktu „Podagenci”. Po „ok” kroki idą jeden po drugim bez stawania. Przerwa tylko na kartę decyzji, sprawdzenie na telefonie albo błąd.
+- Po wypytaniu, ocenie projektu albo moich odpowiedziach na listę spraw decyduje długość rozmowy (wyjątek od „po „ok” bez stawania”). Od około 200 tys. tokenów: zapisujesz decyzje i plan, robisz commit i `przekazanie`, i kończysz; budowa zawsze w nowej sesji, także po moim „ok”. W krótszej rozmowie budujesz od razu, chyba że napiszę „tylko zapisz”.
 - Pod koniec kroku usuwasz własne pliki robocze (szkice, makiety po wyborze, stare kopie i wersje) i wymieniasz je w raporcie.
 - `HANDOVER.md` jest w `.gitignore`: nie dodajesz go do commita.
 - Moje zasady i skille (wygrywa z zasadą ogólną o `~/.claude/`): trafiają do tego projektu (`CLAUDE.md`, `.claude/skills/`), nigdy do `~/.claude/`. Przydatne też innym albo przyszłym projektom zapisujesz jako propozycję do centrali; przy zasadzie nagłówek może mieć `sekcja:` (nagłówek z `CLAUDE.md`), przy skillu `skill:` (jego nazwa). Cel „ogólne” to każda praca z Claude'em, „wzór” – projekty z centrali.
