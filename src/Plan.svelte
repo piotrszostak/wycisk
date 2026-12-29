@@ -73,15 +73,19 @@
   const trening = (p: PozycjaPlanu | null | undefined) =>
     treningi.find((t) => t.id === p?.treningId);
   const opis = (t: Trening) => `${szacowaneMinuty(t)} min · ${t.sprzet}`;
+  const WSPOLNE = 'Całe ciało ';
   const dniSzablonu = (s: Szablon) => {
-    // Kolejność A i B zmienia się co tydzień, więc podpis mówi, która się wstawi.
-    const naZmiane = s.id === 'gotowy-3';
-    const dniTreningow = s.dni.flatMap((p, i) => {
-      if (!p) return [];
-      const skrot = skrotDnia(dataDnia(tydzien, i));
-      return [naZmiane ? `${skrot} ${trening(p)?.nazwa.at(-1)}` : skrot];
-    });
-    return `${naZmiane ? 'Całe ciało: ' : ''}${dniTreningow.join(' · ')}`;
+    const zaplanowane = s.dni.flatMap((p, i) =>
+      p ? [{ dzien: skrotDnia(dataDnia(tydzien, i)), nazwa: trening(p)?.nazwa ?? '' }] : [],
+    );
+    if (s.id !== 'gotowy-3') return zaplanowane.map(({ dzien }) => dzien).join(' · ');
+    // Kolejność zmienia się co tydzień, więc podpis mówi, która się wstawi. Gotowy trening
+    // może mieć nazwę zmienioną przez użytkownika; wtedy są pełne nazwy zamiast liter.
+    const skrocone = zaplanowane.every(({ nazwa }) => nazwa.startsWith(WSPOLNE));
+    const dniZNazwa = zaplanowane.map(
+      ({ dzien, nazwa }) => `${dzien} ${skrocone ? nazwa.slice(WSPOLNE.length) : nazwa}`,
+    );
+    return `${skrocone ? 'Całe ciało: ' : ''}${dniZNazwa.join(' · ')}`;
   };
 
   function otworz(numer: number) {

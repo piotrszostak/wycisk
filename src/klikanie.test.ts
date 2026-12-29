@@ -3,7 +3,7 @@ import { mount, tick, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
 import { RUCHY } from './rozgrzewka';
-import { CALE_CIALO_15, NOGI_I_POSLADKI, type Trening } from './treningi';
+import { CALE_CIALO_15, TRENINGI, NOGI_I_POSLADKI, type Trening } from './treningi';
 import { KLUCZ, PUSTY_ZAPIS, wczytaj, type Sesja, type Zapis } from './zapis';
 
 /** Dwie serie na czas: przed każdą jest „Przygotuj się”, a po ostatniej Podsumowanie. */
@@ -373,6 +373,14 @@ test('Start bez planu na ten tydzień prowadzi do Planu', async () => {
   await otworz('#start', { plan: [{ poniedzialek: '2026-12-28', dni }] });
   expect(naEkranie()).toContain('Z planu');
   expect(link()).toBeUndefined();
+});
+
+test('podpis „3 treningi” pokazuje pełne nazwy, gdy któryś trening ma zmienioną', async () => {
+  const a = TRENINGI.filter((t) => t.id === 'cale-cialo-z-hantlami');
+  await otworz('#plan', { treningi: a.map((t) => ({ ...t, nazwa: 'Poranny' })) });
+  await kliknij('Wypełnij tydzień');
+  await kliknij('3 treningi pon Poranny · śr Całe ciało B · pt Poranny');
+  expect(naTelefonie().plan?.[0]?.dni[0]?.nazwa).toBe('Poranny');
 });
 
 /** Sesja „Całe ciało 15” z samymi pompkami na pierwszym stopniu. */
