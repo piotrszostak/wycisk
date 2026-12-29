@@ -243,12 +243,13 @@ test('bez kopii od ponad miesiąca Start o niej przypomina, a Historia pokazuje 
   expect(ekran('#historia', zapis)).toContain('Jeszcze nie zapisano żadnej kopii');
 });
 
-test('po zapisaniu kopii Historia radzi przesłać plik poza telefon', () => {
+test('po zapisaniu albo wysłaniu kopii Historia radzi trzymać ją poza telefonem', () => {
   const zKopia = { ...PUSTY_ZAPIS, sesje: [SESJA], kopia: '2026-12-28T12:00:00.000Z' };
-  expect(ekran('#historia', new Map([[KLUCZ, JSON.stringify(zKopia)]]))).toContain(
-    'Prześlij plik poza telefon',
+  const historia = ekran('#historia', new Map([[KLUCZ, JSON.stringify(zKopia)]]));
+  expect(historia.replace(/\s+/g, ' ')).toContain(
+    'Trzymaj kopię poza telefonem, np. na komputerze. Zapisana tylko w telefonie zginie razem z nim.',
   );
-  expect(ekran('#historia')).not.toContain('Prześlij plik poza telefon');
+  expect(ekran('#historia')).not.toContain('Trzymaj kopię poza telefonem');
 });
 
 test('nieczytelnego zapisu nie da się skopiować, ale można wczytać kopię', () => {

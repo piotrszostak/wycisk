@@ -78,7 +78,8 @@
     </p>
     {#if kopia}
       <p class="przygaszony">
-        Prześlij plik poza telefon, np. na komputer. W pobranych zginie razem z telefonem.
+        Trzymaj kopię poza telefonem, np. na komputerze. Zapisana tylko w telefonie zginie razem z
+        nim.
       </p>
     {/if}
   </div>

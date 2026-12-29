@@ -463,3 +463,4 @@ Gotowe treningi porównane z sześcioma planami do domu. Użytkownik przyjął c
 Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
 
 - **Przed pierwszym razem w danym treningu** Szczegóły mówią „Pierwszy raz: zrób, ile wyjdzie…”, bez „Nowy stopień” i bez napisu o 3 tygodniach przerwy. Powód: stopień nic jeszcze nie znaczy, a cele nie miały z czego spaść. Dalej, przy ćwiczeniu na nowym stopniu, zostaje „Nowy stopień: …”.
+- **Rada przy kopii w Historii** pasuje do wysłania i do zapisania: „Trzymaj kopię poza telefonem, np. na komputerze. Zapisana tylko w telefonie zginie razem z nim.” Powód: po „Wyślij kopię” dalej kazała przesłać plik. _Odrzucone:_ zapamiętywanie, którego przycisku użyto (zmiana formatu zapisu).
