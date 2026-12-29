@@ -20,6 +20,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Siadaj na krześle i wstawaj z niego bez pomocy rąk.',
     trudniej: 'Schodź przez 3 sekundy i zatrzymaj się na chwilę na dole.',
   },
+  'przysiad-na-krzeslo': {
+    jak: [
+      'Stań tyłem do stabilnego krzesła, stopy trochę szerzej niż biodra. Napnij brzuch.',
+      'Z wdechem cofnij biodra i usiądź lekko na brzegu. Ręce wyciągnij w przód.',
+      'Z wydechem odepchnij się całymi stopami i wstań bez pomocy rąk.',
+    ],
+    blad: 'Opadanie na krzesło. Schodź równo i tylko dotknij siedziska, a krzesło dosuń do ściany, żeby nie odjechało.',
+    latwiej: 'Połóż na krześle twardą poduszkę, żeby siadać wyżej.',
+    trudniej: 'Dotknij krzesła i od razu wstań, bez siadania.',
+  },
+  'przysiad-wolny': {
+    jak: [
+      'Stań trochę szerzej niż biodra, palce stóp lekko na zewnątrz. Napnij brzuch.',
+      'Z wdechem schodź przez 3 sekundy, licząc w myślach, aż uda będą mniej więcej poziomo.',
+      'Z wydechem wstań w zwykłym tempie, odpychając się całymi stopami.',
+    ],
+    blad: 'Początek jest wolny, a końcówka to spadanie. Licz równo i nie odrywaj pięt.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
+  },
   'pompki-na-kolanach': {
     jak: [
       'Oprzyj kolana i dłonie, dłonie pod barkami. Napnij brzuch i pośladki.',
@@ -40,6 +60,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Schodź płycej i trzymaj się ściany albo oparcia krzesła.',
     trudniej: 'Zatrzymaj się na 2 sekundy na dole każdego kroku.',
   },
+  'wykroki-plytkie': {
+    jak: [
+      'Stań bokiem do ściany i oprzyj o nią dłoń. Zrób krok w przód.',
+      'Opuść biodra pionowo, mniej więcej do połowy. Przednia pięta zostaje na ziemi.',
+      'Odepchnij się przednią nogą i wróć. Zmień nogę; każdy krok to jedno powtórzenie.',
+    ],
+    blad: 'Tułów leci w przód, bo krok jest za krótki. Zrób go dłuższy i schodź prosto w dół.',
+    latwiej: 'Zrób płytszy ruch i oprzyj się mocniej.',
+    trudniej: 'Schodź niżej, a ściany tylko dotykaj palcami.',
+  },
+  'wykroki-wolne': {
+    jak: [
+      'Stań prosto, stopy na szerokość bioder. Zrób długi krok w przód.',
+      'Opuść biodra pionowo i zatrzymaj się na 2 sekundy, z tylnym kolanem tuż nad podłogą.',
+      'Odepchnij się przednią nogą i wróć. Zmień nogę; każdy krok to jedno powtórzenie.',
+    ],
+    blad: 'Tylne kolano opiera się o podłogę i nogi odpoczywają. Zatrzymaj je tuż nad nią i oddychaj.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię bez zatrzymywania.',
+    trudniej: 'Schodź przez 3 sekundy, a dopiero potem się zatrzymaj.',
+  },
   'most-biodrowy': {
     jak: [
       'Połóż się na plecach, kolana zgięte, stopy na szerokość bioder, blisko pośladków.',
@@ -50,6 +90,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Unoś biodra tylko do połowy.',
     trudniej: 'Na górze wyprostuj jedną nogę, raz lewą, raz prawą.',
   },
+  'most-biodrowy-niski': {
+    jak: [
+      'Połóż się na plecach, kolana zgięte, stopy na szerokość bioder, blisko pośladków.',
+      'Z wydechem wciśnij pięty w podłogę i unieś biodra mniej więcej do połowy.',
+      'Spnij pośladki na sekundę i wolno opuść biodra.',
+    ],
+    blad: 'Pracują plecy zamiast pośladków. Najpierw spnij pośladki, dopiero potem unoś biodra.',
+    latwiej: 'Unieś biodra tylko trochę i od razu opuść.',
+    trudniej: 'Unoś wyżej, aż kolana, biodra i barki będą w linii.',
+  },
+  'most-na-jednej-nodze': {
+    jak: [
+      'Połóż się na plecach, kolana zgięte, stopy blisko pośladków. Unieś biodra do linii z barkami.',
+      'Wyprostuj jedną nogę na sekundę. Biodra zostają na tej samej wysokości.',
+      'Odstaw stopę i wolno opuść biodra. Potem druga noga; każde uniesienie to jedno powtórzenie.',
+    ],
+    blad: 'Biodro opada po stronie wyprostowanej nogi. Napnij brzuch i mocniej wciśnij drugą piętę.',
+    latwiej: 'Oderwij stopę tylko trochę, bez prostowania nogi.',
+    trudniej: 'Trzymaj wyprostowaną nogę przez 3 sekundy.',
+  },
   'martwy-robak': {
     jak: [
       'Połóż się na plecach, ręce pionowo w górę, kolana nad biodrami. Dociśnij dół pleców do podłogi.',
@@ -59,6 +119,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Dół pleców odrywa się od podłogi. Opuszczaj rękę i nogę tylko tak nisko, jak plecy leżą.',
     latwiej: 'Ruszaj samą nogą albo samą ręką.',
     trudniej: 'Zatrzymaj wyprostowaną rękę i nogę na 3 sekundy.',
+  },
+  'martwy-robak-nogi': {
+    jak: [
+      'Połóż się na plecach, ręce pionowo w górę, kolana nad biodrami. Dociśnij dół pleców do podłogi.',
+      'Z wydechem prostuj wolno jedną nogę tuż nad podłogą. Ręce zostają w górze.',
+      'Wróć z wdechem i zmień nogę. Każda zmiana to jedno powtórzenie.',
+    ],
+    blad: 'Dół pleców odrywa się od podłogi. Prostuj nogę wyżej, tylko tak nisko, jak plecy leżą.',
+    latwiej: 'Nie prostuj nogi, tylko dotknij piętą podłogi.',
+    trudniej: 'Opuszczaj razem z nogą przeciwną rękę.',
+  },
+  'martwy-robak-wolny': {
+    jak: [
+      'Połóż się na plecach, ręce pionowo w górę, kolana nad biodrami. Dociśnij dół pleców do podłogi.',
+      'Z wydechem opuść jedną rękę za głowę i wyprostuj przeciwną nogę. Trzymaj tak 3 sekundy.',
+      'Wróć z wdechem i zmień stronę. Każda zmiana to jedno powtórzenie.',
+    ],
+    blad: 'Wstrzymany oddech przy zatrzymaniu. Wypuszczaj powietrze powoli przez całe 3 sekundy.',
+    latwiej: 'Zatrzymuj się tylko na sekundę.',
+    trudniej: 'Zatrzymaj wyprostowaną rękę i nogę na 5 sekund.',
   },
   'przysiad-z-hantlami': {
     jak: [
@@ -108,7 +188,27 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Wstrzymany oddech i kolana przed palcami stóp. Wysuń stopy dalej i oddychaj równo.',
     latwiej: 'Usiądź wyżej albo skończ serię wcześniej.',
-    trudniej: 'Dodawaj 5 sekund, gdy cała seria idzie spokojnie.',
+    trudniej: 'Odrywaj na zmianę po jednej stopie od podłogi.',
+  },
+  'krzeselko-wysokie': {
+    jak: [
+      'Oprzyj plecy o ścianę i wysuń stopy na około dwie długości stopy.',
+      'Zjedź w dół mniej więcej do połowy. Biodra zostają wyraźnie wyżej niż kolana.',
+      'Trzymaj całe plecy na ścianie i oddychaj spokojnie.',
+    ],
+    blad: 'Odpychanie się dłońmi od ud. Oprzyj ręce luźno, żeby pracowały nogi.',
+    latwiej: 'Usiądź jeszcze wyżej albo skończ serię wcześniej.',
+    trudniej: 'Zjeżdżaj niżej, aż uda będą poziomo.',
+  },
+  'krzeselko-z-marszem': {
+    jak: [
+      'Oprzyj plecy o ścianę, wysuń stopy i zjedź w dół, aż uda będą poziomo.',
+      'Oderwij jedną stopę o kilka centymetrów na 1–2 sekundy i odstaw ją.',
+      'Zmień nogę i rób tak przez całą serię. Oddychaj spokojnie.',
+    ],
+    blad: 'Biodra przechylają się na jedną stronę. Przyciśnij całe plecy do ściany i unoś stopę niżej.',
+    latwiej: 'Odrywaj same pięty, palce zostają na podłodze.',
+    trudniej: 'Trzymaj każdą stopę w górze przez 5 sekund.',
   },
   'wykroki-w-tyl': {
     jak: [
@@ -120,6 +220,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Schodź płycej i trzymaj się ściany albo oparcia krzesła.',
     trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
   },
+  'wykroki-w-tyl-plytkie': {
+    jak: [
+      'Stań bokiem do ściany i oprzyj o nią dłoń, brzuch napięty.',
+      'Zrób krok w tył i zejdź mniej więcej do połowy. Ciężar zostaje na przedniej nodze.',
+      'Wróć, odpychając się piętą przedniej nogi. Zmień nogę; każdy krok to jedno powtórzenie.',
+    ],
+    blad: 'Ciężar przechodzi na tylną nogę. Trzymaj go nad przednią stopą, a tylną tylko łap równowagę.',
+    latwiej: 'Zrób płytszy ruch i oprzyj się mocniej.',
+    trudniej: 'Schodź niżej, a ściany tylko dotykaj palcami.',
+  },
+  'wykroki-w-tyl-wolne': {
+    jak: [
+      'Stań prosto, stopy na szerokość bioder, brzuch napięty.',
+      'Zrób długi krok w tył i zatrzymaj się na 2 sekundy, z tylnym kolanem tuż nad podłogą.',
+      'Wróć, odpychając się piętą przedniej nogi. Zmień nogę; każdy krok to jedno powtórzenie.',
+    ],
+    blad: 'Tylne kolano opiera się o podłogę i nogi odpoczywają. Zatrzymaj je tuż nad nią i oddychaj.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię bez zatrzymywania.',
+    trudniej: 'Schodź przez 3 sekundy, a dopiero potem się zatrzymaj.',
+  },
   'przysiad-sumo': {
     jak: [
       'Stań dużo szerzej niż barki, palce stóp skosem na zewnątrz.',
@@ -129,6 +249,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Kolana schodzą się do środka. Stań trochę węziej i pchaj je na zewnątrz przez cały ruch.',
     latwiej: 'Schodź płycej albo siadaj na brzegu krzesła.',
     trudniej: 'Trzymaj oburącz hantel między nogami.',
+  },
+  'przysiad-sumo-plytki': {
+    jak: [
+      'Stań dużo szerzej niż barki, palce stóp skosem na zewnątrz.',
+      'Z wdechem opuść biodra prosto w dół, mniej więcej do połowy zwykłego przysiadu.',
+      'Z wydechem odepchnij się całymi stopami i spnij pośladki.',
+    ],
+    blad: 'Tułów pochyla się w przód. Trzymaj klatkę wysoko i kieruj kolana w stronę palców.',
+    latwiej: 'Trzymaj się oparcia krzesła.',
+    trudniej: 'Schodź coraz niżej, aż uda będą prawie poziomo.',
+  },
+  'przysiad-sumo-wolny': {
+    jak: [
+      'Stań dużo szerzej niż barki, palce stóp skosem na zewnątrz.',
+      'Z wdechem opuszczaj biodra prosto w dół przez 3 sekundy, licząc w myślach.',
+      'Z wydechem wstań w zwykłym tempie i spnij pośladki.',
+    ],
+    blad: 'Kolana schodzą się do środka, gdy nogi się męczą. Pchaj je na zewnątrz przez całe 3 sekundy.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
   },
   'wykroki-w-bok': {
     jak: [
@@ -140,6 +280,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Rób mniejszy krok i schodź płycej.',
     trudniej: 'Trzymaj hantel przy klatce albo zostań 2 sekundy na dole.',
   },
+  'wykroki-w-bok-krotkie': {
+    jak: [
+      'Stań na szerokość bioder, palce stóp w przód. Zrób mały krok w bok.',
+      'Cofnij lekko biodra nad nogę, którą robisz krok. Obie pięty zostają na ziemi.',
+      'Odepchnij się i wróć do środka. Zmień stronę; każdy krok to jedno powtórzenie.',
+    ],
+    blad: 'Pochylanie tułowia zamiast cofania bioder. Patrz przed siebie i usiądź lekko w tył.',
+    latwiej: 'Trzymaj się oparcia krzesła, które stoi przed Tobą.',
+    trudniej: 'Wydłużaj krok i schodź coraz niżej.',
+  },
+  'wykroki-w-bok-wolne': {
+    jak: [
+      'Stań na szerokość bioder, palce stóp w przód. Zrób krok w bok.',
+      'Cofnij biodra nad nogę, którą robisz krok, i zatrzymaj się na 2 sekundy. Druga noga prawie prosta.',
+      'Odepchnij się i wróć do środka. Zmień stronę; każdy krok to jedno powtórzenie.',
+    ],
+    blad: 'Kolano ucieka do środka, gdy stoisz na dole. Trzymaj je nad stopą albo skróć krok.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię bez zatrzymywania.',
+    trudniej: 'Schodź przez 3 sekundy, a dopiero potem się zatrzymaj.',
+  },
   'wspiecia-na-palce': {
     jak: [
       'Stań na szerokość bioder, ciężar równo na obu stopach.',
@@ -149,6 +309,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Odbijanie się od podłogi. Zwolnij i zatrzymuj ruch na górze.',
     latwiej: 'Trzymaj się ściany albo oparcia krzesła.',
     trudniej: 'Rób to na jednej nodze, z ręką na ścianie.',
+  },
+  'wspiecia-przy-scianie': {
+    jak: [
+      'Stań przodem do ściany i oprzyj o nią dłonie. Stopy na szerokość bioder.',
+      'Z wydechem unieś pięty jak najwyżej. Naciskaj też dużym palcem.',
+      'Zatrzymaj się na sekundę na górze i opuszczaj pięty przez 2–3 sekundy.',
+    ],
+    blad: 'Opieranie się całym ciężarem o ścianę. Dłonie pomagają tylko w równowadze.',
+    latwiej: 'Unoś pięty niżej.',
+    trudniej: 'Dotykaj ściany samymi palcami.',
+  },
+  'wspiecia-jednonoz': {
+    jak: [
+      'Stań przodem do ściany, oprzyj o nią dłonie i unieś jedną stopę.',
+      'Z wydechem unieś piętę jak najwyżej. Naciskaj też dużym palcem.',
+      'Zatrzymaj się na sekundę i opuszczaj przez 2–3 sekundy. W połowie serii zmień nogę.',
+    ],
+    blad: 'Pięta idzie coraz niżej z każdym powtórzeniem. Zwolnij albo pomóż sobie dłońmi.',
+    latwiej: 'Dotykaj podłogi palcami drugiej stopy.',
+    trudniej: 'Opuszczaj piętę przez 4 sekundy.',
   },
   pompki: {
     jak: [
@@ -270,6 +450,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Unoś się niżej i pomagaj sobie dłońmi.',
     trudniej: 'Wyciągnij ręce w przód.',
   },
+  'unoszenie-tulowia-latwe': {
+    jak: [
+      'Połóż się na brzuchu, dłonie na podłodze obok barków, wzrok w podłogę. Spnij pośladki.',
+      'Z wydechem unieś klatkę o kilka centymetrów. Dłonie tylko lekko pomagają.',
+      'Zatrzymaj się na sekundę lub dwie i wolno opuść.',
+    ],
+    blad: 'Wypychanie się rękami jak w pompce. Ruch jest mały. Gdy bolą plecy, przerwij.',
+    latwiej: 'Unieś tylko głowę i barki.',
+    trudniej: 'Na górze oderwij na chwilę dłonie od podłogi.',
+  },
+  'unoszenie-tulowia-rece-w-przod': {
+    jak: [
+      'Połóż się na brzuchu, ręce wyciągnięte w przód, wzrok w podłogę. Spnij pośladki.',
+      'Z wydechem unieś klatkę i ręce o kilka centymetrów. Stopy zostają na podłodze.',
+      'Zatrzymaj się na sekundę lub dwie i wolno opuść.',
+    ],
+    blad: 'Ręce idą wyżej niż głowa, a plecy mocno się wyginają. Unoś niżej. Gdy bolą plecy, przerwij.',
+    latwiej: 'Zegnij łokcie i trzymaj dłonie przy uszach.',
+    trudniej: 'Zatrzymaj się na 3 sekundy na górze.',
+  },
   deska: {
     jak: [
       'Oprzyj przedramiona, łokcie pod barkami. Wyprostuj nogi i oprzyj się na palcach stóp.',
@@ -278,7 +478,27 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Biodra opadają i czujesz dół pleców. Unieś je do linii, a gdy nie dajesz rady, skończ serię.',
     latwiej: 'Oprzyj kolana o podłogę.',
-    trudniej: 'Dodaj 5–10 sekund albo unoś na zmianę po jednej stopie.',
+    trudniej: 'Unoś na zmianę po jednej stopie.',
+  },
+  'deska-na-kolanach': {
+    jak: [
+      'Oprzyj przedramiona, łokcie pod barkami, i kolana. Kolana cofnij za biodra.',
+      'Napnij brzuch i pośladki. Ciało tworzy linię od głowy do kolan.',
+      'Patrz w podłogę i oddychaj spokojnie przez całą serię.',
+    ],
+    blad: 'Biodra zostają w górze jak na czworakach. Opuść je do linii i cofnij kolana.',
+    latwiej: 'Skończ serię wcześniej albo oprzyj przedramiona wyżej, na stabilnej kanapie.',
+    trudniej: 'Na kilka sekund unieś kolana do zwykłej deski.',
+  },
+  'deska-z-unoszeniem-stop': {
+    jak: [
+      'Oprzyj przedramiona, łokcie pod barkami. Wyprostuj nogi, stopy na szerokość bioder.',
+      'Napnij brzuch i pośladki. Unieś jedną stopę o kilka centymetrów na 1–2 sekundy.',
+      'Odstaw ją i zmień nogę. Rób tak przez całą serię i oddychaj spokojnie.',
+    ],
+    blad: 'Biodra kołyszą się albo opadają. Rozstaw stopy szerzej i unoś je niżej.',
+    latwiej: 'Rób przerwy w zwykłej desce między uniesieniami.',
+    trudniej: 'Trzymaj każdą stopę w górze przez 5 sekund.',
   },
   brzuszki: {
     jak: [
@@ -290,6 +510,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Suń dłonie tylko do połowy ud.',
     trudniej: 'Skrzyżuj ręce na klatce i opuszczaj przez 3 sekundy.',
   },
+  'brzuszki-plytkie': {
+    jak: [
+      'Połóż się na plecach, kolana zgięte, dłonie na udach.',
+      'Z wydechem suń dłonie do połowy ud i unieś głowę z barkami. Dół pleców leży.',
+      'Zatrzymaj się na chwilę i wolno opuść.',
+    ],
+    blad: 'Broda przyciśnięta do klatki. Patrz na uda i zostaw między brodą a klatką odstęp na pięść.',
+    latwiej: 'Zatrzymuj ruch, gdy tylko barki się oderwą.',
+    trudniej: 'Suń dłonie dalej, aż do kolan.',
+  },
+  'brzuszki-wolne': {
+    jak: [
+      'Połóż się na plecach, kolana zgięte, ręce skrzyżowane na klatce.',
+      'Z wydechem unieś głowę i łopatki. Dół pleców leży na podłodze.',
+      'Opuszczaj przez 3 sekundy, licząc w myślach.',
+    ],
+    blad: 'Zamach rękami albo głową. Ręce leżą na klatce, a ruch zaczyna brzuch.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię z dłońmi na udach.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na górze.',
+  },
   'ptak-pies': {
     jak: [
       'Uklęknij na czworakach: dłonie pod barkami, kolana pod biodrami. Napnij brzuch.',
@@ -299,6 +539,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Biodra się skręcają, a dół pleców zapada. Unoś niżej i wolniej, jakby na plecach stała szklanka.',
     latwiej: 'Unoś samą nogę albo samą rękę.',
     trudniej: 'Trzymaj wyciągniętą rękę i nogę przez 5 sekund.',
+  },
+  'ptak-pies-nogi': {
+    jak: [
+      'Uklęknij na czworakach: dłonie pod barkami, kolana pod biodrami. Napnij brzuch.',
+      'Wyciągnij jedną nogę w tył, najwyżej do linii pleców. Obie dłonie zostają na podłodze.',
+      'Zatrzymaj się na sekundę lub dwie i wróć. Każda zmiana to jedno powtórzenie.',
+    ],
+    blad: 'Noga idzie za wysoko i dół pleców się zapada. Zatrzymaj ją na wysokości bioder.',
+    latwiej: 'Wysuń nogę w tył, ale palce zostaw na podłodze.',
+    trudniej: 'Wyciągaj razem z nogą przeciwną rękę.',
+  },
+  'ptak-pies-wolny': {
+    jak: [
+      'Uklęknij na czworakach: dłonie pod barkami, kolana pod biodrami. Napnij brzuch.',
+      'Wyciągnij jedną rękę w przód i przeciwną nogę w tył, najwyżej do linii pleców.',
+      'Trzymaj 5 sekund, oddychając spokojnie, i wróć. Każda zmiana to jedno powtórzenie.',
+    ],
+    blad: 'Biodra skręcają się pod koniec zatrzymania. Unieś rękę i nogę niżej i patrz w podłogę.',
+    latwiej: 'Zatrzymuj się tylko na 2 sekundy.',
+    trudniej: 'Między powtórzeniami nie odstawiaj ręki i nogi, tylko zbliż łokieć do kolana.',
   },
   'unoszenie-nog': {
     jak: [
@@ -310,6 +570,26 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Zegnij kolana pod kątem prostym albo unoś po jednej nodze.',
     trudniej: 'Wyprostuj nogi i opuszczaj je przez 4 sekundy.',
   },
+  'unoszenie-zgietych-nog': {
+    jak: [
+      'Połóż się na plecach, dłonie przy biodrach, kolana zgięte. Dociśnij dół pleców do podłogi.',
+      'Z wydechem unieś zgięte nogi, aż kolana będą nad biodrami.',
+      'Opuszczaj przez 2–3 sekundy, aż pięty lekko dotkną podłogi.',
+    ],
+    blad: 'Nogi idą w górę zamachem. Zwolnij i zacznij ruch od napięcia brzucha.',
+    latwiej: 'Unoś po jednej nodze.',
+    trudniej: 'Prostuj kolana trochę bardziej przy opuszczaniu.',
+  },
+  'unoszenie-prostych-nog': {
+    jak: [
+      'Połóż się na plecach, dłonie przy biodrach, nogi proste. Dociśnij dół pleców do podłogi.',
+      'Z wydechem unieś proste nogi, aż będą prawie pionowo.',
+      'Opuszczaj przez 4 sekundy i zatrzymaj, zanim plecy się oderwą.',
+    ],
+    blad: 'Plecy wyginają się pod koniec opuszczania. Zatrzymuj nogi wyżej albo lekko ugnij kolana.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię z ugiętymi kolanami.',
+    trudniej: 'Zatrzymaj nogi na 2 sekundy w najniższym miejscu.',
+  },
   wspinaczka: {
     jak: [
       'Ustaw się jak do pompki: dłonie pod barkami, ciało w linii, brzuch napięty.',
@@ -319,5 +599,25 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Biodra idą w górę i podskakują. Zwolnij, aż ruszają się tylko nogi.',
     latwiej: 'Oprzyj dłonie o stabilny blat i rób kroki powoli.',
     trudniej: 'Przyspiesz, ale tylko dopóki biodra stoją w miejscu.',
+  },
+  'wspinaczka-przy-blacie': {
+    jak: [
+      'Oprzyj dłonie na brzegu stabilnego blatu i cofnij stopy, aż ciało będzie w linii. Napnij brzuch.',
+      'Przyciągnij wolno jedno kolano w stronę klatki, nie unosząc bioder.',
+      'Odstaw stopę i zmień nogę. Każde kolano to jedno powtórzenie.',
+    ],
+    blad: 'Biodra idą w górę albo w tył. Trzymaj linię, a blat sprawdź, zanim się oprzesz.',
+    latwiej: 'Podejdź stopami bliżej blatu.',
+    trudniej: 'Cofnij stopy albo zatrzymaj kolano na sekundę.',
+  },
+  'wspinaczka-szybka': {
+    jak: [
+      'Ustaw się jak do pompki: dłonie pod barkami, ciało w linii, brzuch napięty.',
+      'Przyciągnij jedno kolano do klatki, a potem zmień nogi jednym szybkim ruchem.',
+      'Oddychaj równo i trzymaj stałe tempo. Każde kolano to jedno powtórzenie.',
+    ],
+    blad: 'Biodra podskakują razem z nogami. Zwolnij, aż znowu ruszają się tylko nogi.',
+    latwiej: 'Zwolnij albo dostawiaj stopy bez podskoku.',
+    trudniej: 'Przyciągaj kolana dalej, w tym samym tempie.',
   },
 };

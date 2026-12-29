@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest';
-import { naStopniach, odpowiedz, pytanieOStopien, wyglad } from './sciezki';
-import { CALE_CIALO_15, GORA_PUSH, PLECY_Z_GUMA, type Trening } from './treningi';
+import { naStopniach, odpowiedz, pytanieOStopien, SCIEZKI, wyglad } from './sciezki';
+import {
+  CALE_CIALO_15,
+  CORE_20,
+  GORA_PUSH,
+  PLECY_Z_GUMA,
+  TRENINGI,
+  type Trening,
+} from './treningi';
 import { PUSTY_ZAPIS, type Sesja, type Zapis } from './zapis';
 
 const POMPKI = 'pompki-na-kolanach';
@@ -56,7 +63,70 @@ test('zwykłe pompki i pompki na kolanach idą tą samą ścieżką', () => {
 });
 
 test('ćwiczenia bez ścieżki zostają bez zmian', () => {
-  expect(naStopniach(PLECY_Z_GUMA, PUSTY_ZAPIS)).toEqual(PLECY_Z_GUMA);
+  const zGuma = { ...PLECY_Z_GUMA, cwiczenia: PLECY_Z_GUMA.cwiczenia.filter((c) => c.guma) };
+  expect(zGuma.cwiczenia).toHaveLength(4);
+  expect(naStopniach(zGuma, PUSTY_ZAPIS)).toEqual(zGuma);
+});
+
+test('każde ćwiczenie bez sprzętu zaczyna ścieżkę, a pierwszy stopień nie jest dzisiejszą wersją', () => {
+  const bezSprzetu = TRENINGI.flatMap((t) => t.cwiczenia).filter((c) => !c.hantle && !c.guma);
+  expect(new Set(bezSprzetu.map((c) => c.id)).size).toBe(17);
+  for (const c of bezSprzetu) {
+    const [na] = naStopniach({ ...CORE_20, cwiczenia: [c] }, PUSTY_ZAPIS).cwiczenia;
+    expect(na?.stopien, c.nazwa).toBe(1);
+    expect(na?.nazwa).not.toBe(c.nazwa);
+    // Wersja bez stopnia (trening przerwany przed ścieżką) ma swoje miejsce na ścieżce.
+    expect(SCIEZKI[c.id]?.stopnie).toContainEqual(
+      expect.objectContaining({ id: c.id, nazwa: c.nazwa, wskazowka: c.wskazowka }),
+    );
+  }
+});
+
+test('nazwy stopni mieszczą się w Trybie treningu, a id się nie powtarzają', () => {
+  const stopnie = [...new Set(Object.values(SCIEZKI))].flatMap((s) => s?.stopnie ?? []);
+  for (const s of stopnie) expect(s.nazwa.length, s.nazwa).toBeLessThanOrEqual(23);
+  expect(new Set(stopnie.map((s) => s.id)).size).toBe(stopnie.length);
+});
+
+/** Wynik deski w Core 20. */
+function deska(dzien: number, serie: number[], stopien = 1): Sesja {
+  const [c] = sesja(dzien, serie, stopien).cwiczenia;
+  return {
+    ...sesja(dzien, [], stopien, 'core-20'),
+    cwiczenia: [
+      {
+        ...c,
+        hantle: 0,
+        plan: { serie: 3, ile: 20 },
+        serie: serie.map((ile) => ({ ile, kg: null })),
+        cwiczenieId: 'deska',
+        nazwa: 'Deska na kolanach',
+        rodzaj: 'czas',
+      },
+    ],
+  };
+}
+
+test.each<[string, Sesja[], number]>([
+  ['zaczyna od 20 sekund', [], 20],
+  ['najsłabsza seria + 5 sekund', [deska(5, [30, 27, 25])], 30],
+  ['nie ponad 45 sekund', [deska(5, [45, 45, 43])], 45],
+  ['nie poniżej 20 sekund', [deska(5, [20, 12, 8])], 20],
+])('cel na czas: %s', (_, sesje, ile) => {
+  expect(naStopniach(CORE_20, zapis(sesje)).cwiczenia.find((c) => c.id === 'deska')).toMatchObject({
+    nazwa: 'Deska na kolanach',
+    rodzaj: 'czas',
+    ile,
+  });
+});
+
+test('po dwóch deskach po 45 sekund pytanie o zwykłą, od 20 sekund', () => {
+  const sesje = [deska(5, [45, 45, 45]), deska(3, [45, 45, 45])];
+  expect(pytanieOStopien(CORE_20, zapis(sesje))).toMatchObject({
+    obecne: { id: 'deska', nazwa: 'Deska na kolanach' },
+    nowe: { nazwa: 'Deska', ile: 20, stopien: 2 },
+    gora: 45,
+  });
 });
 
 test.each<[string, number[], number]>([

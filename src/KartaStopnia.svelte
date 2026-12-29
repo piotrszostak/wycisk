@@ -19,8 +19,10 @@
     <div class="nadtytul">Gotowe na więcej?</div>
     <h2>{nowe.nazwa}</h2>
     <p class="przygaszony">
-      {obecne.nazwa}: dwa razy z rzędu {obecne.serie}×{dawka({ ...obecne, ile: gora })}. W nowej
-      wersji cel to {nowe.serie}×{dawka(nowe)}.
+      {obecne.nazwa}: dwa razy z rzędu
+      <span class="dawka">{obecne.serie}×{dawka({ ...obecne, ile: gora })}.</span> W nowej wersji
+      cel to
+      <span class="dawka">{nowe.serie}×{dawka(nowe)}.</span>
     </p>
   </div>
   <div class="przyciski">
@@ -46,6 +48,10 @@
     margin-top: var(--odstep-xs);
     font-size: 14px;
     line-height: 1.4;
+  }
+
+  .dawka {
+    white-space: nowrap;
   }
 
   .przyciski {

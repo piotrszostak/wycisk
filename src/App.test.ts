@@ -152,8 +152,8 @@ test('Plan pokazuje tydzień na przełomie roku i zrobiony trening', () => {
 
 test('Szczegóły pokazują trening z adresu, z dawką na czas', () => {
   const html = ekran('#szczegoly/nogi-i-posladki');
-  expect(html).toContain('Krzesełko przy ścianie');
-  expect(html).toContain('3×30 s');
+  expect(html).toContain('Wysokie krzesełko');
+  expect(html).toContain('3×20 s');
 });
 
 test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {

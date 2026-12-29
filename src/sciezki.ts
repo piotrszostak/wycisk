@@ -1,5 +1,5 @@
 import { element } from './lista';
-import type { Cwiczenie, Trening } from './treningi';
+import type { Cwiczenie, Rodzaj, Trening } from './treningi';
 import type { Sesja, Zapis } from './zapis';
 
 /** Wersja ćwiczenia; pod jej `id` są ludzik i komentarz. */
@@ -42,16 +42,408 @@ const POMPKI: Sciezka = {
   ],
 };
 
+const PRZYSIAD: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'przysiad-na-krzeslo',
+      nazwa: 'Przysiad na krzesło',
+      wskazowka: 'usiądź lekko, wstań bez pomocy rąk',
+      skrot: 'na krzesło',
+    },
+    {
+      id: 'przysiad',
+      nazwa: 'Przysiad',
+      wskazowka: 'plecy proste, kolana nad stopami',
+      skrot: 'zwykły',
+    },
+    {
+      id: 'przysiad-wolny',
+      nazwa: 'Wolny przysiad',
+      wskazowka: 'schodź przez 3 sekundy',
+      skrot: 'wolny, 3 s w dół',
+    },
+  ],
+};
+
+const PRZYSIAD_SUMO: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'przysiad-sumo-plytki',
+      nazwa: 'Płytki przysiad sumo',
+      wskazowka: 'zejdź tylko do połowy',
+      skrot: 'płytko',
+    },
+    {
+      id: 'przysiad-sumo',
+      nazwa: 'Przysiad sumo',
+      wskazowka: 'stopy szeroko, palce na zewnątrz',
+      skrot: 'zwykły',
+    },
+    {
+      id: 'przysiad-sumo-wolny',
+      nazwa: 'Wolny przysiad sumo',
+      wskazowka: 'schodź przez 3 sekundy',
+      skrot: 'wolny, 3 s w dół',
+    },
+  ],
+};
+
+const WYKROKI: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'wykroki-plytkie',
+      nazwa: 'Płytkie wykroki',
+      wskazowka: 'ręka na ścianie; licz każdy krok',
+      skrot: 'płytko, przy ścianie',
+    },
+    {
+      id: 'wykroki-naprzemienne',
+      nazwa: 'Wykroki naprzemienne',
+      wskazowka: 'raz lewa, raz prawa noga; licz każdy krok',
+      skrot: 'zwykłe',
+    },
+    {
+      id: 'wykroki-wolne',
+      nazwa: 'Wolne wykroki',
+      wskazowka: '2 sekundy na dole; licz każdy krok',
+      skrot: '2 s na dole',
+    },
+  ],
+};
+
+const WYKROKI_W_TYL: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'wykroki-w-tyl-plytkie',
+      nazwa: 'Płytkie wykroki w tył',
+      wskazowka: 'ręka na ścianie; licz każdy krok',
+      skrot: 'płytko, przy ścianie',
+    },
+    {
+      id: 'wykroki-w-tyl',
+      nazwa: 'Wykroki w tył',
+      wskazowka: 'na zmianę nogi; licz każdy krok',
+      skrot: 'zwykłe',
+    },
+    {
+      id: 'wykroki-w-tyl-wolne',
+      nazwa: 'Wolne wykroki w tył',
+      wskazowka: '2 sekundy na dole; licz każdy krok',
+      skrot: '2 s na dole',
+    },
+  ],
+};
+
+const WYKROKI_W_BOK: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'wykroki-w-bok-krotkie',
+      nazwa: 'Krótkie wykroki w bok',
+      wskazowka: 'mały krok, raz w prawo, raz w lewo',
+      skrot: 'mały krok',
+    },
+    {
+      id: 'wykroki-w-bok',
+      nazwa: 'Wykroki w bok',
+      wskazowka: 'raz w prawo, raz w lewo',
+      skrot: 'zwykłe',
+    },
+    {
+      id: 'wykroki-w-bok-wolne',
+      nazwa: 'Wolne wykroki w bok',
+      wskazowka: '2 sekundy na dole; licz każdy krok',
+      skrot: '2 s na dole',
+    },
+  ],
+};
+
+const MOST: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'most-biodrowy-niski',
+      nazwa: 'Niski most biodrowy',
+      wskazowka: 'unieś biodra tylko do połowy',
+      skrot: 'do połowy',
+    },
+    {
+      id: 'most-biodrowy',
+      nazwa: 'Most biodrowy',
+      wskazowka: 'biodra w górę, na szczycie spnij pośladki',
+      skrot: 'zwykły',
+    },
+    {
+      id: 'most-na-jednej-nodze',
+      nazwa: 'Most na jednej nodze',
+      wskazowka: 'na górze prostuj nogi na zmianę',
+      skrot: 'na jednej nodze',
+    },
+  ],
+};
+
+const WSPIECIA: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'wspiecia-przy-scianie',
+      nazwa: 'Wspięcia przy ścianie',
+      wskazowka: 'dłonie na ścianie, wolno w dół',
+      skrot: 'przy ścianie',
+    },
+    {
+      id: 'wspiecia-na-palce',
+      nazwa: 'Wspięcia na palce',
+      wskazowka: 'pięty wysoko, wolno w dół',
+      skrot: 'bez podparcia',
+    },
+    {
+      id: 'wspiecia-jednonoz',
+      nazwa: 'Wspięcia jednonóż',
+      wskazowka: 'w połowie serii zmień nogę',
+      skrot: 'na jednej nodze',
+    },
+  ],
+};
+
+const KRZESELKO: Sciezka = {
+  od: 20,
+  do: 45,
+  stopnie: [
+    {
+      id: 'krzeselko-wysokie',
+      nazwa: 'Wysokie krzesełko',
+      wskazowka: 'plecy na ścianie, biodra nad kolanami',
+      skrot: 'wyżej',
+    },
+    {
+      id: 'krzeselko-przy-scianie',
+      nazwa: 'Krzesełko przy ścianie',
+      wskazowka: 'plecy na ścianie, uda poziomo',
+      skrot: 'uda poziomo',
+    },
+    {
+      id: 'krzeselko-z-marszem',
+      nazwa: 'Krzesełko z marszem',
+      wskazowka: 'unoś stopy na zmianę, plecy na ścianie',
+      skrot: 'na zmianę stopa w górę',
+    },
+  ],
+};
+
+const DESKA: Sciezka = {
+  od: 20,
+  do: 45,
+  stopnie: [
+    {
+      id: 'deska-na-kolanach',
+      nazwa: 'Deska na kolanach',
+      wskazowka: 'łokcie pod barkami, biodra w linii',
+      skrot: 'na kolanach',
+    },
+    {
+      id: 'deska',
+      nazwa: 'Deska',
+      wskazowka: 'łokcie pod barkami, brzuch napięty',
+      skrot: 'zwykła',
+    },
+    {
+      id: 'deska-z-unoszeniem-stop',
+      nazwa: 'Deska z unoszeniem stóp',
+      wskazowka: 'unoś stopy na zmianę, biodra w miejscu',
+      skrot: 'na zmianę stopa w górę',
+    },
+  ],
+};
+
+const MARTWY_ROBAK: Sciezka = {
+  od: 8,
+  do: 12,
+  stopnie: [
+    {
+      id: 'martwy-robak-nogi',
+      nazwa: 'Martwy robak, same nogi',
+      wskazowka: 'ręce w górze, nogi na zmianę',
+      skrot: 'same nogi',
+    },
+    {
+      id: 'martwy-robak',
+      nazwa: 'Martwy robak',
+      wskazowka: 'przeciwna ręka i noga, plecy przy podłodze',
+      skrot: 'ręka i noga',
+    },
+    {
+      id: 'martwy-robak-wolny',
+      nazwa: 'Wolny martwy robak',
+      wskazowka: 'wyprostowane trzymaj 3 sekundy',
+      skrot: '3 s zatrzymania',
+    },
+  ],
+};
+
+const PTAK_PIES: Sciezka = {
+  od: 8,
+  do: 12,
+  stopnie: [
+    {
+      id: 'ptak-pies-nogi',
+      nazwa: 'Ptak-pies, same nogi',
+      wskazowka: 'dłonie na podłodze, nogi na zmianę',
+      skrot: 'same nogi',
+    },
+    {
+      id: 'ptak-pies',
+      nazwa: 'Ptak-pies',
+      wskazowka: 'przeciwna ręka i noga; licz każdą zmianę',
+      skrot: 'ręka i noga',
+    },
+    {
+      id: 'ptak-pies-wolny',
+      nazwa: 'Wolny ptak-pies',
+      wskazowka: 'trzymaj każdą stronę 5 sekund',
+      skrot: '5 s zatrzymania',
+    },
+  ],
+};
+
+const BRZUSZKI: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'brzuszki-plytkie',
+      nazwa: 'Płytkie brzuszki',
+      wskazowka: 'dłonie suń tylko do połowy ud',
+      skrot: 'do połowy ud',
+    },
+    {
+      id: 'brzuszki',
+      nazwa: 'Brzuszki',
+      wskazowka: 'dłonie suń po udach do kolan',
+      skrot: 'zwykłe',
+    },
+    {
+      id: 'brzuszki-wolne',
+      nazwa: 'Wolne brzuszki',
+      wskazowka: 'ręce na klatce, 3 sekundy w dół',
+      skrot: 'ręce na klatce, 3 s w dół',
+    },
+  ],
+};
+
+const UNOSZENIE_NOG: Sciezka = {
+  od: 8,
+  do: 12,
+  stopnie: [
+    {
+      id: 'unoszenie-zgietych-nog',
+      nazwa: 'Unoszenie zgiętych nóg',
+      wskazowka: 'kolana zgięte, plecy przy podłodze',
+      skrot: 'kolana zgięte',
+    },
+    {
+      id: 'unoszenie-nog',
+      nazwa: 'Unoszenie nóg',
+      wskazowka: 'plecy przy podłodze, wolno w dół',
+      skrot: 'lekko ugięte',
+    },
+    {
+      id: 'unoszenie-prostych-nog',
+      nazwa: 'Unoszenie prostych nóg',
+      wskazowka: 'opuszczaj przez 4 sekundy',
+      skrot: 'proste, 4 s w dół',
+    },
+  ],
+};
+
+const UNOSZENIE_TULOWIA: Sciezka = {
+  od: 8,
+  do: 12,
+  stopnie: [
+    {
+      id: 'unoszenie-tulowia-latwe',
+      nazwa: 'Łatwe unoszenie tułowia',
+      wskazowka: 'dłonie przy barkach lekko pomagają',
+      skrot: 'z pomocą dłoni',
+    },
+    {
+      id: 'unoszenie-tulowia',
+      nazwa: 'Unoszenie tułowia',
+      wskazowka: 'leżąc, wzrok w podłogę',
+      skrot: 'zwykłe',
+    },
+    {
+      id: 'unoszenie-tulowia-rece-w-przod',
+      nazwa: 'Unoszenie, ręce w przód',
+      wskazowka: 'wyciągnij ręce, wzrok w podłogę',
+      skrot: 'ręce w przód',
+    },
+  ],
+};
+
+const WSPINACZKA: Sciezka = {
+  od: 12,
+  do: 20,
+  stopnie: [
+    {
+      id: 'wspinaczka-przy-blacie',
+      nazwa: 'Wspinaczka przy blacie',
+      wskazowka: 'wolno, kolana na zmianę; licz każde',
+      skrot: 'przy blacie',
+    },
+    {
+      id: 'wspinaczka',
+      nazwa: 'Wspinaczka',
+      wskazowka: 'kolana na zmianę; licz każde',
+      skrot: 'zwykła, wolno',
+    },
+    {
+      id: 'wspinaczka-szybka',
+      nazwa: 'Szybka wspinaczka',
+      wskazowka: 'biodra w miejscu; licz każde kolano',
+      skrot: 'szybciej',
+    },
+  ],
+};
+
 /** Ścieżki pod id ćwiczenia. Ćwiczenie bez ścieżki trzyma liczbę z treningu. */
 export const SCIEZKI: Readonly<Partial<Record<string, Sciezka>>> = {
   pompki: POMPKI,
   'pompki-na-kolanach': POMPKI,
+  przysiad: PRZYSIAD,
+  'przysiad-sumo': PRZYSIAD_SUMO,
+  'wykroki-naprzemienne': WYKROKI,
+  'wykroki-w-tyl': WYKROKI_W_TYL,
+  'wykroki-w-bok': WYKROKI_W_BOK,
+  'most-biodrowy': MOST,
+  'wspiecia-na-palce': WSPIECIA,
+  'krzeselko-przy-scianie': KRZESELKO,
+  deska: DESKA,
+  'martwy-robak': MARTWY_ROBAK,
+  'ptak-pies': PTAK_PIES,
+  brzuszki: BRZUSZKI,
+  'unoszenie-nog': UNOSZENIE_NOG,
+  'unoszenie-tulowia': UNOSZENIE_TULOWIA,
+  wspinaczka: WSPINACZKA,
 };
 
 type Dane = Pick<Zapis, 'sesje' | 'stopnie'>;
 type Wynik = Sesja['cwiczenia'][number];
 
 const DO_PYTANIA = 2;
+/** O ile rośnie cel po treningu: powtórzenia albo sekundy. */
+const KROK: Record<Rodzaj, number> = { powtorzenia: 1, czas: 5 };
 
 /** Pod jakim id szukać ludzika i komentarza. */
 export function wyglad({ id, stopien }: Pick<Cwiczenie, 'id' | 'stopien'>): string {
@@ -84,7 +476,7 @@ function dzisiejsze(c: Cwiczenie, treningId: string, dane: Dane): Cwiczenie {
   if (!sciezka) return c;
   const stopien = Math.min(wpis(dane, treningId, c.id)?.stopien ?? 1, sciezka.stopnie.length);
   const ostatni = pelneWyniki(dane.sesje, treningId, c.id).find((w) => w.stopien === stopien);
-  const cel = ostatni ? najslabsza(ostatni) + 1 : sciezka.od;
+  const cel = ostatni ? najslabsza(ostatni) + KROK[c.rodzaj] : sciezka.od;
   return naStopniu(c, sciezka, stopien, Math.min(sciezka.do, Math.max(sciezka.od, cel)));
 }
 
@@ -96,7 +488,7 @@ export function naStopniach(t: Trening, dane: Dane): Trening {
 export type PytanieOStopien = {
   obecne: Cwiczenie;
   nowe: Cwiczenie;
-  /** Powtórzenia, które wyszły w każdej serii. */
+  /** Powtórzenia albo sekundy, które wyszły w każdej serii. */
   gora: number;
 };
 

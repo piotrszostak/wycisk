@@ -58,6 +58,14 @@
         stroke-width={ruch ? 4 : grubosc / 2}
       />
     {/if}
+    {#if ludzik.krzeslo}
+      {const [x, y] = $derived(ludzik.krzeslo)}
+      <polyline
+        points="{x},188 {x},{y} {x - 46},{y} {x - 46},188 {x - 46},{y - 48}"
+        stroke="var(--kolor-pusty)"
+        stroke-width={ruch ? 4 : grubosc / 2}
+      />
+    {/if}
     {#each [1, 0] as strona (strona)}
       {const noga = $derived(element(cialo.nogi, strona))}
       {const stopa = $derived(noga[2])}

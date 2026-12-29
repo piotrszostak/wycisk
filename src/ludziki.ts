@@ -35,10 +35,12 @@ export type Ludzik = {
   guma?: 'stopy' | 'dlonie';
   /** Pomniejszenie, gdy ręce nad głową wychodzą z obrazka; podłoga zostaje w miejscu. */
   skala?: number;
-  /** Położenie ściany za plecami. */
+  /** Położenie ściany: za plecami albo przed dłońmi. */
   sciana?: number;
   /** Lewy brzeg blatu, o który opierają się dłonie. */
   blat?: Punkt;
+  /** Przedni brzeg siedziska krzesła, które stoi za plecami. */
+  krzeslo?: Punkt;
 };
 
 type Konczyna = readonly [Punkt, Punkt, Punkt];
@@ -117,6 +119,19 @@ const PRZY_BLACIE = {
   stopy: oba([46, 176]),
   palce: oba([55, 181]),
 } as const;
+const KOLANO_PRZY_BLACIE: Poza = {
+  ...PRZY_BLACIE,
+  biodro: [91, 113],
+  bark: [121, 70],
+  stopy: [
+    [112, 140],
+    [46, 176],
+  ],
+  palce: [
+    [120, 146],
+    [55, 181],
+  ],
+};
 const LEZY = {
   biodro: [112, 172],
   bark: [60, 172],
@@ -129,6 +144,7 @@ const DESKA = {
   dlonie: oba([170, 178]),
   stopy: oba([17, 178]),
 } as const;
+const DESKA_STOI: Poza = { ...DESKA, bark: [144, 150], biodro: [95, 162] };
 const NA_CZWORAKACH: Poza = {
   biodro: [86, 138],
   bark: [136, 126],
@@ -195,6 +211,7 @@ function naZmiane(srodek: Poza, poza: Poza): readonly Poza[] {
     dlonie: zamien(poza.dlonie),
     stopy: zamien(poza.stopy),
     ...(poza.palce && { palce: zamien(poza.palce) }),
+    ...(poza.kolana && { kolana: zamien(poza.kolana) }),
   };
   return [srodek, poza, srodek, druga];
 }
@@ -223,7 +240,22 @@ const POZY_MARTWEGO_CIAGU: readonly Poza[] = [
   { biodro: [64, 116], bark: [108, 88], dlonie: oba([110, 142]), stopy: oba([90, 180]) },
 ];
 
-export const LUDZIKI: Record<string, Ludzik> = {
+const MOST_NA_DOLE: Poza = {
+  biodro: [102, 172],
+  bark: [50, 172],
+  glowa: [28, 168],
+  dlonie: oba([106, 180]),
+  stopy: oba([140, 180]),
+};
+const KRZESELKO: Poza = {
+  biodro: [76, 140],
+  bark: [76, 85],
+  dlonie: oba([102, 132]),
+  stopy: oba([116, 180]),
+};
+const NOGI_W_GORE = { ...LEZY, lokcie: oba([87, 175]), dlonie: oba([114, 178]) } as const;
+
+const RYSUNKI = {
   przysiad: {
     stoi: true,
     pozy: [
@@ -273,22 +305,7 @@ export const LUDZIKI: Record<string, Ludzik> = {
   },
   'most-biodrowy': {
     stoi: true,
-    pozy: [
-      {
-        biodro: [102, 172],
-        bark: [50, 172],
-        glowa: [28, 168],
-        dlonie: oba([106, 180]),
-        stopy: oba([140, 180]),
-      },
-      {
-        biodro: [92, 140],
-        bark: [50, 172],
-        glowa: [28, 168],
-        dlonie: oba([106, 180]),
-        stopy: oba([140, 180]),
-      },
-    ],
+    pozy: [MOST_NA_DOLE, { ...MOST_NA_DOLE, biodro: [92, 140] }],
   },
   'martwy-robak': {
     stoi: false,
@@ -393,7 +410,6 @@ export const LUDZIKI: Record<string, Ludzik> = {
     ],
   },
   pompki: { stoi: false, pozy: POZY_POMPEK },
-  'pompki-wolne': { stoi: false, pozy: POZY_POMPEK },
   'pompki-przy-blacie': {
     stoi: true,
     blat: [152, 111],
@@ -589,10 +605,7 @@ export const LUDZIKI: Record<string, Ludzik> = {
   },
   deska: {
     stoi: false,
-    pozy: [
-      { ...DESKA, bark: [144, 150], biodro: [95, 162] },
-      { ...DESKA, bark: [144, 152], biodro: [95, 164] },
-    ],
+    pozy: [DESKA_STOI, { ...DESKA, bark: [144, 152], biodro: [95, 164] }],
   },
   brzuszki: {
     stoi: true,
@@ -641,20 +654,8 @@ export const LUDZIKI: Record<string, Ludzik> = {
   'unoszenie-nog': {
     stoi: false,
     pozy: [
-      {
-        ...LEZY,
-        lokcie: oba([87, 175]),
-        dlonie: oba([114, 178]),
-        kolana: oba([150, 164]),
-        stopy: oba([188, 156]),
-      },
-      {
-        ...LEZY,
-        lokcie: oba([87, 175]),
-        dlonie: oba([114, 178]),
-        kolana: oba([118, 133]),
-        stopy: oba([124, 94]),
-      },
+      { ...NOGI_W_GORE, kolana: oba([150, 164]), stopy: oba([188, 156]) },
+      { ...NOGI_W_GORE, kolana: oba([118, 133]), stopy: oba([124, 94]) },
     ],
   },
   wspinaczka: {
@@ -682,9 +683,225 @@ export const LUDZIKI: Record<string, Ludzik> = {
   'krzeselko-przy-scianie': {
     stoi: true,
     sciana: 60,
+    pozy: [KRZESELKO, { ...KRZESELKO, bark: [76, 88], dlonie: oba([102, 134]) }],
+  },
+  'przysiad-na-krzeslo': {
+    stoi: true,
+    krzeslo: [80, 151],
     pozy: [
-      { biodro: [76, 140], bark: [76, 85], dlonie: oba([102, 132]), stopy: oba([116, 180]) },
-      { biodro: [76, 140], bark: [76, 88], dlonie: oba([102, 134]), stopy: oba([116, 180]) },
+      { biodro: [100, 102], bark: [100, 50], dlonie: oba([104, 104]), stopy: oba([100, 180]) },
+      { biodro: [66, 142], bark: [88, 95], dlonie: oba([140, 98]), stopy: oba([100, 180]) },
+    ],
+  },
+  'most-na-jednej-nodze': {
+    stoi: true,
+    pozy: naZmiane(MOST_NA_DOLE, {
+      ...MOST_NA_DOLE,
+      biodro: [92, 140],
+      stopy: [
+        [154, 93],
+        [140, 180],
+      ],
+      palce: [
+        [156, 83],
+        [150, 180],
+      ],
+    }),
+  },
+  'wspiecia-przy-scianie': {
+    stoi: true,
+    sciana: 152,
+    pozy: [
+      { ...NA_BACZNOSC, dlonie: oba([146, 70]), stopy: oba([100, 180]) },
+      {
+        biodro: [102, 90],
+        bark: [102, 38],
+        dlonie: oba([146, 70]),
+        stopy: oba([102, 168]),
+        palce: oba([110, 180]),
+      },
+    ],
+  },
+  'wspiecia-jednonoz': {
+    stoi: true,
+    sciana: 152,
+    pozy: [
+      {
+        ...NA_BACZNOSC,
+        dlonie: oba([146, 70]),
+        stopy: [
+          [100, 180],
+          [72, 150],
+        ],
+        palce: [
+          [110, 180],
+          [66, 158],
+        ],
+      },
+      {
+        biodro: [102, 90],
+        bark: [102, 38],
+        dlonie: oba([146, 70]),
+        stopy: [
+          [102, 168],
+          [74, 138],
+        ],
+        palce: [
+          [110, 180],
+          [68, 146],
+        ],
+      },
+    ],
+  },
+  'krzeselko-wysokie': {
+    stoi: true,
+    sciana: 60,
+    pozy: [
+      { ...KRZESELKO, biodro: [76, 122], bark: [76, 67], dlonie: oba([98, 114]) },
+      { ...KRZESELKO, biodro: [76, 122], bark: [76, 70], dlonie: oba([98, 116]) },
+    ],
+  },
+  'krzeselko-z-marszem': {
+    stoi: true,
+    sciana: 60,
+    pozy: naZmiane(KRZESELKO, {
+      ...KRZESELKO,
+      stopy: [
+        [118, 162],
+        [116, 180],
+      ],
+    }),
+  },
+  'deska-na-kolanach': {
+    stoi: false,
+    pozy: [
+      {
+        ...DESKA,
+        bark: [144, 150],
+        biodro: [94, 164],
+        kolana: oba([56, 176]),
+        stopy: oba([24, 166]),
+      },
+      {
+        ...DESKA,
+        bark: [144, 152],
+        biodro: [94, 166],
+        kolana: oba([56, 176]),
+        stopy: oba([24, 166]),
+      },
+    ],
+  },
+  'deska-z-unoszeniem-stop': {
+    stoi: false,
+    pozy: naZmiane(DESKA_STOI, {
+      ...DESKA_STOI,
+      stopy: [
+        [16, 152],
+        [17, 178],
+      ],
+    }),
+  },
+  'martwy-robak-nogi': {
+    stoi: false,
+    pozy: naZmiane(ROBAK_START, {
+      ...ROBAK_START,
+      stopy: [
+        [189, 160],
+        [154, 128],
+      ],
+    }),
+  },
+  'ptak-pies-nogi': {
+    stoi: false,
+    pozy: naZmiane(NA_CZWORAKACH, {
+      ...NA_CZWORAKACH,
+      kolana: [
+        [48, 134],
+        [86, 176],
+      ],
+      stopy: [
+        [10, 130],
+        [48, 178],
+      ],
+    }),
+  },
+  'brzuszki-wolne': {
+    stoi: true,
+    pozy: [
+      { ...LEZY, lokcie: oba([80, 154]), dlonie: oba([66, 158]) },
+      {
+        ...LEZY,
+        bark: [68, 146],
+        glowa: [52, 131],
+        lokcie: oba([94, 141]),
+        dlonie: oba([80, 137]),
+      },
+    ],
+  },
+  'unoszenie-zgietych-nog': {
+    stoi: false,
+    pozy: [
+      { ...NOGI_W_GORE, kolana: oba([140, 143]), stopy: oba([166, 173]) },
+      { ...NOGI_W_GORE, kolana: oba([112, 132]), stopy: oba([152, 132]) },
+    ],
+  },
+  'unoszenie-tulowia-latwe': {
+    stoi: false,
+    pozy: [
+      {
+        biodro: [90, 174],
+        bark: [142, 172],
+        lokcie: oba([118, 160]),
+        dlonie: oba([138, 180]),
+        stopy: oba([11, 175]),
+      },
+      {
+        biodro: [90, 174],
+        bark: [137, 151],
+        lokcie: oba([113, 163]),
+        dlonie: oba([138, 180]),
+        stopy: oba([11, 175]),
+      },
+    ],
+  },
+  'unoszenie-tulowia-rece-w-przod': {
+    stoi: false,
+    skala: 0.9,
+    pozy: [
+      {
+        biodro: [90, 174],
+        bark: [142, 172],
+        glowa: [159, 155],
+        lokcie: oba([169, 175]),
+        dlonie: oba([196, 177]),
+        stopy: oba([11, 175]),
+      },
+      {
+        biodro: [90, 174],
+        bark: [137, 151],
+        glowa: [154, 133],
+        lokcie: oba([164, 151]),
+        dlonie: oba([191, 150]),
+        stopy: oba([11, 175]),
+      },
+    ],
+  },
+  'wspinaczka-przy-blacie': {
+    stoi: true,
+    blat: [152, 111],
+    pozy: [
+      KOLANO_PRZY_BLACIE,
+      {
+        ...KOLANO_PRZY_BLACIE,
+        stopy: [
+          [46, 176],
+          [112, 140],
+        ],
+        palce: [
+          [55, 181],
+          [120, 146],
+        ],
+      },
     ],
   },
   'rozgrzewka-marsz': { stoi: true, pozy: naZmiane(STOI_ROWNO, MARSZ) },
@@ -723,6 +940,31 @@ export const LUDZIKI: Record<string, Ludzik> = {
       { biodro: [93, 112], bark: [102, 60], dlonie: oba([156, 64]), stopy: oba([100, 180]) },
     ],
   },
+} satisfies Record<string, Ludzik>;
+
+/** Stopnie, które różnią się tempem albo głębokością, a nie pozycją: rysunek zwykłej wersji. */
+const JAK_ZWYKLE: Record<string, keyof typeof RYSUNKI> = {
+  'pompki-wolne': 'pompki',
+  'przysiad-wolny': 'przysiad',
+  'przysiad-sumo-plytki': 'przysiad-sumo',
+  'przysiad-sumo-wolny': 'przysiad-sumo',
+  'wykroki-plytkie': 'wykroki-naprzemienne',
+  'wykroki-wolne': 'wykroki-naprzemienne',
+  'wykroki-w-tyl-plytkie': 'wykroki-w-tyl',
+  'wykroki-w-tyl-wolne': 'wykroki-w-tyl',
+  'wykroki-w-bok-krotkie': 'wykroki-w-bok',
+  'wykroki-w-bok-wolne': 'wykroki-w-bok',
+  'most-biodrowy-niski': 'most-biodrowy',
+  'martwy-robak-wolny': 'martwy-robak',
+  'ptak-pies-wolny': 'ptak-pies',
+  'brzuszki-plytkie': 'brzuszki',
+  'unoszenie-prostych-nog': 'unoszenie-nog',
+  'wspinaczka-szybka': 'wspinaczka',
+};
+
+export const LUDZIKI: Readonly<Record<string, Ludzik>> = {
+  ...RYSUNKI,
+  ...Object.fromEntries(Object.entries(JAK_ZWYKLE).map(([id, zwykle]) => [id, RYSUNKI[zwykle]])),
 };
 
 function pomniejsz([x, y]: Punkt, skala: number): Punkt {

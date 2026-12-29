@@ -318,3 +318,13 @@ Zasady i napisy według dwóch poprzednich wpisów; tu tylko to, co doszło przy
 - **Karta stopnia nie przyjmuje stuknięcia przez pierwsze 0,6 s**, jak reszta przycisków. Powód: następne pytanie staje w tym samym miejscu.
 - **Zapis:** nowe opcjonalne `stopnie` (trening, ćwiczenie, stopień, data „Jeszcze nie”) i `stopien` przy ćwiczeniu w sesji. Stare dane i kopie wczytują się bez zmian (testy ze stałymi przykładami).
 - **Do kroku 5:** w Kreatorze przy pompkach wciąż da się ustawić powtórzenia, ale trening bierze cel ze ścieżki.
+
+## 2026-12-29 – Ścieżka, krok 2: reszta ćwiczeń bez sprzętu
+
+Stopnie i zakresy według tabeli z planu; tu to, co doszło przy budowie. Wszystko to założenia agenta.
+
+- **Nazwy:** wolniejszy albo zatrzymany ruch to „Wolny…”, mniejszy to „Płytki…”, „Niski…” albo „Krótki…”. Powód: 23 znaki i jeden wzór z „Wolnymi pompkami”. „Unoszenie zgiętych nóg” zamiast „Unoszenie kolan”, bo tak nazywa się już ruch rozgrzewki.
+- **Cel na czas** to dokładnie najsłabsza seria + 5 s, bez zaokrąglania (23 → 28 s).
+- **Na jednej nodze:** most zmienia nogę przy każdym uniesieniu, wspięcia w połowie serii.
+- **Dwa ludziki ponad tabelę:** wspięcia przy ścianie i unoszenie tułowia z pomocą dłoni. Powód: stary rysunek trzymał ręce inaczej, niż każe wskazówka. Wersje płytsze i wolniejsze mają rysunek zwykłej.
+- **Komentarze „Trudniej” deski i krzesełka** nie każą już dodawać sekund, bo robi to aplikacja.
