@@ -9,7 +9,7 @@
   import { cwiczeniaZTreningow, FILTRY_CWICZEN, przefiltruj } from './biblioteka';
   import Filtry from './Filtry.svelte';
   import Ikona from './Ikona.svelte';
-  import Ludzik from './Ludzik.svelte';
+  import OknoCwiczenia from './OknoCwiczenia.svelte';
   import Pytanie from './Pytanie.svelte';
   import { CWICZENIA, liczbaSlowo, sprzetCwiczenia } from './teksty';
   import type { Trening, WlasneCwiczenie } from './treningi';
@@ -49,7 +49,7 @@
   <ul class="karta lista">
     {#each pasujace as c (c.id)}
       <li>
-        <button aria-haspopup="dialog" onclick={() => (otwarteId = c.id)}>
+        <button class="wiersz-cwiczenia" aria-haspopup="dialog" onclick={() => (otwarteId = c.id)}>
           <WierszCwiczenia id={c.id} nazwa={c.nazwa} podpis={sprzetCwiczenia(c)} />
           <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
         </button>
@@ -78,10 +78,7 @@
     </button>
   </Pytanie>
 {:else if otwarte}
-  <Pytanie tytul={otwarte.nazwa} opis={otwarte.wskazowka} onwroc={zamknij}>
-    <div class="kafelek scena">
-      <Ludzik id={otwarte.id} nazwa={otwarte.nazwa} ruch opis="Animacja: {otwarte.nazwa}" />
-    </div>
+  <OknoCwiczenia cwiczenie={otwarte} onwroc={zamknij}>
     {#if otwarte.treningi.length > 0}
       <h3 class="nadtytul">{otwarte.treningi.length === 1 ? 'W treningu' : 'W treningach'}</h3>
     {/if}
@@ -105,40 +102,12 @@
         <p class="podpowiedz przygaszony">Da się usunąć, gdy nie ma go w żadnym treningu.</p>
       {/if}
     {/if}
-    <button class="przycisk przycisk-glowny" onclick={zamknij}>Zamknij</button>
-  </Pytanie>
+  </OknoCwiczenia>
 {/if}
 
 <style>
   .lista {
     padding: var(--odstep-xs) var(--odstep-l);
-  }
-
-  /* Cały wiersz reaguje na dotyk, więc odstęp ma przycisk, a nie wiersz. */
-  .lista li {
-    padding: 0;
-  }
-
-  li button {
-    width: 100%;
-    padding: var(--odstep-m) 0;
-    display: flex;
-    align-items: center;
-    gap: var(--odstep-m);
-    background: none;
-    text-align: left;
-  }
-
-  li button:active {
-    opacity: 0.75;
-  }
-
-  .dalej {
-    display: flex;
-  }
-
-  .scena {
-    height: 200px;
   }
 
   .nadtytul {

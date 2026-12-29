@@ -2,6 +2,7 @@ import { render } from 'svelte/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
 import Cwiczenia from './Cwiczenia.svelte';
+import OknoCwiczenia from './OknoCwiczenia.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
 import { CALE_CIALO_15, NOGI_I_POSLADKI, TRENINGI } from './treningi';
@@ -155,6 +156,18 @@ test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {
   expect(html.match(/href="#szczegoly\//g)).toHaveLength(7);
   expect(html).toContain('7 treningów');
   expect(html).not.toContain('Wyczyść filtry');
+});
+
+test('okno ćwiczenia ma komentarz, a przy własnym samą wskazówkę', () => {
+  const okno = (id: string) =>
+    render(OknoCwiczenia, {
+      props: { cwiczenie: { id, nazwa: 'Przysiad', wskazowka: 'plecy proste' }, onwroc: () => {} },
+    }).body;
+  const gotowe = okno('przysiad');
+  for (const napis of ['Jak zrobić', 'Najczęstszy błąd', 'Łatwiej', 'Trudniej'])
+    expect(gotowe).toContain(napis);
+  expect(okno('wlasne-1')).toContain('plecy proste');
+  expect(okno('wlasne-1')).not.toContain('Jak zrobić');
 });
 
 test('lista ćwiczeń w Bibliotece pokazuje każde raz, ze sprzętem', () => {

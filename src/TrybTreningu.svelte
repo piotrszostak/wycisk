@@ -1,7 +1,9 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
+  import { KOMENTARZE } from './komentarze';
   import Ludzik from './Ludzik.svelte';
   import { element } from './lista';
+  import OknoCwiczenia from './OknoCwiczenia.svelte';
   import {
     pomin,
     PRZYGOTOWANIE,
@@ -18,7 +20,7 @@
   import Pytanie from './Pytanie.svelte';
   import { nieGasEkranu, sygnal } from './telefon';
   import { ciezar, czas, dawka, guma, NAZWY_GUM } from './teksty';
-  import { OPORY } from './treningi';
+  import { OPORY, type Cwiczenie } from './treningi';
 
   type Props = {
     przebieg: Przebieg;
@@ -63,6 +65,8 @@
   );
   let zmianaCiezaru = $state(false);
   let zmianaGumy = $state(false);
+  // Zapamiętane przy otwarciu: seria na czas może się pod oknem skończyć i przejść do następnego.
+  let otwarte = $state.raw<Cwiczenie | null>(null);
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
@@ -135,7 +139,20 @@
         <span>{guma([opor])}</span>
       </button>
     {/if}
-    <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
+    {#if KOMENTARZE[cwiczenie.id]}
+      <button
+        class="wskazowka przygaszony"
+        aria-label="Jak zrobić: {cwiczenie.nazwa}"
+        aria-haspopup="dialog"
+        aria-describedby="wskazowka"
+        onclick={() => (otwarte = cwiczenie)}
+      >
+        <span id="wskazowka">{cwiczenie.wskazowka}</span>
+        <Ikona nazwa="dalej" rozmiar={16} />
+      </button>
+    {:else}
+      <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
+    {/if}
   </div>
 </div>
 
@@ -241,6 +258,10 @@
     </div>
   {/if}
 </div>
+
+{#if otwarte}
+  <OknoCwiczenia cwiczenie={otwarte} onwroc={() => (otwarte = null)} />
+{/if}
 
 {#if zmianaCiezaru && kg !== null}
   <Pytanie
@@ -389,6 +410,21 @@
 
   .wskazowka {
     font-size: 14px;
+  }
+
+  button.wskazowka {
+    min-height: 44px;
+    margin-block: calc(-1 * var(--odstep-m));
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--odstep-xs);
+    background: none;
+    text-align: left;
+  }
+
+  button.wskazowka:active {
+    opacity: 0.75;
   }
 
   /* Pole dotyku ma 44 px, ale nie rozpycha ekranu: wystaje poza widoczny znaczek. */

@@ -1,12 +1,14 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
+  import OknoCwiczenia from './OknoCwiczenia.svelte';
   import { CWICZENIA, dawka, liczbaSlowo, odmien, SERIE, sprzetCwiczenia } from './teksty';
-  import { liczbaSerii, szacowaneMinuty, type Trening } from './treningi';
+  import { liczbaSerii, szacowaneMinuty, type Cwiczenie, type Trening } from './treningi';
   import WierszCwiczenia from './WierszCwiczenia.svelte';
 
   type Props = { trening: Trening; powrot: string; onstart: () => void; onzmien: () => void };
   let { trening, powrot, onstart, onzmien }: Props = $props();
 
+  let otwarte = $state.raw<Cwiczenie | null>(null);
   const serie = $derived(liczbaSerii(trening));
   const kafelki = $derived([
     { liczba: szacowaneMinuty(trening), podpis: 'minut' },
@@ -37,12 +39,15 @@
 <ul class="karta lista">
   {#each trening.cwiczenia as c (c.id)}
     <li>
-      <WierszCwiczenia
-        id={c.id}
-        nazwa={c.nazwa}
-        podpis="{liczbaSlowo(c.serie, SERIE)} · {sprzetCwiczenia(c)}"
-      />
-      <div class="dawka">{c.serie}×{dawka(c)}</div>
+      <button class="wiersz-cwiczenia" aria-haspopup="dialog" onclick={() => (otwarte = c)}>
+        <WierszCwiczenia
+          id={c.id}
+          nazwa={c.nazwa}
+          podpis="{liczbaSlowo(c.serie, SERIE)} · {sprzetCwiczenia(c)}"
+        />
+        <span class="dawka">{c.serie}×{dawka(c)}</span>
+        <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
+      </button>
     </li>
   {/each}
   <li class="podpis przygaszony">przerwy {trening.przerwa} s włączają się same</li>
@@ -53,6 +58,10 @@
     <Ikona nazwa="graj" />Start treningu
   </button>
 </div>
+
+{#if otwarte}
+  <OknoCwiczenia cwiczenie={otwarte} onwroc={() => (otwarte = null)} />
+{/if}
 
 <style>
   .gora {
@@ -95,12 +104,6 @@
 
   .lista {
     padding: var(--odstep-xs) var(--odstep-l);
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--odstep-m);
   }
 
   .dawka {

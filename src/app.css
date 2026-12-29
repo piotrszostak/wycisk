@@ -141,6 +141,29 @@ button {
   border-top: 1px solid var(--kolor-pole);
 }
 
+/* Cały wiersz reaguje na dotyk, więc odstęp ma przycisk, a nie element listy. */
+.lista > li:has(> .wiersz-cwiczenia) {
+  padding: 0;
+}
+
+.wiersz-cwiczenia {
+  width: 100%;
+  padding: var(--odstep-m) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--odstep-m);
+  background: none;
+  text-align: left;
+}
+
+.wiersz-cwiczenia:active {
+  opacity: 0.75;
+}
+
+.wiersz-cwiczenia .dalej {
+  display: flex;
+}
+
 .naglowek {
   font-size: 30px;
   font-weight: 700;

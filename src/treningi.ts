@@ -336,7 +336,7 @@ export const PLECY_Z_GUMA: Trening = {
     {
       id: 'rozciaganie-gumy',
       nazwa: 'Rozciąganie gumy',
-      wskazowka: 'ręce proste, ściągnij łopatki',
+      wskazowka: 'ręce proste, łopatki razem',
       rodzaj: 'powtorzenia',
       serie: 3,
       ile: 12,
@@ -356,7 +356,7 @@ export const PLECY_Z_GUMA: Trening = {
     {
       id: 'martwy-ciag-z-guma',
       nazwa: 'Martwy ciąg z gumą',
-      wskazowka: 'stań na gumie, biodra w tył',
+      wskazowka: 'biodra w tył, plecy proste',
       rodzaj: 'powtorzenia',
       serie: 3,
       ile: 12,

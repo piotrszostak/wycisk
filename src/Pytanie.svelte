@@ -1,15 +1,28 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  type Props = { tytul: string; opis?: string; onwroc: () => void; children: Snippet };
-  let { tytul, opis, onwroc, children }: Props = $props();
+  type Props = {
+    tytul: string;
+    opis?: string;
+    /** Długa treść: fokus dostaje okno, bo pierwszy przycisk przewinąłby je w dół. */
+    doCzytania?: boolean;
+    onwroc: () => void;
+    children: Snippet;
+  };
+  let { tytul, opis, doCzytania = false, onwroc, children }: Props = $props();
 
   let okno: HTMLDialogElement;
-  $effect(() => okno.showModal());
+  $effect(() => {
+    okno.showModal();
+    if (!doCzytania) return;
+    okno.focus();
+    okno.scrollTop = 0;
+  });
 </script>
 
 <dialog
   bind:this={okno}
+  tabindex={doCzytania ? -1 : undefined}
   aria-labelledby="pytanie-tytul"
   aria-describedby={opis ? 'pytanie-opis' : undefined}
   onclose={onwroc}
