@@ -8,6 +8,7 @@ type Odmiana = readonly [jeden: string, kilka: string, wiele: string];
 
 export const SERIE: Odmiana = ['seria', 'serie', 'serii'];
 export const CWICZENIA: Odmiana = ['ćwiczenie', 'ćwiczenia', 'ćwiczeń'];
+export const MINUTY: Odmiana = ['minuta', 'minuty', 'minut'];
 export const TYGODNIE: Odmiana = ['tydzień', 'tygodnie', 'tygodni'];
 export const TRENINGI_ODMIANA: Odmiana = ['trening', 'treningi', 'treningów'];
 

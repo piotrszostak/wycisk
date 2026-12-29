@@ -1,7 +1,7 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
   import OknoCwiczenia from './OknoCwiczenia.svelte';
-  import { CWICZENIA, dawka, liczbaSlowo, odmien, SERIE, sprzetCwiczenia } from './teksty';
+  import { CWICZENIA, dawka, liczbaSlowo, MINUTY, odmien, SERIE, sprzetCwiczenia } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Cwiczenie, type Trening } from './treningi';
   import WierszCwiczenia from './WierszCwiczenia.svelte';
 
@@ -10,8 +10,9 @@
 
   let otwarte = $state.raw<Cwiczenie | null>(null);
   const serie = $derived(liczbaSerii(trening));
+  const minuty = $derived(szacowaneMinuty(trening));
   const kafelki = $derived([
-    { liczba: szacowaneMinuty(trening), podpis: 'minut' },
+    { liczba: minuty, podpis: odmien(minuty, MINUTY) },
     { liczba: trening.cwiczenia.length, podpis: odmien(trening.cwiczenia.length, CWICZENIA) },
     { liczba: serie, podpis: odmien(serie, SERIE) },
   ]);

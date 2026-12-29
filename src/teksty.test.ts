@@ -6,6 +6,7 @@ import {
   godzina,
   guma,
   liczbaSlowo,
+  MINUTY,
   minutySesji,
   SERIE,
   sprzetCwiczenia,
@@ -22,6 +23,17 @@ import {
   PRZYSIADY_I_WYKROKI,
   szacowaneMinuty,
 } from './treningi';
+
+test('minuty odmienione przez liczbę', () => {
+  expect([1, 2, 5, 12, 22, 26].map((n) => liczbaSlowo(n, MINUTY))).toEqual([
+    '1 minuta',
+    '2 minuty',
+    '5 minut',
+    '12 minut',
+    '22 minuty',
+    '26 minut',
+  ]);
+});
 
 test('czas w minutach i sekundach', () => {
   expect(czas(0)).toBe('0:00');
