@@ -132,6 +132,25 @@ export function zrobione({ poniedzialek: tydzien, dni }: Tydzien, sesje: readonl
   return wynik;
 }
 
+/** Ile tygodni z rzędu ma wykonany cały plan. Trwający się dolicza, ale przed końcem nie zeruje. */
+export function seriaTygodni(
+  plan: readonly Tydzien[],
+  sesje: readonly SesjaPlanu[],
+  dzis: Date,
+): number {
+  const biezacy = poniedzialek(dzis);
+  const caly = (t: Tydzien) => {
+    const gotowe = zrobione(t, sesje);
+    return t.dni.every((p, i) => p === null || gotowe[i]);
+  };
+  // Tygodnia bez treningów nie ma w planie, więc niczego nie przerywa.
+  const odNajnowszego = plan
+    .filter((t) => t.poniedzialek < biezacy || (t.poniedzialek === biezacy && caly(t)))
+    .sort((a, b) => (a.poniedzialek < b.poniedzialek ? 1 : -1));
+  const przerwa = odNajnowszego.findIndex((t) => !caly(t));
+  return przerwa === -1 ? odNajnowszego.length : przerwa;
+}
+
 export type ZPlanu = {
   trening: Trening;
   pozycja: PozycjaPlanu;

@@ -1,4 +1,4 @@
-import { afterAll, expect, test, vi } from 'vitest';
+import { afterAll, describe, expect, test, vi } from 'vitest';
 import {
   bezTreninguWPlanie,
   dataDnia,
@@ -7,6 +7,7 @@ import {
   doWypelnienia,
   poniedzialek,
   przesunTydzien,
+  seriaTygodni,
   wydarzenie,
   zDniem,
   zPlanu,
@@ -188,4 +189,56 @@ test('wydarzenie kalendarza ma godzinę z telefonu, długość treningu i przypo
   expect(wydarzenie(CORE_20, new Date(2026, 6, 1, 18, 0), 20, teraz)).toContain(
     'DTSTART:20260701T160000Z',
   );
+});
+
+describe('seria tygodni', () => {
+  // Poniedziałki: 14, 21 i 28 grudnia 2026 oraz 4 stycznia 2027.
+  const tydzien = (data: string) => ({
+    poniedzialek: data,
+    dni: [NOGI, null, null, GORA, null, null, null],
+  });
+  const caly = (rok: number, miesiac: number, dzien: number) => [
+    sesja('nogi-i-posladki', rok, miesiac, dzien, 18),
+    sesja('gora-push', rok, miesiac, dzien + 3, 18),
+  ];
+  const GRUDZIEN_14 = caly(2026, 11, 14);
+  const GRUDZIEN_21 = caly(2026, 11, 21);
+  const GRUDZIEN_28 = caly(2026, 11, 28);
+  const SRODA_6_STYCZNIA = new Date(2027, 0, 6, 12);
+  const PLAN_4 = ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04'].map(tydzien);
+
+  test('bez planu i bez sesji wynosi zero', () => {
+    expect(seriaTygodni([], [], SRODA_6_STYCZNIA)).toBe(0);
+    expect(seriaTygodni([], GRUDZIEN_28, SRODA_6_STYCZNIA)).toBe(0);
+  });
+
+  test('liczy całe tygodnie przez nowy rok, a trwający jej nie zeruje', () => {
+    const sesje = [...GRUDZIEN_14, ...GRUDZIEN_21, ...GRUDZIEN_28];
+    expect(seriaTygodni(PLAN_4, sesje, SRODA_6_STYCZNIA)).toBe(3);
+  });
+
+  test('trwający tydzień dolicza się po wykonaniu całego planu', () => {
+    const sesje = [...GRUDZIEN_28, sesja('nogi-i-posladki', 2027, 0, 4, 18)];
+    expect(seriaTygodni(PLAN_4, sesje, SRODA_6_STYCZNIA)).toBe(1);
+    sesje.push(sesja('gora-push', 2027, 0, 6, 9));
+    expect(seriaTygodni(PLAN_4, sesje, SRODA_6_STYCZNIA)).toBe(2);
+  });
+
+  test('niepełny miniony tydzień przerywa serię', () => {
+    const sesje = [...GRUDZIEN_14, ...GRUDZIEN_21.slice(0, 1), ...GRUDZIEN_28];
+    expect(seriaTygodni(PLAN_4, sesje, SRODA_6_STYCZNIA)).toBe(1);
+    expect(seriaTygodni(PLAN_4, GRUDZIEN_21, SRODA_6_STYCZNIA)).toBe(0);
+  });
+
+  test('tydzień bez planu niczego nie zmienia', () => {
+    const plan = [tydzien('2026-12-14'), tydzien('2026-12-28')];
+    const sesje = [...GRUDZIEN_14, ...GRUDZIEN_28];
+    expect(seriaTygodni(plan, sesje, SRODA_6_STYCZNIA)).toBe(2);
+  });
+
+  test('przyszłe tygodnie się nie liczą, a kolejność w planie nie ma znaczenia', () => {
+    const plan = [tydzien('2027-01-11'), ...PLAN_4.toReversed()];
+    const sesje = [...GRUDZIEN_21, ...GRUDZIEN_28];
+    expect(seriaTygodni(plan, sesje, SRODA_6_STYCZNIA)).toBe(2);
+  });
 });
