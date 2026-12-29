@@ -517,28 +517,14 @@ const RYSUNKI = {
       },
     ],
   },
+  // Głowa lekko cofnięta, żeby hantel minął twarz.
   'wyciskanie-nad-glowe-oburacz': {
     stoi: true,
-    przodem: true,
     hantle: true,
     skala: 0.85,
     pozy: [
-      {
-        ...PRZODEM,
-        lokcie: [
-          [122, 68],
-          [78, 68],
-        ],
-        dlonie: oba([100, 54]),
-      },
-      {
-        ...PRZODEM,
-        lokcie: [
-          [118, 25],
-          [82, 25],
-        ],
-        dlonie: oba([100, 0]),
-      },
+      { ...STOI_ROWNO, glowa: [89, 28], dlonie: oba([128, 54]) },
+      { ...STOI_ROWNO, glowa: [89, 28], dlonie: oba([117, -2.5]) },
     ],
   },
   'wyciskanie-na-podlodze': {

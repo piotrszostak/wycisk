@@ -266,11 +266,24 @@ describe('ruch zgadza się z opisem ćwiczenia', () => {
     },
   );
 
-  test('wyciskanie nad głowę: na górze ręce są prawie proste', () => {
-    const { rece } = ulozenie('wyciskanie-nad-glowe', 1);
-    for (const reka of rece) {
-      expect(kat(...reka)).toBeGreaterThan(155);
-      expect(kat(...reka)).toBeLessThan(175);
+  test.each(['wyciskanie-nad-glowe', 'wyciskanie-nad-glowe-oburacz'])(
+    '%s: na górze ręce są prawie proste',
+    (id) => {
+      const { rece } = ulozenie(id, 1);
+      for (const reka of rece) {
+        expect(kat(...reka)).toBeGreaterThan(155);
+        expect(kat(...reka)).toBeLessThan(175);
+      }
+    },
+  );
+
+  // Z obrysem hantel ma na ekranie 23 × 13, a głowa promień 15,5.
+  test('wyciskanie nad głowę oburącz: hantel mija głowę, a nie przez nią przechodzi', () => {
+    for (const { rece, glowa } of wRuchu('wyciskanie-nad-glowe-oburacz')) {
+      const dlon = rece[0][2];
+      const wBok = Math.max(0, Math.abs(dlon[0] - glowa[0]) - 11.5);
+      const wPionie = Math.max(0, Math.abs(dlon[1] - glowa[1]) - 6.5);
+      expect(Math.hypot(wBok, wPionie)).toBeGreaterThan(15.5);
     }
   });
 

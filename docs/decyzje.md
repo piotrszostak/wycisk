@@ -431,6 +431,7 @@ Przegląd wszystkich 51 rysunków klatka po klatce: 22 pokazywały co innego ni�
   - plecy ludzika mogą się zginać w jednym miejscu, na razie tylko w brzuszkach (dół pleców leży);
   - most na jednej nodze ma dłuższy ruch: biodra w górę, wyprost nogi, odstawienie, biodra w dół;
   - „Unoszenie prostych nóg” ma własny rysunek, bo zwykłe ma teraz nogi lekko ugięte.
+- **„Nad głowę oburącz” jest widoczne z boku, z głową lekko cofniętą** (dopisane później tego samego dnia, przyjęte przez użytkownika). Powód: od przodu proste ręce przechodziłyby przez głowę, więc łokcie były mocno zgięte, a opis mówi „prawie proste”. _Odrzucone:_ głowa dokładnie nad barkami, bo hantel i ręce na nią nachodzą.
 - **Założenia agenta przy drobniejszych rysunkach** (wykrok w bok, wiosłowanie gumą, krzesełka, wyciskanie nad głowę, krążenia barków): przy ścianie głowa jest lekko wysunięta w przód, żeby jej nie dotykała; w krążeniach porusza się tylko góra tułowia.
 
 ## 2026-12-29 – Treningi porównane z popularnymi planami
