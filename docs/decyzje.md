@@ -466,3 +466,6 @@ Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
 - **Rada przy kopii w Historii** pasuje do wysłania i do zapisania: „Trzymaj kopię poza telefonem, np. na komputerze. Zapisana tylko w telefonie zginie razem z nim.” Powód: po „Wyślij kopię” dalej kazała przesłać plik. _Odrzucone:_ zapamiętywanie, którego przycisku użyto (zmiana formatu zapisu).
 - **„Ciężar hantla” pomija wyniki sprzed stopni**, gdy ostatni wynik ćwiczenia ma stopień. Powód: dawne 5 kg i start od 2 kg dawały „5 → 2 kg”, jakby siła spadła. Dawne treningi zostają w Historii, a powrót na łatwiejszy stopień dalej widać.
 - **Wersja aplikacji z godziną**, np. „Wersja z 29 grudnia 2026, 22:41”. Powód: przy kilku wersjach jednego dnia nie było widać, czy telefon ma najnowszą.
+- **Długa nazwa własnego treningu** zostaje w Trybie treningu ucięta wielokropkiem. Powód: gotowe się mieszczą, a pełną widać przed startem. _Odrzucone:_ mniejsze litery dla wszystkich nazw.
+- **Przed wersją na Androida dwa treningi z openGym.** Powód: ma już część tego, po co byłaby ta wersja, np. przerwę w powiadomieniach, więc może nie być potrzebna.
+- **Talerze po 1 kg** nie wracają jako pytanie: rozstrzygnięte wcześniej stopniami pośrednimi, bez kupowania.

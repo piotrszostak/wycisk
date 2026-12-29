@@ -66,4 +66,4 @@ _Sprawdzenie:_ testy i podgląd 360×640. Bez zmian w zapisie danych, treningach
 
 - **Zapowiedzi głosem** („Deska, seria 2”): później; polski głos bez internetu w Brave niesprawdzony.
 - **Dwa ćwiczenia na zmianę:** na razie nie. Trening krótszy o około 37%, ale odczuwalnie cięższy ([Zhang 2025](https://pubmed.ncbi.nlm.nih.gov/39903375/)), a Tryb treningu wymagałby przebudowy.
-- **Wersja na Androida:** dopiero po dwóch treningach z openGym (rekomendacja; użytkownik się nie odniósł).
+- **Wersja na Androida:** dopiero po dwóch treningach z openGym (przyjęte 2026-12-29).
