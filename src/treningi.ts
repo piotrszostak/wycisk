@@ -356,14 +356,13 @@ export const PLECY_Z_GUMA: Trening = {
       guma: true,
     },
     {
-      id: 'martwy-ciag-z-guma',
-      nazwa: 'Martwy ciąg z gumą',
-      wskazowka: 'biodra w tył, plecy proste',
-      rodzaj: 'powtorzenia',
+      id: 'deska',
+      nazwa: 'Deska',
+      wskazowka: 'łokcie pod barkami, brzuch napięty',
+      rodzaj: 'czas',
       serie: 3,
-      ile: 12,
+      ile: 30,
       hantle: 0,
-      guma: true,
     },
     {
       id: 'unoszenie-tulowia',
@@ -450,6 +449,20 @@ export const TRENINGI: readonly Trening[] = [
   GORA_PUSH,
   PLECY_Z_GUMA,
   CORE_20,
+];
+
+/** Gotowe ćwiczenia, których nie ma w żadnym gotowym treningu; można je dodać w Kreatorze. */
+export const CWICZENIA_POZA_TRENINGAMI: readonly Cwiczenie[] = [
+  {
+    id: 'martwy-ciag-z-guma',
+    nazwa: 'Martwy ciąg z gumą',
+    wskazowka: 'biodra w tył, plecy proste',
+    rodzaj: 'powtorzenia',
+    serie: 3,
+    ile: 12,
+    hantle: 0,
+    guma: true,
+  },
 ];
 
 const SEKUNDY_NA_POWTORZENIE = 3;

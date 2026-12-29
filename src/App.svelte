@@ -43,6 +43,7 @@
   import {
     naStopniach,
     odpowiedz,
+    pierwszyRaz,
     poDlugiejPrzerwie,
     pytanieOStopien,
     type PytanieOStopien,
@@ -265,7 +266,7 @@
 
   function wroc() {
     nowy = null;
-    if (zapis.wToku) pokaz(wznow(zapis.wToku, Date.now()));
+    if (zapis.wToku) pokaz(wznow(zapis.wToku, Date.now(), zapis.sesje));
   }
 
   /** Zmienia zapis na telefonie; gdy się nie uda, pokazuje błąd i zwraca false. */
@@ -442,8 +443,10 @@
         utrwal('poprawki', () => poprawWynik(localStorage, s.poczatek, id, serie))}
     />
   {:else if wybrany && ekran === 'szczegoly'}
+    {const trening = $derived(naStopniach(wybrany, zapis, teraz))}
     <Szczegoly
-      trening={naStopniach(wybrany, zapis, teraz)}
+      {trening}
+      nowyStopien={trening.cwiczenia.some((c) => pierwszyRaz(trening.id, c, zapis.sesje, teraz))}
       {powrot}
       poPrzerwie={poDlugiejPrzerwie(wybrany, zapis.sesje, teraz)}
       pytanie={pytanieOStopien(wybrany, zapis, teraz)}

@@ -85,3 +85,8 @@ test('propozycja: najpierw nierobiony, potem najdawniej robiony', () => {
   );
   expect(po(CORE_20.id)).toBe('Całe ciało 15');
 });
+
+test('martwy ciąg z gumą zostaje w ćwiczeniach, choć żaden trening go nie ma', () => {
+  const c = cwiczeniaZTreningow(TRENINGI).find(({ id }) => id === 'martwy-ciag-z-guma');
+  expect(c).toMatchObject({ nazwa: 'Martwy ciąg z gumą', partia: 'Nogi', treningi: [] });
+});

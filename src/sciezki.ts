@@ -12,12 +12,23 @@ type Stopien = Wersja &
   Obciazenie & {
     /** Krótko, do listy stopni w oknie ćwiczenia. */
     skrot: string;
-    /** Góra zakresu, gdy inna niż na całej ścieżce. */
+    /** Dół i góra zakresu, gdy inne niż na całej ścieżce. */
+    od?: number;
     do?: number;
+    /** Jeden hantel, choć ćwiczenie ma dwa. */
+    hantle?: 1;
   };
 
-/** Stopnie od najłatwiejszego i zakres, w którym rośnie cel. */
-export type Sciezka = { od: number; do: number; stopnie: readonly Stopien[] };
+/**
+ * Stopnie i zakres, w którym rośnie cel. Numer stopnia (miejsce w `stopnie`, od 1) jest w zapisie,
+ * więc nowy stopień dopisuje się na końcu, a od najłatwiejszego ustawia go `kolejnosc`.
+ */
+export type Sciezka = {
+  od: number;
+  do: number;
+  stopnie: readonly Stopien[];
+  kolejnosc?: readonly number[];
+};
 
 const POMPKI: Sciezka = {
   od: 8,
@@ -426,25 +437,51 @@ const WSPINACZKA: Sciezka = {
 };
 
 // Z 2 kg na 6 kg to trzy razy więcej, więc z samym gryfem najpierw do 20 powtórzeń.
-const SAM_GRYF = { kg: 2, do: 20 };
+const SAM_GRYF = { kg: 2, od: 8, do: 20 };
+
+/** Stopień numer 4 stoi od najłatwiejszego na drugim miejscu. */
+const DRUGI = [1, 4, 2, 3] as const;
 
 /** Dwa hantle: talerzy starcza na 6 kg w każdym, więc trzeci stopień to trudniejszy ruch. */
-function dwaHantle(zwykla: Wersja, trudniejsza: Wersja, jak: string): Sciezka {
+function dwaHantle(
+  zwykla: Wersja,
+  trudniejsza: Wersja,
+  jak: string,
+  zakres: { od: number; do: number },
+  odGryfu = SAM_GRYF.od,
+): Sciezka {
   return {
-    od: 8,
-    do: 12,
+    ...zakres,
     stopnie: [
-      { ...zwykla, ...SAM_GRYF, skrot: '2 × 2 kg' },
+      { ...zwykla, ...SAM_GRYF, od: odGryfu, skrot: '2 × 2 kg' },
       { ...zwykla, kg: 6, skrot: '2 × 6 kg' },
       { ...trudniejsza, kg: 6, skrot: `2 × 6 kg, ${jak}` },
     ],
   };
 }
 
-function jedenHantel(wersja: Wersja): Sciezka {
+/** Przysiad, martwy ciąg i wykroki: pracuje głównie masa ciała, więc z 6 kg dalej do 20. */
+const NOGI = { od: 12, do: 20 };
+/** Ręce i barki: z 6 kg mniej powtórzeń, a przed nimi stopień pośredni. */
+const RECE = { od: 8, do: 12 };
+const POSREDNI = { od: 12, do: 20 };
+
+function zPosrednim(sciezka: Sciezka, posredni: Stopien): Sciezka {
+  return { ...sciezka, stopnie: [...sciezka.stopnie, posredni], kolejnosc: DRUGI };
+}
+
+/** Oburącz jednym hantlem: ten sam ciężar podzielony na dwie ręce. */
+const oburacz = (wersja: Wersja): Stopien => ({
+  ...wersja,
+  ...POSREDNI,
+  kg: 6,
+  hantle: 1,
+  skrot: '6 kg oburącz',
+});
+
+function jedenHantel(wersja: Wersja, zakres: { od: number; do: number }): Sciezka {
   return {
-    od: 8,
-    do: 12,
+    ...zakres,
     stopnie: [
       { ...wersja, ...SAM_GRYF, skrot: '2 kg' },
       { ...wersja, kg: 6, skrot: '6 kg' },
@@ -477,6 +514,7 @@ const PRZYSIAD_Z_HANTLAMI = dwaHantle(
     wskazowka: 'schodź przez 3 sekundy',
   },
   '3 s w dół',
+  NOGI,
 );
 
 const WYKROKI_Z_HANTLAMI = dwaHantle(
@@ -491,6 +529,9 @@ const WYKROKI_Z_HANTLAMI = dwaHantle(
     wskazowka: '2 s na dole; licz kroki',
   },
   '2 s na dole',
+  NOGI,
+  // Kroki liczą się na obie nogi, więc od 12 także z samym gryfem.
+  12,
 );
 
 const MARTWY_CIAG_Z_HANTLAMI = dwaHantle(
@@ -505,61 +546,100 @@ const MARTWY_CIAG_Z_HANTLAMI = dwaHantle(
     wskazowka: 'opuszczaj przez 3 sekundy',
   },
   '3 s w dół',
+  NOGI,
 );
 
-const WYCISKANIE_NAD_GLOWE = dwaHantle(
+const WYCISKANIE_NAD_GLOWE = zPosrednim(
+  dwaHantle(
+    {
+      id: 'wyciskanie-nad-glowe',
+      nazwa: 'Wyciskanie nad głowę',
+      wskazowka: 'brzuch napięty, plecy proste',
+    },
+    {
+      id: 'wyciskanie-nad-glowe-wolne',
+      nazwa: 'Wolne wyciskanie w górę',
+      wskazowka: 'opuszczaj przez 3 sekundy',
+    },
+    '3 s w dół',
+    RECE,
+  ),
+  oburacz({
+    id: 'wyciskanie-nad-glowe-oburacz',
+    nazwa: 'Nad głowę oburącz',
+    wskazowka: 'jeden hantel oburącz',
+  }),
+);
+
+const WYCISKANIE_NA_PODLODZE = zPosrednim(
+  dwaHantle(
+    {
+      id: 'wyciskanie-na-podlodze',
+      nazwa: 'Wyciskanie na podłodze',
+      wskazowka: 'łokcie lekko dotykają podłogi',
+    },
+    {
+      id: 'wyciskanie-na-podlodze-wolne',
+      nazwa: 'Wolne wyciskanie leżąc',
+      wskazowka: 'opuszczaj przez 3 sekundy',
+    },
+    '3 s w dół',
+    RECE,
+  ),
+  oburacz({
+    id: 'wyciskanie-na-podlodze-oburacz',
+    nazwa: 'Na podłodze oburącz',
+    wskazowka: 'jeden hantel oburącz',
+  }),
+);
+
+const WOLNE_BOKIEM = {
+  id: 'unoszenie-hantli-bokiem-wolne',
+  nazwa: 'Wolne unoszenie bokiem',
+  wskazowka: '2 sekundy na górze',
+};
+
+const UNOSZENIE_BOKIEM = zPosrednim(
+  dwaHantle(
+    {
+      id: 'unoszenie-hantli-bokiem',
+      nazwa: 'Unoszenie hantli bokiem',
+      wskazowka: 'do barków, wolno w dół',
+    },
+    WOLNE_BOKIEM,
+    '2 s na górze',
+    RECE,
+  ),
+  { ...WOLNE_BOKIEM, ...POSREDNI, kg: 2, skrot: '2 × 2 kg, 2 s na górze' },
+);
+
+const MOST_Z_HANTLEM = jedenHantel(
   {
-    id: 'wyciskanie-nad-glowe',
-    nazwa: 'Wyciskanie nad głowę',
-    wskazowka: 'brzuch napięty, plecy proste',
+    id: 'most-biodrowy-z-hantlem',
+    nazwa: 'Most biodrowy z hantlem',
+    wskazowka: 'hantel na biodrach, trzymaj go',
   },
+  POSREDNI,
+);
+
+const WYPROST_RAMION = zPosrednim(
+  jedenHantel(
+    {
+      id: 'wyprost-ramion-w-gore',
+      nazwa: 'Wyprost ramion w górę',
+      wskazowka: 'jeden hantel oburącz, za głowę',
+    },
+    RECE,
+  ),
   {
-    id: 'wyciskanie-nad-glowe-wolne',
-    nazwa: 'Wolne wyciskanie w górę',
+    id: 'wyprost-ramion-w-gore-wolny',
+    nazwa: 'Wolny wyprost ramion',
     wskazowka: 'opuszczaj przez 3 sekundy',
+    ...POSREDNI,
+    kg: 2,
+    skrot: '2 kg, 3 s w dół',
   },
-  '3 s w dół',
 );
-
-const WYCISKANIE_NA_PODLODZE = dwaHantle(
-  {
-    id: 'wyciskanie-na-podlodze',
-    nazwa: 'Wyciskanie na podłodze',
-    wskazowka: 'łokcie lekko dotykają podłogi',
-  },
-  {
-    id: 'wyciskanie-na-podlodze-wolne',
-    nazwa: 'Wolne wyciskanie leżąc',
-    wskazowka: 'opuszczaj przez 3 sekundy',
-  },
-  '3 s w dół',
-);
-
-const UNOSZENIE_BOKIEM = dwaHantle(
-  {
-    id: 'unoszenie-hantli-bokiem',
-    nazwa: 'Unoszenie hantli bokiem',
-    wskazowka: 'do barków, wolno w dół',
-  },
-  {
-    id: 'unoszenie-hantli-bokiem-wolne',
-    nazwa: 'Wolne unoszenie bokiem',
-    wskazowka: '2 sekundy na górze',
-  },
-  '2 s na górze',
-);
-
-const MOST_Z_HANTLEM = jedenHantel({
-  id: 'most-biodrowy-z-hantlem',
-  nazwa: 'Most biodrowy z hantlem',
-  wskazowka: 'hantel na biodrach, trzymaj go',
-});
-
-const WYPROST_RAMION = jedenHantel({
-  id: 'wyprost-ramion-w-gore',
-  nazwa: 'Wyprost ramion w górę',
-  wskazowka: 'jeden hantel oburącz, za głowę',
-});
 
 const WIOSLOWANIE = zGuma({
   id: 'wioslowanie-guma',
@@ -643,6 +723,21 @@ export function obciazenie(c: NaSciezce): Obciazenie {
   return { ...(kg && { kg }), ...(opor && { opor }) };
 }
 
+/** Numery stopni od najłatwiejszego. */
+export function kolejnosc(sciezka: Sciezka): readonly number[] {
+  return sciezka.kolejnosc ?? sciezka.stopnie.map((_, i) => i + 1);
+}
+
+/** Który to stopień od najłatwiejszego, licząc od 1. */
+export function miejsce(sciezka: Sciezka, stopien: number): number {
+  return kolejnosc(sciezka).indexOf(stopien) + 1;
+}
+
+/** Powtórzenia albo sekundy, od których zaczyna się na stopniu. */
+export function dolZakresu(sciezka: Sciezka, stopien: number): number {
+  return sciezka.stopnie[stopien - 1]?.od ?? sciezka.od;
+}
+
 /** Powtórzenia albo sekundy, po których czas na następny stopień. */
 export function goraZakresu(sciezka: Sciezka, stopien: number): number {
   return sciezka.stopnie[stopien - 1]?.do ?? sciezka.do;
@@ -697,20 +792,24 @@ const najslabsza = ({ serie }: Pick<Wynik, 'serie'>) => Math.min(...serie.map((s
 const wpis = ({ stopnie = [] }: Dane, treningId: string, id: string) =>
   stopnie.find((s) => s.treningId === treningId && s.cwiczenieId === id);
 
+/** `c` musi być ćwiczeniem z treningu: liczba hantli nie przechodzi z poprzedniego stopnia. */
 function naStopniu(c: Cwiczenie, sciezka: Sciezka, stopien: number, ile: number) {
-  const { nazwa, wskazowka } = element(sciezka.stopnie, stopien - 1);
-  return { ...c, nazwa, wskazowka, ile, stopien };
+  const { nazwa, wskazowka, hantle = c.hantle } = element(sciezka.stopnie, stopien - 1);
+  return { ...c, nazwa, wskazowka, hantle, ile, stopien };
 }
 
 function dzisiejsze(c: Cwiczenie, treningId: string, dane: Dane, teraz: number): Cwiczenie {
   const sciezka = SCIEZKI[c.id];
   if (!sciezka) return c;
-  const stopien = Math.min(wpis(dane, treningId, c.id)?.stopien ?? 1, sciezka.stopnie.length);
+  const zapisany = wpis(dane, treningId, c.id)?.stopien ?? 1;
+  const porzadek = kolejnosc(sciezka);
+  const stopien = porzadek.includes(zapisany) ? zapisany : element(porzadek, porzadek.length - 1);
+  const od = dolZakresu(sciezka, stopien);
   const gora = goraZakresu(sciezka, stopien);
   // Wyniki sprzed zmiany stopnia się nie liczą, więc powrót też zaczyna od dołu zakresu.
   const [ostatni] = pelneWyniki(poPrzerwie(dane.sesje, teraz), treningId, c.id);
-  const cel = ostatni?.stopien === stopien ? najslabsza(ostatni) + KROK[c.rodzaj] : sciezka.od;
-  return naStopniu(c, sciezka, stopien, Math.min(gora, Math.max(sciezka.od, cel)));
+  const cel = ostatni?.stopien === stopien ? najslabsza(ostatni) + KROK[c.rodzaj] : od;
+  return naStopniu(c, sciezka, stopien, Math.min(gora, Math.max(od, cel)));
 }
 
 /** Trening na dziś: ćwiczenia ze ścieżką w wersji ze swojego stopnia i z celem z ostatniego razu. */
@@ -729,7 +828,8 @@ export type PytanieOStopien = {
 /** Pierwsze ćwiczenie, w którym czas zapytać o następny stopień albo o powrót do łatwiejszego. */
 export function pytanieOStopien(t: Trening, dane: Dane, teraz: number): PytanieOStopien | null {
   const sesje = poPrzerwie(dane.sesje, teraz);
-  for (const c of naStopniach(t, dane, teraz).cwiczenia) {
+  for (const zTreningu of t.cwiczenia) {
+    const c = dzisiejsze(zTreningu, t.id, dane, teraz);
     const sciezka = SCIEZKI[c.id];
     const { stopien } = c;
     if (!sciezka || !stopien) continue;
@@ -741,19 +841,39 @@ export function pytanieOStopien(t: Trening, dane: Dane, teraz: number): PytanieO
       (odlozone !== undefined && element(ostatnie, 0).poczatek <= odlozone)
     )
       continue;
+    const porzadek = kolejnosc(sciezka);
+    const i = porzadek.indexOf(stopien);
     const pytanie = (kierunek: PytanieOStopien['kierunek'], nowy: number, granica: number) => ({
       kierunek,
       obecne: { ...c, stopien },
-      nowe: naStopniu(c, sciezka, nowy, sciezka.od),
+      nowe: naStopniu(zTreningu, sciezka, nowy, dolZakresu(sciezka, nowy)),
       granica,
     });
     const gora = goraZakresu(sciezka, stopien);
-    if (stopien < sciezka.stopnie.length && ostatnie.every((w) => najslabsza(w) >= gora))
-      return pytanie('wyzej', stopien + 1, gora);
-    if (stopien > 1 && ostatnie.every((w) => najslabsza(w) < sciezka.od))
-      return pytanie('nizej', stopien - 1, sciezka.od);
+    const od = dolZakresu(sciezka, stopien);
+    if (i < porzadek.length - 1 && ostatnie.every((w) => najslabsza(w) >= gora))
+      return pytanie('wyzej', element(porzadek, i + 1), gora);
+    // Wynik według dawnego, niższego celu nie znaczy, że stopień jest za trudny.
+    if (i > 0 && ostatnie.every((w) => w.plan.ile >= od && najslabsza(w) < od))
+      return pytanie('nizej', element(porzadek, i - 1), od);
   }
   return null;
+}
+
+/**
+ * Czy to pierwszy trening na tym stopniu: nie ma pełnego wyniku od ostatniej długiej przerwy.
+ * Sama przerwa to nie nowy stopień, więc bez treningu po niej liczą się dawne wyniki.
+ */
+export function pierwszyRaz(
+  treningId: string,
+  { id, stopien }: NaSciezce,
+  sesje: readonly Sesja[],
+  teraz: number,
+): boolean {
+  if (!stopien) return false;
+  const swieze = pelneWyniki(poPrzerwie(sesje, teraz), treningId, id);
+  const wyniki = swieze.length > 0 ? swieze : pelneWyniki(sesje, treningId, id);
+  return !wyniki.some((w) => w.stopien === stopien);
 }
 
 /** Odpowiedź na pytanie: nowy stopień albo odłożenie do nowszego treningu z takim samym wynikiem. */

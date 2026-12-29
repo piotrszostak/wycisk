@@ -1,5 +1,5 @@
 import { element } from './lista';
-import { obciazenie } from './sciezki';
+import { goraZakresu, obciazenie, pierwszyRaz, SCIEZKI } from './sciezki';
 import type { Cwiczenie, Opor, Trening } from './treningi';
 import type { Seria, Sesja, WToku } from './zapis';
 
@@ -19,6 +19,8 @@ export type Przebieg = {
   gumy: (Opor | null)[];
   /** Zrobione serie, osobno dla każdego ćwiczenia. */
   wykonane: Seria[][];
+  /** Czy to pierwszy trening na stopniu, osobno dla każdego ćwiczenia. Liczy się z sesji, nie z zapisu. */
+  pierwsze: boolean[];
   /** Czy użytkownik pominął resztę ćwiczenia, osobno dla każdego. */
   pominiete: boolean[];
   poczatek: number;
@@ -53,6 +55,10 @@ function pierwszyCiezar(c: Cwiczenie, sesje: readonly Sesja[]): number | null {
   return ostatni !== null && ciezaryDla(c.hantle).includes(ostatni) ? ostatni : PIERWSZY_CIEZAR;
 }
 
+function pierwsze(trening: Trening, sesje: readonly Sesja[], poczatek: number): boolean[] {
+  return trening.cwiczenia.map((c) => pierwszyRaz(trening.id, c, sesje, poczatek));
+}
+
 export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: number): Przebieg {
   return ustawSerie(
     {
@@ -66,6 +72,7 @@ export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: num
         c.guma ? (obciazenie(c).opor ?? ostatnia(sesje, c.id, 'opor') ?? PIERWSZA_GUMA) : null,
       ),
       wykonane: trening.cwiczenia.map(() => []),
+      pierwsze: pierwsze(trening, sesje, teraz),
       pominiete: trening.cwiczenia.map(() => false),
       poczatek: teraz,
       koniec: null,
@@ -125,8 +132,16 @@ function nastepnaSeria(p: Przebieg): Przebieg | null {
     ...p,
     cwiczenie,
     seria: element(p.wykonane, cwiczenie).length,
-    ile: element(p.trening.cwiczenia, cwiczenie).ile,
+    ile: ileWSerii(element(p.trening.cwiczenia, cwiczenie), element(p.pierwsze, cwiczenie)),
   };
+}
+
+/** Pierwszy raz na stopniu seria na czas odlicza od góry zakresu, żeby dało się zrobić więcej niż cel. */
+function ileWSerii(c: Cwiczenie, pierwszy: boolean): number {
+  const sciezka = SCIEZKI[c.id];
+  return pierwszy && c.rodzaj === 'czas' && sciezka && c.stopien
+    ? goraZakresu(sciezka, c.stopien)
+    : c.ile;
 }
 
 function ustawSerie(p: Przebieg, teraz: number): Przebieg {
@@ -276,7 +291,7 @@ export function czekaNaZapis(w: WToku): boolean {
   return w.zakonczony === true || pierwszeNiegotowe(w) === -1;
 }
 
-export function wznow(w: WToku, teraz: number): Przebieg {
+export function wznow(w: WToku, teraz: number, sesje: readonly Sesja[] = []): Przebieg {
   const koniec = czekaNaZapis(w);
   // Zakończony, ale niezapisany trening skończył się wtedy, a nie w chwili powrotu.
   const od = koniec ? Date.parse(w.zapisano) : teraz;
@@ -285,6 +300,7 @@ export function wznow(w: WToku, teraz: number): Przebieg {
     ciezary: w.ciezary,
     ...(w.gumy && { gumy: w.gumy }),
     wykonane: w.wykonane,
+    pierwsze: pierwsze(w.trening, sesje, Date.parse(w.poczatek)),
     ...(w.pominiete && { pominiete: w.pominiete }),
     poczatek: Date.parse(w.poczatek),
     wczesniej: w.sekundy * 1000,

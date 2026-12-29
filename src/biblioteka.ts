@@ -1,6 +1,7 @@
 import { element } from './lista';
 import { sprzetCwiczenia } from './teksty';
 import {
+  CWICZENIA_POZA_TRENINGAMI,
   PARTIE,
   szacowaneMinuty,
   TRENINGI,
@@ -138,7 +139,9 @@ export function cwiczeniaZTreningow(
   wlasne: readonly WlasneCwiczenie[] = [],
 ): CwiczenieZTreningami[] {
   // Gotowe z oryginałów: ćwiczenie usunięte ze zmienionego treningu dalej da się dodać.
-  const gotowe = new Map(TRENINGI.flatMap((t) => t.cwiczenia).map((c) => [c.id, c]));
+  const gotowe = new Map(
+    [...TRENINGI.flatMap((t) => t.cwiczenia), ...CWICZENIA_POZA_TRENINGAMI].map((c) => [c.id, c]),
+  );
   return [...gotowe.values(), ...wlasne].map((c) => ({
     ...c,
     partia: partiaCwiczenia(c.id, wlasne),

@@ -114,20 +114,81 @@ test('nazwy stopni mieszczą się w Trybie treningu, a to samo id to zawsze ta s
   for (const s of sciezki) expect(new Set(s.map((k) => k.skrot)).size).toBe(s.length);
 });
 
-type Obciazenie = { kg?: number; opor?: string };
-const DWA_HANTLE: Obciazenie[] = [{ kg: 2 }, { kg: 6 }, { kg: 6 }];
-const JEDEN_HANTEL: Obciazenie[] = [{ kg: 2 }, { kg: 6 }, { kg: 10 }];
-const GUMA: Obciazenie[] = [{ opor: 'lekka' }, { opor: 'srednia' }, { opor: 'mocna' }];
+/** Stopnie w kolejności od najłatwiejszego: numer z zapisu, ciężar albo guma, zakres. */
+type Oczekiwany = [number, { kg?: number; opor?: Opor }, number, number];
+const OD_6_KG: Oczekiwany[] = [
+  [1, { kg: 2 }, 8, 20],
+  [2, { kg: 6 }, 12, 20],
+  [3, { kg: 6 }, 12, 20],
+];
+const WYKROKI_H: Oczekiwany[] = [
+  [1, { kg: 2 }, 12, 20],
+  [2, { kg: 6 }, 12, 20],
+  [3, { kg: 6 }, 12, 20],
+];
+const MOST_H: Oczekiwany[] = [
+  [1, { kg: 2 }, 8, 20],
+  [2, { kg: 6 }, 12, 20],
+  [3, { kg: 10 }, 12, 20],
+];
+const RECE: Oczekiwany[] = [
+  [1, { kg: 2 }, 8, 20],
+  [4, { kg: 6 }, 12, 20],
+  [2, { kg: 6 }, 8, 12],
+  [3, { kg: 6 }, 8, 12],
+];
+const BARKI_BOKIEM: Oczekiwany[] = [
+  [1, { kg: 2 }, 8, 20],
+  [4, { kg: 2 }, 12, 20],
+  [2, { kg: 6 }, 8, 12],
+  [3, { kg: 6 }, 8, 12],
+];
+const WYPROST: Oczekiwany[] = [
+  [1, { kg: 2 }, 8, 20],
+  [4, { kg: 2 }, 12, 20],
+  [2, { kg: 6 }, 8, 12],
+  [3, { kg: 10 }, 8, 12],
+];
+const GUMA: Oczekiwany[] = [
+  [1, { opor: 'lekka' }, 8, 12],
+  [2, { opor: 'srednia' }, 8, 12],
+  [3, { opor: 'mocna' }, 8, 12],
+];
 
-test('każde ćwiczenie z hantlami i gumą ma trzy stopnie, od 2 kg albo lekkiej gumy', () => {
-  const zeSprzetem = TRENINGI.flatMap((t) => t.cwiczenia).filter((c) => c.hantle || c.guma);
-  expect(new Set(zeSprzetem.map((c) => c.id)).size).toBe(12);
-  for (const c of zeSprzetem) {
-    const oczekiwane = c.guma ? GUMA : c.hantle === 2 ? DWA_HANTLE : JEDEN_HANTEL;
-    const stopnie = [1, 2, 3].map((stopien) => obciazenie({ id: c.id, stopien }));
-    expect(stopnie, c.nazwa).toEqual(oczekiwane);
-    expect(SCIEZKI[c.id]?.stopnie[0]).toMatchObject({ id: c.id, nazwa: c.nazwa });
-    expect(SCIEZKI[c.id]?.stopnie[0]?.wskazowka).toBe(c.wskazowka);
+test.each<[string, Oczekiwany[]]>([
+  ['przysiad-z-hantlami', OD_6_KG],
+  ['martwy-ciag-z-hantlami', OD_6_KG],
+  ['wykroki-w-tyl-z-hantlami', WYKROKI_H],
+  ['most-biodrowy-z-hantlem', MOST_H],
+  ['wyciskanie-nad-glowe', RECE],
+  ['wyciskanie-na-podlodze', RECE],
+  ['unoszenie-hantli-bokiem', BARKI_BOKIEM],
+  ['wyprost-ramion-w-gore', WYPROST],
+  ['wioslowanie-guma', GUMA],
+  ['rozciaganie-gumy', GUMA],
+  ['sciaganie-gumy-z-gory', GUMA],
+  ['martwy-ciag-z-guma', GUMA],
+])('stopnie ze sprzętem: %s', (id, oczekiwane) => {
+  const sciezka = SCIEZKI[id]!;
+  expect(
+    sciezki
+      .kolejnosc(sciezka)
+      .map((n) => [
+        n,
+        obciazenie({ id, stopien: n }),
+        sciezki.dolZakresu(sciezka, n),
+        sciezki.goraZakresu(sciezka, n),
+      ]),
+  ).toEqual(oczekiwane);
+});
+
+test('pierwszy stopień ze sprzętem to wersja z treningu', () => {
+  for (const c of TRENINGI.flatMap((t) => t.cwiczenia).filter((c) => c.hantle || c.guma)) {
+    expect(SCIEZKI[c.id]?.stopnie[0]).toMatchObject({
+      id: c.id,
+      nazwa: c.nazwa,
+      wskazowka: c.wskazowka,
+    });
   }
 });
 
@@ -147,7 +208,7 @@ const Z_GUMA: Trening = {
   cwiczenia: PLECY_Z_GUMA.cwiczenia.filter((c) => c.id === 'wioslowanie-guma'),
 };
 
-function wynik(t: Trening, dzien: number, serie: Seria[], stopien = 1): Sesja {
+function wynik(t: Trening, dzien: number, serie: Seria[], stopien = 1, ile = 8): Sesja {
   const [c] = t.cwiczenia;
   return {
     ...sesja(dzien, [], stopien, t.id),
@@ -158,7 +219,7 @@ function wynik(t: Trening, dzien: number, serie: Seria[], stopien = 1): Sesja {
         rodzaj: 'powtorzenia',
         hantle: c!.hantle,
         stopien,
-        plan: { serie: 3, ile: 8 },
+        plan: { serie: 3, ile },
         serie,
       },
     ],
@@ -172,32 +233,39 @@ const naStopniu = (t: Trening, sesje: Sesja[], stopien: number): Zapis => ({
 });
 const cel = (t: Trening, z: Zapis) => naStopniach(t, z).cwiczenia[0]?.ile;
 
-test('z hantlami 2 kg cel rośnie do 20, a z 6 kg do 12', () => {
+test('z hantlami 2 kg cel rośnie od 8 do 20, a z 6 kg od 12 do 20', () => {
   expect(cel(Z_HANTLAMI, zapis([]))).toBe(8);
   expect(cel(Z_HANTLAMI, zapis([wynik(Z_HANTLAMI, 5, zKg(2, 15, 14, 14))]))).toBe(15);
   expect(cel(Z_HANTLAMI, zapis([wynik(Z_HANTLAMI, 5, zKg(2, 25, 25, 25))]))).toBe(20);
+  expect(cel(Z_HANTLAMI, naStopniu(Z_HANTLAMI, [], 2))).toBe(12);
   const szesc = [wynik(Z_HANTLAMI, 5, zKg(6, 15, 14, 14), 2)];
-  expect(cel(Z_HANTLAMI, naStopniu(Z_HANTLAMI, szesc, 2))).toBe(12);
+  expect(cel(Z_HANTLAMI, naStopniu(Z_HANTLAMI, szesc, 2))).toBe(15);
 });
 
-test('po dwóch treningach 3×20 z 2 kg pytanie o 6 kg, od 8 powtórzeń', () => {
+test('po dwóch treningach 3×20 z 2 kg pytanie o 6 kg, od 12 powtórzeń', () => {
   const pelne = (kg: number, ile: number) =>
     [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(kg, ile, ile, ile)));
   expect(pytanieOStopien(Z_HANTLAMI, zapis(pelne(2, 12)))).toBeNull();
   expect(pytanieOStopien(Z_HANTLAMI, zapis(pelne(2, 20)))).toMatchObject({
     obecne: { nazwa: 'Przysiad z hantlami', stopien: 1 },
-    nowe: { nazwa: 'Przysiad z hantlami', ile: 8, stopien: 2 },
+    nowe: { nazwa: 'Przysiad z hantlami', ile: 12, stopien: 2 },
     kierunek: 'wyzej',
     granica: 20,
   });
 });
 
-test('pytanie o trzeci stopień przychodzi już po 3×12 z 6 kg', () => {
-  const sesje = [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, 12, 12, 12), 2));
-  expect(pytanieOStopien(Z_HANTLAMI, naStopniu(Z_HANTLAMI, sesje, 2))).toMatchObject({
-    nowe: { nazwa: 'Wolny przysiad, hantle', ile: 8, stopien: 3 },
+test('pytanie o trzeci stopień z 6 kg przychodzi po 3×20', () => {
+  const dwa = (ile: number) =>
+    naStopniu(
+      Z_HANTLAMI,
+      [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, ile, ile, ile), 2)),
+      2,
+    );
+  expect(pytanieOStopien(Z_HANTLAMI, dwa(19))).toBeNull();
+  expect(pytanieOStopien(Z_HANTLAMI, dwa(20))).toMatchObject({
+    nowe: { nazwa: 'Wolny przysiad, hantle', ile: 12, stopien: 3 },
     kierunek: 'wyzej',
-    granica: 12,
+    granica: 20,
   });
 });
 
@@ -408,11 +476,16 @@ test('„Zostaję” zostawia stopień, a karta wraca po następnym słabszym tr
   expect(pyta([sesja(7, SLABE, 2)])).toBe(true);
 });
 
-test('po dwóch słabszych treningach z 6 kg karta proponuje 2 kg', () => {
-  const sesje = [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, 8, 7, 6), 2));
+test('po dwóch treningach poniżej 12 z 6 kg karta proponuje 2 kg', () => {
+  const sesje = [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, 11, 10, 9), 2, 12));
   const pytanie = pytanieOStopien(Z_HANTLAMI, naStopniu(Z_HANTLAMI, sesje, 2));
-  expect(pytanie).toMatchObject({ kierunek: 'nizej', nowe: { stopien: 1, ile: 8 }, granica: 8 });
+  expect(pytanie).toMatchObject({ kierunek: 'nizej', nowe: { stopien: 1, ile: 8 }, granica: 12 });
   expect(obciazenie(pytanie!.nowe)).toEqual({ kg: 2 });
+});
+
+test('wyniki według dawnego, niższego celu nie pytają o powrót', () => {
+  const sesje = [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, 9, 9, 9), 2, 8));
+  expect(pytanieOStopien(Z_HANTLAMI, naStopniu(Z_HANTLAMI, sesje, 2))).toBeNull();
 });
 
 test('po dwóch deskach poniżej 20 sekund karta proponuje łatwiejszą', () => {
@@ -479,4 +552,127 @@ test('o niższych celach mówi się od 21. dnia bez treningu, do następnego zap
   expect(poPrzerwie([], 25)).toBe(false);
   const wlasne = CALE_CIALO_15.cwiczenia.map((c, i) => ({ ...c, id: `wlasne-${i}` }));
   expect(poPrzerwie([dawna], 25, { ...CALE_CIALO_15, cwiczenia: wlasne })).toBe(false);
+});
+
+const WYCISKANIE: Trening = {
+  ...CALE_CIALO_Z_HANTLAMI,
+  cwiczenia: [
+    {
+      id: 'wyciskanie-nad-glowe',
+      nazwa: 'Wyciskanie nad głowę',
+      wskazowka: 'brzuch napięty, plecy proste',
+      rodzaj: 'powtorzenia',
+      serie: 3,
+      ile: 8,
+      hantle: 2,
+    },
+  ],
+};
+const dzisiaj = (z: Zapis) => naStopniach(WYCISKANIE, z).cwiczenia[0]!;
+
+// Stały przykład zapisu sprzed nowego stopnia: numery mają znaczyć to samo.
+test('dawny zapis ze stopniem 2 w wyciskaniu to dalej 2 × 6 kg', () => {
+  const dawny: Zapis = {
+    ...PUSTY_ZAPIS,
+    sesje: [
+      {
+        treningId: 'cale-cialo-z-hantlami',
+        nazwa: 'Całe ciało z hantlami',
+        poczatek: '2027-01-05T17:00:00.000Z',
+        koniec: '2027-01-05T17:20:00.000Z',
+        sekundy: 1200,
+        trudnosc: null,
+        notatka: '',
+        cwiczenia: [
+          {
+            cwiczenieId: 'wyciskanie-nad-glowe',
+            nazwa: 'Wyciskanie nad głowę',
+            rodzaj: 'powtorzenia',
+            hantle: 2,
+            stopien: 2,
+            plan: { serie: 3, ile: 8 },
+            serie: [
+              { ile: 9, kg: 6 },
+              { ile: 9, kg: 6 },
+              { ile: 9, kg: 6 },
+            ],
+          },
+        ],
+      },
+    ],
+    stopnie: [
+      { treningId: 'cale-cialo-z-hantlami', cwiczenieId: 'wyciskanie-nad-glowe', stopien: 2 },
+    ],
+  };
+  const c = dzisiaj(dawny);
+  expect(c).toMatchObject({ stopien: 2, hantle: 2, ile: 10 });
+  expect(obciazenie(c)).toEqual({ kg: 6 });
+});
+
+test('stopień oburącz ma jeden hantel, a następny znowu dwa', () => {
+  const wJednym = (ile: number) =>
+    [5, 3].map((d) => ({
+      ...wynik(WYCISKANIE, d, zKg(6, ile, ile, ile), 4),
+    }));
+  const z = naStopniu(WYCISKANIE, wJednym(20), 4);
+  expect(dzisiaj(z)).toMatchObject({ nazwa: 'Nad głowę oburącz', hantle: 1, stopien: 4 });
+  expect(pytanieOStopien(WYCISKANIE, z)).toMatchObject({
+    obecne: { hantle: 1, stopien: 4 },
+    nowe: { nazwa: 'Wyciskanie nad głowę', hantle: 2, stopien: 2, ile: 8 },
+    granica: 20,
+  });
+});
+
+test('stopnie idą w kolejności 1, 4, 2, 3: w górę i w dół', () => {
+  const dwa = (stopien: number, kg: number, ile: number, plan = 8) =>
+    naStopniu(
+      WYCISKANIE,
+      [5, 3].map((d) => wynik(WYCISKANIE, d, zKg(kg, ile, ile, ile), stopien, plan)),
+      stopien,
+    );
+  const nowy = (z: Zapis) => pytanieOStopien(WYCISKANIE, z)?.nowe.stopien;
+  expect(nowy(dwa(1, 2, 20))).toBe(4);
+  expect(nowy(dwa(2, 6, 12))).toBe(3);
+  expect(nowy(dwa(2, 6, 7))).toBe(4);
+  expect(nowy(dwa(4, 6, 11, 12))).toBe(1);
+  expect(nowy(dwa(3, 6, 12))).toBeUndefined();
+  expect([1, 4, 2, 3].map((n) => sciezki.miejsce(SCIEZKI['wyciskanie-nad-glowe']!, n))).toEqual([
+    1, 2, 3, 4,
+  ]);
+});
+
+test('za wysoki numer stopnia to ostatni w kolejności, nie ostatni dopisany', () => {
+  expect(dzisiaj(naStopniu(WYCISKANIE, [], 9)).stopien).toBe(3);
+});
+
+const pierwszy = (z: Zapis, stopien: number, dzien = 8) =>
+  sciezki.pierwszyRaz('cale-cialo-15', { id: POMPKI, stopien }, z.sesje, stycznia(dzien));
+
+test.each<[string, Sesja[], number, number, boolean]>([
+  ['bez żadnych sesji', [], 1, 8, true],
+  ['po pełnym wyniku na stopniu', [sesja(5, [9, 9, 9], 1)], 1, 8, false],
+  ['po przerwanym ćwiczeniu', [sesja(5, [9], 1)], 1, 8, true],
+  ['po wyniku z innego stopnia', [sesja(5, [12, 12, 12], 1)], 2, 8, true],
+  ['po wyniku z innego treningu', [sesja(5, [9, 9, 9], 1, 'gora-push')], 1, 8, true],
+  ['sama przerwa 3 tygodni to nie nowy stopień', [sesja(1, [9, 9, 9], 2)], 2, 30, false],
+  [
+    'po przerwie i innym treningu też nie',
+    [sesja(29, [9, 9, 9], 1, 'gora-push'), sesja(1, [9, 9, 9], 2)],
+    2,
+    30,
+    false,
+  ],
+  [
+    'stopień sprzed przerwy, po której był już łatwiejszy',
+    [sesja(29, [9, 9, 9], 1), sesja(1, [9, 9, 9], 2)],
+    2,
+    30,
+    true,
+  ],
+])('pierwszy raz na stopniu: %s', (_, sesje, stopien, dzien, jest) => {
+  expect(pierwszy(zapis(sesje), stopien, dzien)).toBe(jest);
+});
+
+test('bez stopnia nie ma „pierwszego razu”', () => {
+  expect(sciezki.pierwszyRaz('x', { id: 'wlasne-1' }, [], stycznia(8))).toBe(false);
 });

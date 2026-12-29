@@ -130,10 +130,11 @@ async function doTreningu(zapis?: Partial<Zapis>) {
   await kliknij('Pomiń');
 }
 
-/** Przygotowanie (5 s) i seria (20 s), z zapasem na odświeżanie zegara. */
+/** Przygotowanie (5 s) i seria, z zapasem na odświeżanie zegara. Bez wcześniejszego wyniku to
+    pierwszy raz na stopniu, więc seria deski odlicza 45 s, a nie 20 s z celu. */
 async function calaSeria() {
   await mija(5.2);
-  await mija(20.2);
+  await mija(45.2);
 }
 
 test('„Zakończyć trening?” bez zrobionej serii pozwala tylko wrócić albo odrzucić', async () => {
@@ -177,7 +178,7 @@ test('gdy ostatnia seria skończy się pod otwartym oknem, okno znika i nic nie 
   await mija(30.2);
   await mija(5.2);
   await kliknij('Zakończ trening');
-  await mija(20.2);
+  await mija(45.2);
   expect(okno()).toBeNull();
   expect(naEkranie()).toContain('Trening zakończony');
   expect(naTelefonie().wToku?.wykonane).toHaveLength(1);
@@ -238,7 +239,7 @@ test('gdy ćwiczenie skończy się pod otwartym oknem, pominięcie nie zabiera n
   await mija(30.2);
   await mija(5.2);
   await kliknij('Zakończ trening');
-  await mija(20.2);
+  await mija(45.2);
   expect(okno()?.textContent).toContain('Teraz: Deska na kolanach.');
   await kliknij('Pomiń tylko to ćwiczenie');
   expect(okno()).toBeNull();
@@ -446,7 +447,8 @@ test('trening z hantlami rusza od 2 kg, a okno ciężaru ma tylko przyciski 2 i 
   await mija(1);
   await kliknij('Pomiń');
   await mija(1);
-  expect(naEkranie()).toContain('z 8 powtórzeń');
+  expect(naEkranie()).toContain('8 albo więcej');
+  expect(naEkranie()).toContain('· zostaw 2–3 w zapasie');
   await kliknij('Ciężar: 2 × 2 kg, zmień');
   expect(tytulOkna()).toBe('Ciężar jednego hantla');
   const ciezary = [...(okno()?.querySelectorAll('button') ?? [])];
@@ -478,7 +480,7 @@ test('karta stopnia mówi, o jaki ciężar chodzi, a zgoda od razu go zmienia', 
   const karta = document.querySelector('section.karta')?.textContent.replace(/\s+/g, ' ');
   expect(karta).toContain('Przysiad z hantlami, 2 × 6 kg');
   expect(karta).toContain('Przysiad z hantlami, 2 × 2 kg: dwa razy z rzędu 3×20.');
-  expect(karta).toContain('W nowej wersji cel to 3×8.');
+  expect(karta).toContain('W nowej wersji cel to 3×12.');
   await mija(1);
   await kliknij('Tak');
   expect(naEkranie()).toContain('stopień 2 z 3 · 2 × 6 kg');
@@ -879,13 +881,13 @@ test('poprawka na Podsumowaniu przetrwa zamknięcie aplikacji i trafia do sesji'
   await calaSeria();
   await kliknij('Zakończ trening');
   await kliknij('Zakończ i zapisz');
-  await kliknij('Deska na kolanach, 20 s, popraw');
+  await kliknij('Deska na kolanach, 45 s, popraw');
   await kliknij('Seria 1: mniej');
   await kliknij('Zapisz');
   expect(okno()).toBeNull();
-  expect(naTelefonie().wToku).toMatchObject({ wykonane: [[{ ile: 15 }]], zakonczony: true });
+  expect(naTelefonie().wToku).toMatchObject({ wykonane: [[{ ile: 40 }]], zakonczony: true });
   await kliknij('Zapisz sesję');
-  expect(naTelefonie().sesje[0]?.cwiczenia[0]?.serie).toEqual([{ ile: 15, kg: null }]);
+  expect(naTelefonie().sesje[0]?.cwiczenia[0]?.serie).toEqual([{ ile: 40, kg: null }]);
 });
 
 test('gdy poprawka się nie zapisze, okno zostaje z błędem', async () => {
@@ -900,4 +902,45 @@ test('gdy poprawka się nie zapisze, okno zostaje z błędem', async () => {
   await kliknij('Zapisz');
   expect(tytulOkna()).toBe('Popraw wynik');
   expect(okno()?.textContent).toContain('Nie udało się zapisać poprawki: tej sesji już nie ma');
+});
+
+const NOWY_STOPIEN =
+  'Nowy stopień: zrób, ile wyjdzie, z zapasem 2–3 powtórzeń albo 5 sekund. Cel dopasuje się sam.';
+
+test('pierwszy raz na stopniu: seria na czas idzie do 45 s i kończy ją „Zakończ serię”', async () => {
+  await otworz('#szczegoly/probny');
+  expect(naEkranie()).toContain(NOWY_STOPIEN);
+  expect(naEkranie()).toContain('2×20 s');
+  await kliknij('Start treningu');
+  await mija(1);
+  await kliknij('Pomiń');
+  expect(naEkranie()).toContain('· zostaw 5 s w zapasie');
+  await mija(5.2);
+  await mija(30);
+  await kliknij('Zakończ serię');
+  expect(naTelefonie().wToku?.wykonane[0]).toEqual([{ ile: 30, kg: null }]);
+  // W przerwie dopisek się nie mieści.
+  expect(naEkranie()).toContain('Następna: seria 2 z 2');
+  expect(naEkranie()).not.toContain('w zapasie');
+
+  if (aplikacja) await unmount(aplikacja);
+  await otworz('#start', naTelefonie());
+  await kliknij('Wróć do treningu');
+  expect(naEkranie()).toContain('· zostaw 5 s w zapasie');
+  await calaSeria();
+  await kliknij('Zapisz sesję');
+  expect(naTelefonie().sesje[0]?.cwiczenia[0]?.serie.map((x) => x.ile)).toEqual([30, 45]);
+
+  // Następny trening na tym samym stopniu jest już zwykły.
+  location.hash = '#szczegoly/probny';
+  await odswiez();
+  expect(naEkranie()).not.toContain(NOWY_STOPIEN);
+  await kliknij('Start treningu');
+  await mija(1);
+  await kliknij('Pomiń');
+  expect(naEkranie()).not.toContain('w zapasie');
+  // Najsłabsza seria to 30 s, więc cel 35 s: tyle odlicza ten trening.
+  await mija(5.2);
+  await mija(35.2);
+  expect(naEkranie()).toContain('Następna: seria 2 z 2');
 });

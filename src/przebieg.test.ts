@@ -560,3 +560,80 @@ test('trening bez pominięć zapisuje się jak dawniej, a dawny zapis dalej się
   const po = wznow(JSON.parse(dawny) as ReturnType<typeof doZapisu>, poSekundach(900));
   expect(po).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1 });
 });
+
+/** Deska na swoim pierwszym stopniu: cel 20 s, góra zakresu 45 s. */
+const DESKA_NA_STOPNIU: Trening = {
+  ...PROBNY,
+  cwiczenia: [
+    {
+      id: 'deska',
+      nazwa: 'Deska na kolanach',
+      wskazowka: '',
+      rodzaj: 'czas',
+      serie: 2,
+      ile: 20,
+      hantle: 0,
+      stopien: 1,
+    },
+  ],
+};
+
+const sesjaDeski = () => {
+  let p = uplynelo(rozpocznij(DESKA_NA_STOPNIU, [], START), poSekundach(5));
+  p = uplynelo(pomin(zakonczSerie(p, poSekundach(25)), poSekundach(30)), poSekundach(35));
+  return sesjaZPrzebiegu(zakonczSerie(p, poSekundach(55)), null, '');
+};
+
+test('pierwszy raz na stopniu seria na czas odlicza od góry zakresu, a cel w planie zostaje', () => {
+  let p = uplynelo(rozpocznij(DESKA_NA_STOPNIU, [], START), poSekundach(5));
+  expect(p.pierwsze).toEqual([true]);
+  expect(zostalo(p, poSekundach(5))).toBe(45_000);
+  p = zakonczSerie(p, poSekundach(35));
+  expect(p.wykonane[0]).toEqual([{ ile: 30, kg: null }]);
+  p = uplynelo(pomin(p, poSekundach(40)), poSekundach(45));
+  expect(zostalo(p, poSekundach(45))).toBe(45_000);
+  const sesja = sesjaZPrzebiegu(zakonczSerie(p, poSekundach(80)), null, '');
+  expect(sesja.cwiczenia[0]?.plan).toEqual({ serie: 2, ile: 20 });
+});
+
+test('z pełnym wynikiem na stopniu seria na czas odlicza od celu', () => {
+  const p = uplynelo(rozpocznij(DESKA_NA_STOPNIU, [sesjaDeski()], START), poSekundach(5));
+  expect(p.pierwsze).toEqual([false]);
+  expect(zostalo(p, poSekundach(5))).toBe(20_000);
+});
+
+test('pierwszy raz na stopniu nie zmienia liczby powtórzeń ani ćwiczeń poza ścieżką', () => {
+  const [przysiad, most] = PROBNY.cwiczenia as [Cwiczenie, Cwiczenie];
+  const p = rozpocznij({ ...PROBNY, cwiczenia: [{ ...przysiad, stopien: 2 }, most] }, [], START);
+  expect(p).toMatchObject({ ile: 10, pierwsze: [true, false] });
+});
+
+test('powrót do przerwanego treningu dalej wie, że to pierwszy raz, a zapis o tym nie mówi', () => {
+  let p = uplynelo(rozpocznij(DESKA_NA_STOPNIU, [], START), poSekundach(5));
+  p = zakonczSerie(p, poSekundach(30));
+  const zapis = doZapisu(p, poSekundach(40));
+  expect(zapis).not.toHaveProperty('pierwsze');
+  const po = uplynelo(wznow(zapis, poSekundach(900), []), poSekundach(905));
+  expect(po.pierwsze).toEqual([true]);
+  expect(zostalo(po, poSekundach(905))).toBe(45_000);
+  const znany = uplynelo(wznow(zapis, poSekundach(900), [sesjaDeski()]), poSekundach(905));
+  expect(zostalo(znany, poSekundach(905))).toBe(20_000);
+});
+
+test('powrót do ćwiczenia oburącz zostawia jeden hantel 6 kg', () => {
+  const trening: Trening = {
+    ...PROBNY,
+    cwiczenia: [
+      {
+        ...PROBNY.cwiczenia[0]!,
+        id: 'wyciskanie-nad-glowe',
+        hantle: 1,
+        stopien: 4,
+      },
+    ],
+  };
+  const p = zakonczSerie(rozpocznij(trening, [], START), poSekundach(20));
+  const po = wznow(doZapisu(p, poSekundach(40)), poSekundach(900), []);
+  expect(po.ciezary).toEqual([6]);
+  expect(po.trening.cwiczenia[0]?.hantle).toBe(1);
+});

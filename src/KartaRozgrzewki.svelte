@@ -27,6 +27,7 @@
   {/each}
 </ul>
 
+<p class="zrodlo przygaszony">Przerwij przy bólu w klatce, zawrotach albo duszności.</p>
 <p class="zrodlo przygaszony">Zestaw według NHS, brytyjskiej służby zdrowia.</p>
 
 <div class="dol-przyklejony">

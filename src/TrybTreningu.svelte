@@ -79,7 +79,13 @@
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
-  const ostatnio = $derived.by(() => {
+  const pierwszy = $derived(element(p.pierwsze, p.cwiczenie));
+  // Pierwszy raz na stopniu zamiast dawnego wyniku; w przerwie nie mieści się obok „Następna: seria”.
+  const dopisek = $derived.by(() => {
+    if (pierwszy) {
+      if (przerwa) return null;
+      return `zostaw ${cwiczenie.rodzaj === 'czas' ? '5 s' : '2–3'} w zapasie`;
+    }
     const ile = ostatnioWSerii(sesje, p.trening.id, cwiczenie, p.seria);
     return ile === null ? null : `ostatnio ${dawka({ ...cwiczenie, ile })}`;
   });
@@ -153,13 +159,13 @@
     ? 'Przerwa. '
     : p.faza === 'przygotowanie'
       ? 'Przygotuj się. '
-      : ''}{napisSerii}{ostatnio === null ? '' : `, ${ostatnio}`}
+      : ''}{napisSerii}{dopisek === null ? '' : `, ${dopisek}`}
 </p>
 
 <div class="seria" aria-hidden="true">
   <div class="numer">
     {napisSerii}
-    {#if ostatnio !== null}<span class="ostatnio przygaszony">· {ostatnio}</span>{/if}
+    {#if dopisek !== null}<span class="ostatnio przygaszony">· {dopisek}</span>{/if}
   </div>
   <div class="serie">
     <PasekPostepu ile={cwiczenie.serie} numer={p.seria} pulsuje={p.faza !== 'seria'} />
@@ -179,7 +185,9 @@
     </button>
     <div class="powtorzenia">
       <div class="liczba" aria-live="polite">{p.ile}</div>
-      <div class="podpis przygaszony">z {cwiczenie.ile} powtórzeń</div>
+      <div class="podpis przygaszony">
+        {pierwszy ? `${cwiczenie.ile} albo więcej` : `z ${cwiczenie.ile} powtórzeń`}
+      </div>
     </div>
     <button
       class="przycisk-kolo zmiana"

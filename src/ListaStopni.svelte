@@ -1,6 +1,7 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
-  import { goraZakresu, type Sciezka } from './sciezki';
+  import { goraZakresu, kolejnosc, miejsce, type Sciezka } from './sciezki';
+  import { element } from './lista';
   import { dawka } from './teksty';
   import type { Cwiczenie } from './treningi';
 
@@ -10,32 +11,34 @@
     cwiczenie: Pick<Cwiczenie, 'rodzaj' | 'serie' | 'ile'>;
   };
   let { sciezka, stopien, cwiczenie: c }: Props = $props();
+  const obecny = $derived(miejsce(sciezka, stopien));
 </script>
 
 <h3 class="nadtytul">Twoja ścieżka</h3>
 <ol>
-  {#each sciezka.stopnie as s, i (s.skrot)}
+  {#each kolejnosc(sciezka) as n, i (n)}
+    {const s = $derived(element(sciezka.stopnie, n - 1))}
     {const numer = $derived(i + 1)}
     <li
-      class={{ przygaszony: numer !== stopien, obecny: numer === stopien }}
-      aria-current={numer === stopien ? 'step' : undefined}
+      class={{ przygaszony: n !== stopien, obecny: n === stopien }}
+      aria-current={n === stopien ? 'step' : undefined}
     >
       <span class="znak" aria-hidden="true">
-        {#if numer < stopien}
+        {#if numer < obecny}
           <Ikona nazwa="zrobione" rozmiar={16} />
         {:else}
-          <span class={['kropka', { pelna: numer === stopien }]}></span>
+          <span class={['kropka', { pelna: n === stopien }]}></span>
         {/if}
       </span>
       <span>
-        {s.skrot}{#if numer === stopien}&nbsp;· cel {dawka(c)}{/if}
-        {#if numer < stopien}<span class="tylko-czytnik">, zrobione</span>{/if}
+        {s.skrot}{#if n === stopien}&nbsp;· cel {dawka(c)}{/if}
+        {#if numer < obecny}<span class="tylko-czytnik">, zrobione</span>{/if}
       </span>
     </li>
   {/each}
 </ol>
 <p class="przygaszony">
-  {#if stopien < sciezka.stopnie.length}
+  {#if obecny < sciezka.stopnie.length}
     Dalej: dwa razy z rzędu {c.serie}×{dawka({ ...c, ile: goraZakresu(sciezka, stopien) })}
   {:else}
     To ostatni stopień.

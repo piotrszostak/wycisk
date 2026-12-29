@@ -448,6 +448,30 @@ const RYSUNKI = {
       },
     ],
   },
+  'wyciskanie-nad-glowe-oburacz': {
+    stoi: true,
+    przodem: true,
+    hantle: true,
+    skala: 0.85,
+    pozy: [
+      {
+        ...PRZODEM,
+        lokcie: [
+          [122, 68],
+          [78, 68],
+        ],
+        dlonie: oba([100, 54]),
+      },
+      {
+        ...PRZODEM,
+        lokcie: [
+          [118, 25],
+          [82, 25],
+        ],
+        dlonie: oba([100, 0]),
+      },
+    ],
+  },
   'wyciskanie-na-podlodze': {
     stoi: true,
     hantle: true,
@@ -942,7 +966,7 @@ const RYSUNKI = {
   },
 } satisfies Record<string, Ludzik>;
 
-/** Stopnie, które różnią się tempem albo głębokością, a nie pozycją: rysunek zwykłej wersji. */
+/** Stopnie, których rysunek nie różni się od zwykłej wersji: inne tempo, głębokość albo chwyt niewidoczny z boku. */
 const JAK_ZWYKLE: Record<string, keyof typeof RYSUNKI> = {
   'pompki-wolne': 'pompki',
   'przysiad-wolny': 'przysiad',
@@ -966,6 +990,8 @@ const JAK_ZWYKLE: Record<string, keyof typeof RYSUNKI> = {
   'wyciskanie-nad-glowe-wolne': 'wyciskanie-nad-glowe',
   'wyciskanie-na-podlodze-wolne': 'wyciskanie-na-podlodze',
   'unoszenie-hantli-bokiem-wolne': 'unoszenie-hantli-bokiem',
+  'wyciskanie-na-podlodze-oburacz': 'wyciskanie-na-podlodze',
+  'wyprost-ramion-w-gore-wolny': 'wyprost-ramion-w-gore',
 };
 
 export const LUDZIKI: Readonly<Record<string, Ludzik>> = {

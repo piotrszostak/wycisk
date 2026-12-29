@@ -410,6 +410,16 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
     trudniej: 'Zatrzymaj hantle na 2 sekundy przy barkach, bez opierania.',
   },
+  'wyciskanie-nad-glowe-oburacz': {
+    jak: [
+      'Stań na szerokość bioder, jeden hantel oburącz przed klatką, łokcie w dole. Napnij brzuch.',
+      'Z wydechem wypchnij hantel nad głowę, aż ręce będą prawie proste.',
+      'Opuszczaj trochę wolniej, z powrotem przed klatkę.',
+    ],
+    blad: 'Plecy odchylają się w tył. Ściągnij żebra w dół, napnij pośladki i prowadź hantel blisko twarzy.',
+    latwiej: 'Usiądź na krześle z oparciem.',
+    trudniej: 'Opuszczaj hantel przez 3 sekundy, bez odchylania pleców.',
+  },
   'wyciskanie-na-podlodze': {
     jak: [
       'Połóż się na plecach, kolana zgięte, hantle nad klatką. Ściągnij łopatki do tyłu.',
@@ -429,6 +439,16 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Pod koniec łokcie spadają na podłogę. Licz równo do trzech i dotknij jej lekko.',
     latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
     trudniej: 'Zatrzymaj łokcie na 2 sekundy tuż nad podłogą.',
+  },
+  'wyciskanie-na-podlodze-oburacz': {
+    jak: [
+      'Połóż się na plecach, kolana zgięte, jeden hantel oburącz nad klatką. Ściągnij łopatki do tyłu.',
+      'Z wdechem opuszczaj hantel nad klatkę, aż ramiona lekko dotkną podłogi.',
+      'Zatrzymaj się na sekundę i z wydechem wypchnij hantel w górę.',
+    ],
+    blad: 'Łokcie odbijają się od podłogi, a hantel wędruje nad twarz. Prowadź go prosto nad klatką.',
+    latwiej: 'Gdy zabraknie sił, opuszczaj hantel płycej.',
+    trudniej: 'Opuszczaj hantel przez 3 sekundy.',
   },
   'unoszenie-hantli-bokiem': {
     jak: [
@@ -459,6 +479,16 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Łokcie rozjeżdżają się na boki, a plecy wyginają. Weź lżejszy hantel i ściągnij żebra w dół.',
     latwiej: 'Usiądź na krześle z oparciem i opuszczaj hantel płycej.',
     trudniej: 'Opuszczaj hantel przez 3 sekundy.',
+  },
+  'wyprost-ramion-w-gore-wolny': {
+    jak: [
+      'Stań prosto i trzymaj jeden hantel oburącz nad głową. Napnij brzuch.',
+      'Z wdechem zginaj łokcie przez 3 sekundy, licząc w myślach, aż hantel będzie za głową.',
+      'Z wydechem wyprostuj ręce w górę w zwykłym tempie.',
+    ],
+    blad: 'Pod koniec hantel spada za głowę, a plecy się wyginają. Licz równo i ściągnij żebra w dół.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj hantel na 2 sekundy za głową.',
   },
   'wioslowanie-guma': {
     jak: [
