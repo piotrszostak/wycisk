@@ -1,5 +1,5 @@
 import { element } from './lista';
-import type { Opor, Trening } from './treningi';
+import type { Cwiczenie, Opor, Trening } from './treningi';
 import type { Seria, Sesja, WToku } from './zapis';
 
 /** Trening w toku. Czasy to milisekundy z zegara (Date.now()), więc odliczanie działa też w tle. */
@@ -69,6 +69,19 @@ function ostatnia<K extends 'kg' | 'opor'>(sesje: readonly Sesja[], id: string, 
   for (const sesja of sesje) {
     const wartosc = sesja.cwiczenia.find((c) => c.cwiczenieId === id)?.serie.at(-1)?.[pole];
     if (wartosc != null) return wartosc;
+  }
+  return null;
+}
+
+/** Powtórzenia albo sekundy tej samej serii (od zera) z najnowszej sesji, która ma to ćwiczenie. */
+export function ostatnioWSerii(
+  sesje: readonly Sesja[],
+  { id, rodzaj }: Pick<Cwiczenie, 'id' | 'rodzaj'>,
+  seria: number,
+): number | null {
+  for (const sesja of sesje) {
+    const c = sesja.cwiczenia.find((c) => c.cwiczenieId === id && c.rodzaj === rodzaj);
+    if (c && c.serie.length > 0) return c.serie[seria]?.ile ?? null;
   }
   return null;
 }

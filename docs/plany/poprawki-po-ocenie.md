@@ -19,7 +19,7 @@ Każdy krok kończy się sprawdzeniem i commitem. Zapis danych się nie zmienia.
 Kierunek jest przyjęty. Wygląd kroków 6–8 użytkownik wybiera przed budowaniem (`/szkic` albo karta).
 
 6. **Szczegóły sesji w Historii (3).** (zrobione 2026-12-29) Stuknięcie sesji otwiera okno z ćwiczeniami, seriami, ciężarem i „Usuń” (z pytaniem). Najbliższy wzór: lista ćwiczeń na Podsumowaniu.
-7. **Ostatni wynik w Trybie treningu (4).** Dopisek w rodzaju „ostatnio 12 · 12 · 10”, także bez hantli. Musi się zmieścić na ekranie 360×640 bez przewijania.
+7. **Ostatni wynik w Trybie treningu (4).** (zrobione 2026-12-29) Wybrane: wynik tej samej serii obok jej numeru, np. „Seria 3 z 3 · ostatnio 10”, także bez hantli. Musi się zmieścić na ekranie 360×640 bez przewijania.
 8. **Rozgrzewka (5).** Karta przed pierwszą serią, którą da się pominąć. Źródło: [NHS](https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/), co najmniej 6 minut. Dowody na mniej kontuzji przy treningu siłowym są słabe, więc aplikacja tego nie obiecuje. Do ustalenia: treść i czy pokazuje się za każdym razem.
 9. **Testy klikania po ekranach (12).** Karta o bibliotece (także „bez nowej biblioteki”). Powód: obecne testy ekranów tylko sprawdzają gotowy HTML i nie mogły złapać błędu z kroku 1.
 

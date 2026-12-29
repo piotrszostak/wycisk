@@ -380,6 +380,7 @@
   {:else if przebieg && ekran === 'trening'}
     <TrybTreningu
       {przebieg}
+      sesje={zapis.sesje}
       dzwiek={zapis.dzwiek}
       onzmiana={zmianaPrzebiegu}
       ondzwiek={() =>

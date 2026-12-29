@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   doZapisu,
+  ostatnioWSerii,
   wznow,
   zmienCiezar,
   zmienGume,
@@ -227,6 +228,32 @@ test('nowy trening startuje od ciężaru z ostatniej serii najnowszej sesji', ()
   // Najnowsza sesja jest pierwsza, ale w niej przysiad został pominięty.
   const historia = [sesja([]), sesja([8, 9]), sesja([20])];
   expect(rozpocznij(PROBNY, historia, START).ciezary).toEqual([9, null]);
+});
+
+test('ostatni wynik serii pochodzi z najnowszej sesji, która ma to ćwiczenie', () => {
+  const sesja = (ile: number[], rodzaj: 'powtorzenia' | 'czas' = 'powtorzenia'): Sesja => ({
+    ...sesjaZPrzebiegu(calyPrzebieg(), null, ''),
+    cwiczenia: [
+      {
+        cwiczenieId: 'przysiad',
+        nazwa: 'Przysiad',
+        rodzaj,
+        hantle: 0,
+        plan: { serie: 3, ile: 12 },
+        serie: ile.map((i) => ({ ile: i, kg: null })),
+      },
+    ],
+  });
+  const przysiad = { id: 'przysiad', rodzaj: 'powtorzenia' } as const;
+  // W najnowszej sesji przysiad został pominięty.
+  const historia = [sesja([]), sesja([12, 9]), sesja([20, 20, 20])];
+  expect(ostatnioWSerii(historia, przysiad, 0)).toBe(12);
+  expect(ostatnioWSerii(historia, przysiad, 1)).toBe(9);
+  // Trzeciej serii ostatnio nie było, a starsza sesja to już nie „ostatnio”.
+  expect(ostatnioWSerii(historia, przysiad, 2)).toBeNull();
+  expect(ostatnioWSerii(historia, { ...przysiad, id: 'most' }, 0)).toBeNull();
+  // Ćwiczenie zmienione z czasu na powtórzenia: 30 s to nie 30 powtórzeń.
+  expect(ostatnioWSerii([sesja([30], 'czas'), sesja([11])], przysiad, 0)).toBe(11);
 });
 
 const NA_CZAS: Trening = {

@@ -6,6 +6,7 @@ import OknoCwiczenia from './OknoCwiczenia.svelte';
 import OknoSesji from './OknoSesji.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
+import TrybTreningu from './TrybTreningu.svelte';
 import { CALE_CIALO_15, NOGI_I_POSLADKI, TRENINGI } from './treningi';
 import { dopiszSesje, KLUCZ, PUSTY_ZAPIS, zmienZapis, type Sesja } from './zapis';
 
@@ -291,4 +292,61 @@ test('Podsumowanie treningu z hantlami pokazuje objętość', () => {
   // Jedna seria przysiadu: 12 powtórzeń z dwoma hantlami po 5 kg.
   expect(html).toContain('Objętość');
   expect(html).toMatch(/120<span[^>]*>\skg/);
+});
+
+test('Tryb treningu pokazuje ostatni wynik tej samej serii, a bez wcześniejszej sesji nic', () => {
+  const start = Date.UTC(2026, 11, 28, 17, 0, 0);
+  const pierwsza = rozpocznij(CALE_CIALO_15, [], start);
+  const poSerii = zakonczSerie(pierwsza, start + 30_000);
+  const tryb = (przebieg: typeof pierwsza, sesje: Sesja[]) =>
+    render(TrybTreningu, {
+      props: {
+        przebieg,
+        sesje,
+        dzwiek: true,
+        onzmiana: () => {},
+        ondzwiek: () => {},
+        onzakoncz: () => {},
+      },
+    }).body;
+  expect(tryb(pierwsza, [SESJA])).toContain('Seria 1 z 3, ostatnio 10');
+  expect(tryb(poSerii, [SESJA])).toContain('Następna: seria 2 z 3, ostatnio 8');
+  expect(tryb(pierwsza, [])).not.toContain('ostatnio');
+});
+
+test('Tryb treningu pokazuje ostatni wynik ćwiczenia na czas w sekundach', () => {
+  const start = Date.UTC(2026, 11, 28, 17, 0, 0);
+  const deska = {
+    id: 'deska',
+    nazwa: 'Deska',
+    wskazowka: '',
+    rodzaj: 'czas',
+    serie: 3,
+    ile: 30,
+    hantle: 0,
+  } as const;
+  const sesja: Sesja = {
+    ...SESJA,
+    cwiczenia: [
+      {
+        cwiczenieId: 'deska',
+        nazwa: 'Deska',
+        rodzaj: 'czas',
+        hantle: 0,
+        plan: { serie: 3, ile: 30 },
+        serie: [{ ile: 22, kg: null }],
+      },
+    ],
+  };
+  const html = render(TrybTreningu, {
+    props: {
+      przebieg: rozpocznij({ ...CALE_CIALO_15, cwiczenia: [deska] }, [], start),
+      sesje: [sesja],
+      dzwiek: true,
+      onzmiana: () => {},
+      ondzwiek: () => {},
+      onzakoncz: () => {},
+    },
+  }).body;
+  expect(html).toContain('Seria 1 z 3, ostatnio 22 s');
 });

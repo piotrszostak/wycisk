@@ -194,3 +194,17 @@ Pełne ustalenia i kroki: [plan wersji 1](plany/wersja-1.md). Najważniejsze:
 ## 2026-12-29 – aktualizacja z centrali cac44d5 → 6483352
 
 - Naniesiona z sesji centrali, za zgodą użytkownika. Hook `.claude/hooks/adb-poza-sandboksem.js` odmawia komendom adb, które trafiłyby do sandboksa i nie widzą telefonu; test 31 w `/sprawdz-izolacje`.
+
+## 2026-12-29 – Ostatni wynik w Trybie treningu
+
+- **Obok numeru serii:** „Seria 3 z 3 · ostatnio 10”, w przerwie „Następna: seria 3 z 3 · ostatnio 10”, a w ćwiczeniu na czas „ostatnio 22 s”. Powód: od razu widać, ile jest do wyrównania, także w przerwie, a ekran 360×640 nie ma miejsca na nową linię. Koszt: nie widać całego wyniku naraz. *Odrzucone:* osobna linia pod paskami z całym wynikiem (ludzik niższy o około jedną czwartą); pod dużą liczbą (nie widać w przerwie i przy ćwiczeniach na czas).
+
+  ```
+  Przysiad z hantlami
+  (2 × 5 kg) plecy proste  >
+
+   Seria 3 z 3 · ostatnio 10
+       ━━━━  ━━━━  ────
+  ```
+
+- **Założenia agenta:** „ostatnio” to najnowsza sesja, w której to ćwiczenie ma zrobioną serię, także z innego treningu. Gdy tej serii wtedy nie było albo ćwiczenie jest nowe, napisu nie ma. Ciężaru napis nie podaje, bo ćwiczenie i tak startuje od ostatniego. Format zapisu bez zmian.

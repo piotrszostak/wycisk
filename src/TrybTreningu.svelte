@@ -5,6 +5,7 @@
   import { element } from './lista';
   import OknoCwiczenia from './OknoCwiczenia.svelte';
   import {
+    ostatnioWSerii,
     pomin,
     PRZYGOTOWANIE,
     przelaczPauze,
@@ -21,15 +22,18 @@
   import { nieGasEkranu, sygnal } from './telefon';
   import { ciezar, czas, dawka, guma, NAZWY_GUM } from './teksty';
   import { OPORY, type Cwiczenie } from './treningi';
+  import type { Sesja } from './zapis';
 
   type Props = {
     przebieg: Przebieg;
+    /** Wcześniejsze sesje od najnowszej. */
+    sesje: readonly Sesja[];
     dzwiek: boolean;
     onzmiana: (p: Przebieg) => void;
     ondzwiek: () => void;
     onzakoncz: () => void;
   };
-  let { przebieg: p, dzwiek, onzmiana, ondzwiek, onzakoncz }: Props = $props();
+  let { przebieg: p, sesje, dzwiek, onzmiana, ondzwiek, onzakoncz }: Props = $props();
 
   const OBWOD = 2 * Math.PI * 78;
 
@@ -70,6 +74,10 @@
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
+  const ostatnio = $derived.by(() => {
+    const ile = ostatnioWSerii(sesje, cwiczenie, p.seria);
+    return ile === null ? null : `ostatnio ${dawka({ ...cwiczenie, ile })}`;
+  });
   const potem = $derived.by(() => {
     if (p.seria + 1 < cwiczenie.serie) {
       return { ...cwiczenie, opis: `seria ${p.seria + 2} z ${cwiczenie.serie}` };
@@ -161,11 +169,14 @@
     ? 'Przerwa. '
     : p.faza === 'przygotowanie'
       ? 'Przygotuj się. '
-      : ''}{napisSerii}
+      : ''}{napisSerii}{ostatnio === null ? '' : `, ${ostatnio}`}
 </p>
 
 <div class="seria" aria-hidden="true">
-  <div class="numer">{napisSerii}</div>
+  <div class="numer">
+    {napisSerii}
+    {#if ostatnio !== null}<span class="ostatnio przygaszony">· {ostatnio}</span>{/if}
+  </div>
   <div class="postep">
     {#each { length: cwiczenie.serie }, i (i)}
       <div
@@ -470,9 +481,12 @@
   }
 
   .seria {
-    align-self: center;
-    width: 200px;
     text-align: center;
+  }
+
+  .seria .postep {
+    width: 200px;
+    margin-inline: auto;
   }
 
   .numer {
@@ -480,6 +494,11 @@
     font-size: 18px;
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  .ostatnio {
+    font-size: 14px;
+    font-weight: 400;
   }
 
   .licznik {
