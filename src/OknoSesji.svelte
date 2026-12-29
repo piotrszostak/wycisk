@@ -24,7 +24,7 @@
 {#if usuwanie}
   <Pytanie
     tytul="Usunąć sesję?"
-    opis="„{sesja.nazwa}”, {kiedy}. Sesji nie da się odzyskać. Zniknie też z wykresu, postępu ciężaru i planu tygodnia."
+    opis="„{sesja.nazwa}”, {kiedy}. Sesji nie da się odzyskać. Zniknie też z wykresu, postępów i planu tygodnia."
     {onwroc}
   >
     {#if blad}<p class="blad" role="alert">{blad}</p>{/if}

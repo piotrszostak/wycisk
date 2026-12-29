@@ -1,4 +1,6 @@
 import { dniTygodnia, poniedzialek, przesunTydzien, zrobione, type Tydzien } from './plan';
+import { serieStopnia } from './sciezki';
+import type { Opor } from './treningi';
 import type { Sesja } from './zapis';
 
 /** Treningi z planu na ten tydzień; bez planu wszystkie sesje od poniedziałku i zero zaplanowanych. */
@@ -49,6 +51,42 @@ export function postepCiezaru(
     postepy.set(id, nowszy ? { ...nowszy, od: kg } : { id, nazwa, od: kg, do: kg });
   }
   return [...postepy.values()];
+}
+
+export type PostepBezHantli = Pick<Wynik, 'nazwa' | 'rodzaj' | 'stopien'> & {
+  id: string;
+  od: number;
+  do: number;
+};
+
+type Wynik = Pick<
+  Sesja['cwiczenia'][number],
+  'cwiczenieId' | 'nazwa' | 'rodzaj' | 'stopien' | 'serie'
+>;
+
+/**
+ * Najlepsza seria z pierwszej i z ostatniej sesji każdego ćwiczenia bez hantli, tylko z tego
+ * samego stopnia i z tą samą gumą co ostatnio. Sesje od najnowszej.
+ */
+export function postepBezHantli(
+  sesje: readonly { cwiczenia: readonly Wynik[] }[],
+): PostepBezHantli[] {
+  const postepy = new Map<string, { postep: PostepBezHantli; opor: Opor | undefined }>();
+  for (const wynik of sesje.flatMap((s) => s.cwiczenia)) {
+    const { cwiczenieId: id, nazwa, rodzaj, stopien } = wynik;
+    const serie = serieStopnia(wynik).filter((s) => s.kg === null);
+    const nowszy = postepy.get(id);
+    if (nowszy && (nowszy.postep.stopien !== stopien || nowszy.postep.rodzaj !== rodzaj)) continue;
+    const opor = nowszy ? nowszy.opor : serie.at(-1)?.opor;
+    const porownywalne = serie.filter((s) => s.opor === opor);
+    if (porownywalne.length === 0) continue;
+    const ile = Math.max(...porownywalne.map((s) => s.ile));
+    const postep = nowszy
+      ? { ...nowszy.postep, od: ile }
+      : { id, nazwa, rodzaj, ...(stopien && { stopien }), od: ile, do: ile };
+    postepy.set(id, { postep, opor });
+  }
+  return [...postepy.values()].map((p) => p.postep);
 }
 
 type CwiczenieZHantlami = Pick<Sesja['cwiczenia'][number], 'rodzaj' | 'hantle' | 'serie'>;

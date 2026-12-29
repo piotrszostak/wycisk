@@ -383,3 +383,14 @@ Przy gotowym ćwiczeniu tylko serie, jak ustalono wcześniej; tu to, co doszło 
 - **„Pomiń tylko to ćwiczenie” w oknie „Zakończyć trening?”, pod X.** Wybór użytkownika. Powód: działa w każdej chwili i trudno stuknąć je przypadkiem, a Tryb treningu na 360×640 nie ma wolnej wysokości. Koszt: dwa stuknięcia. _Odrzucone:_ okno „Jak zrobić” (własne ćwiczenia go nie mają); przycisk obok „Pomiń przerwę” (nie działa w trakcie serii).
 - **Zapis danych: przerwany trening pamięta pominięte ćwiczenia** w nieobowiązkowym polu `pominiete`. Wybór użytkownika. Powód: bez niego pominięte ćwiczenie wracałoby po zamknięciu aplikacji. Stare dane i kopie wczytują się bez zmian; sesje w Historii mają ten sam format. _Odrzucone:_ bez zmiany zapisu.
 - **Założenia agenta:** zrobione serie pominiętego ćwiczenia zostają; trwająca przerwa odlicza się dalej, a w trakcie serii nowej przerwy nie ma; pominięcia nie da się cofnąć; przy ostatnim ćwiczeniu bez żadnej zrobionej serii przycisku nie ma, bo nie byłoby czego zapisać; gdy seria na czas skończy ćwiczenie pod otwartym oknem, przycisk nie pomija następnego.
+
+## 2026-12-29 – Postęp także bez hantli
+
+- **Porównanie tylko na obecnym stopniu**, np. „Pompki na kolanach, stopień 2 z 4: 8 → 11”. Wybór użytkownika. Powód: 8 pompek przy blacie to nie 8 na kolanach. Koszt: po awansie wynik zaczyna się od nowa. _Odrzucone:_ każdy stopień osobno (do 4 wierszy na ćwiczenie); od pierwszego do dziś (awans wygląda jak regres).
+- **Ćwiczenia na czas w tej samej karcie „Powtórzenia i czas”, z „s”.** Wybór użytkownika. _Odrzucone:_ osobna karta „Czas”.
+- **Założenia agenta:**
+  - Liczy się najlepsza seria, tak jak przy ciężarze najcięższa.
+  - Stopień jest z ostatniego treningu z tym ćwiczeniem, a wyniki na tym stopniu ze wszystkich treningów. Wyniki sprzed ścieżki pomijamy, gdy są nowsze ze stopniem.
+  - Z gumą porównujemy tylko serie z tą samą gumą; hantle zostają w karcie „Ciężar hantla”.
+  - Na początku widać 5 ostatnio robionych ćwiczeń, reszta po „Pokaż wszystkie (12)”. Powód: długa lista zepchnęłaby sesje w dół.
+- **Zapis danych bez zmian.**

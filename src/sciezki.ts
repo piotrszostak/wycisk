@@ -649,7 +649,11 @@ export function goraZakresu(sciezka: Sciezka, stopien: number): number {
 }
 
 /** Serie zrobione z ciężarem i gumą ze stopnia. */
-function serieStopnia({ cwiczenieId: id, stopien, serie }: Wynik) {
+export function serieStopnia({
+  cwiczenieId: id,
+  stopien,
+  serie,
+}: Pick<Wynik, 'cwiczenieId' | 'stopien' | 'serie'>) {
   const { kg, opor } = obciazenie({ id, stopien });
   return serie.filter(
     (s) => (kg === undefined || s.kg === kg) && (opor === undefined || s.opor === opor),

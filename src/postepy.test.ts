@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import type { PozycjaPlanu } from './plan';
-import { objetosc, ostatnieTygodnie, postepCiezaru, tenTydzien } from './postepy';
+import type { Opor, Rodzaj } from './treningi';
+import { objetosc, ostatnieTygodnie, postepBezHantli, postepCiezaru, tenTydzien } from './postepy';
 
 vi.stubEnv('TZ', 'Europe/Warsaw');
 afterAll(() => vi.unstubAllEnvs());
@@ -91,6 +92,100 @@ describe('postęp ciężaru', () => {
     expect(postepCiezaru(sesje)).toEqual([
       { id: 'most', nazwa: 'Most', od: 6, do: 6 },
       { id: 'przysiad', nazwa: 'Przysiad', od: 4, do: 4 },
+    ]);
+  });
+});
+
+describe('postęp bez hantli', () => {
+  const cwiczenie = (
+    id: string,
+    nazwa: string,
+    ile: number[],
+    reszta: { stopien?: number; rodzaj?: Rodzaj; opor?: Opor; kg?: number } = {},
+  ) => {
+    const { stopien, rodzaj = 'powtorzenia', opor, kg = null } = reszta;
+    return {
+      cwiczenieId: id,
+      nazwa,
+      rodzaj,
+      ...(stopien && { stopien }),
+      serie: ile.map((n) => ({ ile: n, kg, ...(opor && { opor }) })),
+    };
+  };
+  const sesje = (...cwiczenia: ReturnType<typeof cwiczenie>[]) =>
+    cwiczenia.map((c) => ({ cwiczenia: [c] }));
+
+  test('porównuje najlepszą serię z pierwszego i ostatniego treningu', () => {
+    const wynik = postepBezHantli(
+      sesje(
+        cwiczenie('moje', 'Moje pompki', [14, 12, 11]),
+        cwiczenie('moje', 'Moje pompki', [20]),
+        cwiczenie('moje', 'Moje', [7, 8]),
+      ),
+    );
+    expect(wynik).toEqual([
+      { id: 'moje', nazwa: 'Moje pompki', rodzaj: 'powtorzenia', od: 8, do: 14 },
+    ]);
+  });
+
+  test('po awansie liczy tylko obecny stopień, a wyniki sprzed ścieżki pomija', () => {
+    const wynik = postepBezHantli(
+      sesje(
+        cwiczenie('pompki', 'Pompki na kolanach', [11, 9], { stopien: 2 }),
+        cwiczenie('pompki', 'Pompki na kolanach', [8, 8], { stopien: 2 }),
+        cwiczenie('pompki', 'Pompki przy blacie', [12, 12], { stopien: 1 }),
+        cwiczenie('pompki', 'Pompki', [15]),
+      ),
+    );
+    expect(wynik).toEqual([
+      {
+        id: 'pompki',
+        nazwa: 'Pompki na kolanach',
+        rodzaj: 'powtorzenia',
+        stopien: 2,
+        od: 8,
+        do: 11,
+      },
+    ]);
+  });
+
+  test('ćwiczenie na czas zachowuje rodzaj, a ostatnio robione jest pierwsze', () => {
+    const deska = (ile: number) =>
+      cwiczenie('deska', 'Deska na kolanach', [ile], { stopien: 1, rodzaj: 'czas' });
+    expect(postepBezHantli(sesje(deska(35), cwiczenie('moje', 'Moje', [9]), deska(20)))).toEqual([
+      { id: 'deska', nazwa: 'Deska na kolanach', rodzaj: 'czas', stopien: 1, od: 20, do: 35 },
+      { id: 'moje', nazwa: 'Moje', rodzaj: 'powtorzenia', od: 9, do: 9 },
+    ]);
+  });
+
+  test('pomija hantle i ćwiczenia bez zrobionej serii', () => {
+    const wynik = postepBezHantli(
+      sesje(
+        cwiczenie('przysiad-z-hantlami', 'Przysiad z hantlami', [12], { stopien: 1, kg: 2 }),
+        cwiczenie('deska', 'Deska', [], { rodzaj: 'czas' }),
+      ),
+    );
+    expect(wynik).toEqual([]);
+  });
+
+  test('z gumą porównuje tylko serie z tą samą gumą', () => {
+    const wioslowanie = (ile: number, opor: Opor) =>
+      cwiczenie('wioslowanie-guma', 'Wiosłowanie gumą', [ile], { stopien: 1, opor });
+    const wlasne = (ile: number, opor: Opor) => cwiczenie('moje', 'Moje z gumą', [ile], { opor });
+    const wynik = postepBezHantli(
+      sesje(
+        // Na pierwszym stopniu jest lekka guma, więc seria z mocną się nie liczy.
+        wioslowanie(5, 'mocna'),
+        wioslowanie(12, 'lekka'),
+        wioslowanie(9, 'lekka'),
+        wlasne(10, 'srednia'),
+        wlasne(8, 'srednia'),
+        wlasne(15, 'lekka'),
+      ),
+    );
+    expect(wynik.map((p) => [p.id, p.od, p.do])).toEqual([
+      ['wioslowanie-guma', 9, 12],
+      ['moje', 8, 10],
     ]);
   });
 });

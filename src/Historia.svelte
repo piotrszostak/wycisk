@@ -2,6 +2,7 @@
   import { pokazWszystkieTreningi } from './Biblioteka.svelte';
   import ListaSesji from './ListaSesji.svelte';
   import OknoSesji from './OknoSesji.svelte';
+  import PostepBezHantli from './PostepBezHantli.svelte';
   import PostepCiezaru from './PostepCiezaru.svelte';
   import { dzien } from './teksty';
   import WykresTygodni from './WykresTygodni.svelte';
@@ -46,6 +47,7 @@
 {#if sesje.length > 0}
   <WykresTygodni {sesje} {dzis} />
   <PostepCiezaru {sesje} />
+  <PostepBezHantli {sesje} />
   <ListaSesji {sesje} notatki onwybierz={(s) => (otwartaOd = s.poczatek)} />
 {:else if !blad}
   <div class="karta pusto">

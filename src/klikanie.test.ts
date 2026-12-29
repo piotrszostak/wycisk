@@ -539,6 +539,37 @@ test('na samym dole Historii jest data wersji aplikacji', async () => {
   expect(ostatni?.textContent).toMatch(/^Wersja z \d{1,2} \p{L}+ \d{4}$/u);
 });
 
+test('Historia pokazuje postęp bez hantli: najpierw 5 ćwiczeń, a po stuknięciu wszystkie', async () => {
+  const zWynikiem = (poczatek: string, ile: number): Sesja => {
+    const s = sesja('Próbny', poczatek);
+    const wynik = (cwiczenieId: string, nazwa: string) => ({
+      ...s.cwiczenia[0]!,
+      cwiczenieId,
+      nazwa,
+      serie: [{ ile, kg: null }],
+    });
+    const wlasne = [1, 2, 3, 4, 5].map((n) => wynik(`moje-${n}`, `Moje ${n}`));
+    return {
+      ...s,
+      cwiczenia: [{ ...wynik('deska', 'Deska na kolanach'), stopien: 1 }, ...wlasne],
+    };
+  };
+  await otworz('#historia', {
+    sesje: [zWynikiem('2026-12-28T17:00:00.000Z', 35), zWynikiem('2026-12-26T17:00:00.000Z', 20)],
+  });
+  const karta = () =>
+    [...document.querySelectorAll('section')].find(
+      (s) => s.querySelector('h2')?.textContent === 'Powtórzenia i czas',
+    );
+  const wiersze = () => [...(karta()?.querySelectorAll('li') ?? [])].map(nazwa);
+  expect(wiersze()).toHaveLength(5);
+  expect(wiersze()[0]).toBe('Deska na kolanach stopień 1 z 3 20 → 35 s');
+  expect(wiersze()[1]).toBe('Moje 1 20 → 35 s');
+  await kliknij('Pokaż wszystkie (6)');
+  expect(wiersze()).toHaveLength(6);
+  expect(karta()?.querySelector('button')).toBeNull();
+});
+
 async function wybierzKopie(tresc: string) {
   const pole = document.querySelector('input[type=file]');
   if (!pole) throw new Error('Brak pola wyboru pliku');

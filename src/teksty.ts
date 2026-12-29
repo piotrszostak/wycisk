@@ -1,7 +1,7 @@
 import { element } from './lista';
 import { dataDnia, poniedzialek, type ZPlanu } from './plan';
 import { zrobioneSerie } from './przebieg';
-import { obciazenie } from './sciezki';
+import { obciazenie, SCIEZKI } from './sciezki';
 import { liczbaSerii, OPORY, type Cwiczenie, type Opor } from './treningi';
 import type { Sesja, WToku } from './zapis';
 
@@ -74,6 +74,12 @@ export function guma(opory: readonly Opor[]): string {
 export function sprzetCwiczenia(c: Pick<Cwiczenie, 'hantle' | 'guma'>): string {
   if (c.guma) return 'guma';
   return c.hantle === 0 ? 'bez sprzętu' : c.hantle === 1 ? 'hantel' : 'hantle';
+}
+
+/** Np. „stopień 2 z 4”; null poza ścieżką. */
+export function opisStopnia({ id, stopien }: Pick<Cwiczenie, 'id' | 'stopien'>): string | null {
+  const sciezka = SCIEZKI[id];
+  return stopien && sciezka ? `stopień ${stopien} z ${sciezka.stopnie.length}` : null;
 }
 
 /** Ciężar albo guma ze stopnia ścieżki, np. „2 × 6 kg” albo „lekka guma”. */

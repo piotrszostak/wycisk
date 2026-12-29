@@ -2,13 +2,14 @@
   import Ikona from './Ikona.svelte';
   import KartaStopnia from './KartaStopnia.svelte';
   import OknoCwiczenia from './OknoCwiczenia.svelte';
-  import { SCIEZKI, wyglad, type PytanieOStopien } from './sciezki';
+  import { wyglad, type PytanieOStopien } from './sciezki';
   import {
     CWICZENIA,
     dawka,
     liczbaSlowo,
     MINUTY,
     odmien,
+    opisStopnia,
     SERIE,
     sprzetCwiczenia,
     sprzetStopnia,
@@ -34,9 +35,7 @@
   const minuty = $derived(szacowaneMinuty(trening));
   const podpis = (c: Cwiczenie) =>
     c.stopien
-      ? [`stopień ${c.stopien} z ${SCIEZKI[c.id]?.stopnie.length}`, sprzetStopnia(c)]
-          .filter(Boolean)
-          .join(' · ')
+      ? [opisStopnia(c), sprzetStopnia(c)].filter(Boolean).join(' · ')
       : `${liczbaSlowo(c.serie, SERIE)} · ${sprzetCwiczenia(c)}`;
   const kafelki = $derived([
     { liczba: minuty, podpis: odmien(minuty, MINUTY) },
