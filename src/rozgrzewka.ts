@@ -42,36 +42,41 @@ export const RUCHY: readonly Ruch[] = [
 /** Rozgrzewka przed treningiem, który jeszcze się nie zaczął; nie trafia do zapisu. */
 export type Rozgrzewka = {
   trening: Trening;
-  /** Numer ruchu od zera; puste, gdy widać dopiero kartę z listą. */
-  ruch: number | null;
+  /** Numer ruchu od zera. */
+  ruch: number;
+  /** Czy użytkownik już ją puścił; przedtem wychodzi się z niej bez pytania. */
+  ruszyla: boolean;
   /** Te same pola co w Przebiegu. */
   fazaOd: number;
   doKiedy: number | null;
   pauza: number | null;
 };
 
+/** Pierwszy ruch czeka zatrzymany, aż użytkownik się ustawi. */
 export function przedTreningiem(trening: Trening, teraz: number): Rozgrzewka {
-  return { trening, ruch: null, fazaOd: teraz, doKiedy: null, pauza: null };
+  const pauza = element(RUCHY, 0).sekundy * 1000;
+  return { trening, ruch: 0, ruszyla: false, fazaOd: teraz, doKiedy: null, pauza };
 }
 
-function ustawRuch(r: Rozgrzewka, ruch: number, teraz: number): Rozgrzewka {
-  const doKiedy = teraz + element(RUCHY, ruch).sekundy * 1000;
-  return { ...r, ruch, fazaOd: teraz, doKiedy, pauza: null };
+/** Zaczyna ruch od początku; zatrzymana rozgrzewka zostaje zatrzymana. */
+export function przejdzDoRuchu(r: Rozgrzewka, ruch: number, teraz: number): Rozgrzewka {
+  const ms = element(RUCHY, ruch).sekundy * 1000;
+  return {
+    ...r,
+    ruch,
+    fazaOd: teraz,
+    ...(r.pauza === null ? { doKiedy: teraz + ms } : { pauza: ms }),
+  };
 }
 
-export function zacznijRozgrzewke(r: Rozgrzewka, teraz: number): Rozgrzewka {
-  return ustawRuch(r, 0, teraz);
-}
-
-/** „Pomiń” na karcie leży tam, gdzie „Start treningu”, więc drugie szybkie stuknięcie to pomyłka. */
-export function pominRozgrzewke(karta: Rozgrzewka, teraz: number): Rozgrzewka | null {
-  return podwojneStukniecie(karta, teraz) ? karta : null;
+/** Przycisk leży blisko miejsca „Startu treningu”, więc drugie szybkie stuknięcie to pomyłka. */
+export function pominRozgrzewke(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
+  return podwojneStukniecie(r, teraz) ? r : null;
 }
 
 /** Null znaczy, że ruchy się skończyły i czas na trening. */
 function kolejny(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
-  const ruch = (r.ruch ?? -1) + 1;
-  return ruch < RUCHY.length ? ustawRuch(r, ruch, teraz) : null;
+  return r.ruch + 1 < RUCHY.length ? przejdzDoRuchu(r, r.ruch + 1, teraz) : null;
 }
 
 /** Następny ruch, gdy czas bieżącego minął; null po ostatnim. */
@@ -86,7 +91,9 @@ export function nastepnyRuch(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
 
 export function przelaczPauzeRuchu(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
   if (podwojneStukniecie(r, teraz)) return r;
-  if (r.pauza !== null) return { ...r, doKiedy: teraz + r.pauza, pauza: null };
+  if (r.pauza !== null) {
+    return { ...r, ruszyla: true, doKiedy: teraz + r.pauza, pauza: null };
+  }
   if (r.doKiedy === null) return r;
   if (teraz >= r.doKiedy) return kolejny(r, teraz);
   return { ...r, doKiedy: null, pauza: zostalo(r, teraz) };

@@ -4,16 +4,17 @@ import {
   nastepnyRuch,
   poCzasie,
   pominRozgrzewke,
-  przelaczPauzeRuchu,
   przedTreningiem,
+  przejdzDoRuchu,
+  przelaczPauzeRuchu,
   RUCHY,
-  zacznijRozgrzewke,
   type Rozgrzewka,
 } from './rozgrzewka';
 import { CALE_CIALO_15 } from './treningi';
 
 const START = Date.UTC(2026, 11, 29, 17, 0, 0);
-const wRuchu = () => zacznijRozgrzewke(przedTreningiem(CALE_CIALO_15, START), START);
+const nieruszona = () => przedTreningiem(CALE_CIALO_15, START - 1_000);
+const wRuchu = () => trwa(przelaczPauzeRuchu(nieruszona(), START));
 
 function trwa(r: Rozgrzewka | null): Rozgrzewka {
   if (r === null) throw new Error('Rozgrzewka skończyła się za wcześnie');
@@ -26,11 +27,16 @@ test('zestaw trwa 6 minut, a każdy ruch ma ludzika', () => {
   for (const r of RUCHY) expect(LUDZIKI[r.id], r.nazwa).toBeDefined();
 });
 
-test('na karcie nic się nie odlicza, a po starcie rusza marsz na 3 minuty', () => {
-  const karta = przedTreningiem(CALE_CIALO_15, START);
-  expect(karta.ruch).toBeNull();
-  expect(poCzasie(karta, START + 3_600_000)).toBe(karta);
-  expect(wRuchu()).toMatchObject({ ruch: 0, doKiedy: START + 180_000 });
+test('rozgrzewka czeka zatrzymana na marszu 3:00, a rusza po ▶', () => {
+  const r = nieruszona();
+  expect(r).toMatchObject({ ruch: 0, doKiedy: null, pauza: 180_000, ruszyla: false });
+  expect(poCzasie(r, START + 3_600_000)).toBe(r);
+  expect(wRuchu()).toMatchObject({
+    ruch: 0,
+    doKiedy: START + 180_000,
+    pauza: null,
+    ruszyla: true,
+  });
 });
 
 test('po czasie rusza następny ruch, liczony od teraz także po długiej chwili w tle', () => {
@@ -57,10 +63,30 @@ test('drugie stuknięcie tuż po „Pomiń ruch” nie pomija dwóch ruchów', (
   expect(nastepnyRuch(r, START + 5_300)).toBe(r);
 });
 
-test('„Pomiń” na karcie nie działa od drugiego stuknięcia „Start treningu”', () => {
-  const karta = przedTreningiem(CALE_CIALO_15, START);
-  expect(pominRozgrzewke(karta, START + 300)).toBe(karta);
-  expect(pominRozgrzewke(karta, START + 700)).toBeNull();
+test('drugie stuknięcie „Start treningu” nie rusza ani nie pomija rozgrzewki', () => {
+  const r = przedTreningiem(CALE_CIALO_15, START);
+  expect(przelaczPauzeRuchu(r, START + 300)).toBe(r);
+  expect(pominRozgrzewke(r, START + 300)).toBe(r);
+  expect(pominRozgrzewke(r, START + 700)).toBeNull();
+});
+
+test('zatrzymana rozgrzewka zostaje zatrzymana po pominięciu ruchu i po skoku', () => {
+  expect(nastepnyRuch(nieruszona(), START)).toMatchObject({
+    ruch: 1,
+    doKiedy: null,
+    pauza: 60_000,
+    ruszyla: false,
+  });
+  expect(przejdzDoRuchu(nieruszona(), 4, START)).toMatchObject({ ruch: 4, pauza: 30_000 });
+});
+
+test('skok na pasku zaczyna wybrany ruch od początku, w przód i w tył', () => {
+  const r = przejdzDoRuchu(wRuchu(), 3, START + 5_000);
+  expect(r).toMatchObject({ ruch: 3, doKiedy: START + 65_000, pauza: null });
+  expect(przejdzDoRuchu(r, 0, START + 10_000)).toMatchObject({
+    ruch: 0,
+    doKiedy: START + 190_000,
+  });
 });
 
 test('pauza zatrzymuje ruch, a wznowienie oddaje resztę czasu', () => {

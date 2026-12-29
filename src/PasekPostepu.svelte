@@ -1,22 +1,17 @@
 <script lang="ts">
   type Props = {
-    ile: number;
+    /** Czy kolejne części są już zrobione. */
+    zrobione: readonly boolean[];
     /** Numer trwającej części, od zera. */
     numer: number;
     pulsuje?: boolean;
   };
-  let { ile, numer, pulsuje = false }: Props = $props();
+  let { zrobione, numer, pulsuje = false }: Props = $props();
 </script>
 
 <div class="postep" aria-hidden="true">
-  {#each { length: ile }, i (i)}
-    <div
-      class={{
-        zrobione: i < numer,
-        trwa: i === numer,
-        pulsuje: i === numer && pulsuje,
-      }}
-    ></div>
+  {#each zrobione as zrobiona, i (i)}
+    <div class={{ zrobiona, trwa: i === numer, pulsuje: i === numer && pulsuje }}></div>
   {/each}
 </div>
 
@@ -34,7 +29,7 @@
     background: var(--kolor-pusty);
   }
 
-  .postep .zrobione,
+  .postep .zrobiona,
   .postep .trwa {
     background: var(--kolor-akcent);
   }

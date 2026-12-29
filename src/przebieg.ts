@@ -113,20 +113,27 @@ export function ostatnioWSerii(
   return null;
 }
 
-/** Numer pierwszego ćwiczenia, w którym jest jeszcze coś do zrobienia; -1, gdy takiego nie ma. */
-function pierwszeNiegotowe({
-  trening,
-  wykonane,
-  pominiete,
-}: Pick<WToku, 'trening' | 'wykonane' | 'pominiete'>): number {
-  return trening.cwiczenia.findIndex(
-    (c, i) => !pominiete?.[i] && element(wykonane, i).length < c.serie,
-  );
+type Postep = Pick<WToku, 'trening' | 'wykonane' | 'pominiete'>;
+
+/** Czy ćwiczenie o tym numerze ma już wszystkie serie. */
+export function zrobioneCwiczenie({ trening, wykonane }: Postep, numer: number): boolean {
+  return element(wykonane, numer).length >= element(trening.cwiczenia, numer).serie;
 }
 
-/** Wskazuje pierwszą niezrobioną serię; gdy takiej nie ma, zwraca null. */
+/** Numer najbliższego ćwiczenia, w którym jest jeszcze coś do zrobienia, licząc od podanego do końca,
+    a potem od początku; -1, gdy takiego nie ma. */
+function niegotowe(w: Postep, od = 0): number {
+  const ile = w.trening.cwiczenia.length;
+  for (let k = 0; k < ile; k++) {
+    const i = (od + k) % ile;
+    if (!w.pominiete?.[i] && !zrobioneCwiczenie(w, i)) return i;
+  }
+  return -1;
+}
+
+/** Wskazuje najbliższą niezrobioną serię, zaczynając od trwającego ćwiczenia; gdy takiej nie ma, zwraca null. */
 function nastepnaSeria(p: Przebieg): Przebieg | null {
-  const cwiczenie = pierwszeNiegotowe(p);
+  const cwiczenie = niegotowe(p, p.cwiczenie);
   if (cwiczenie === -1) return null;
   return {
     ...p,
@@ -189,12 +196,22 @@ export function zakonczSerie(p: Przebieg, teraz: number): Przebieg {
   return zapiszSerie(p, ile, teraz);
 }
 
+function zSeria(p: Przebieg, seria: Seria): Przebieg {
+  const wykonane = p.wykonane.map((serie, i) => (i === p.cwiczenie ? [...serie, seria] : serie));
+  return { ...p, wykonane };
+}
+
+/** Co przyjdzie po bieżącej serii (w przerwie: po tej, która zaraz się zacznie); null, gdy to ostatnia. */
+export function poSerii(p: Przebieg): Pick<Przebieg, 'cwiczenie' | 'seria'> | null {
+  const nastepna = nastepnaSeria(zSeria(p, { ile: p.ile, kg: null }));
+  return nastepna && { cwiczenie: nastepna.cwiczenie, seria: nastepna.seria };
+}
+
 function zapiszSerie(p: Przebieg, ile: number, teraz: number): Przebieg {
   const opor = element(p.gumy, p.cwiczenie);
-  const seria: Seria = { ile, kg: element(p.ciezary, p.cwiczenie), ...(opor && { opor }) };
-  const wykonane = p.wykonane.map((serie, i) => (i === p.cwiczenie ? [...serie, seria] : serie));
-  const nastepna = nastepnaSeria({ ...p, wykonane });
-  if (!nastepna) return zakoncz({ ...p, wykonane }, teraz);
+  const po = zSeria(p, { ile, kg: element(p.ciezary, p.cwiczenie), ...(opor && { opor }) });
+  const nastepna = nastepnaSeria(po);
+  if (!nastepna) return zakoncz(po, teraz);
   if (p.trening.przerwa === 0) return poPrzerwie(nastepna, teraz);
   return odliczaj(nastepna, 'przerwa', p.trening.przerwa * 1000, teraz);
 }
@@ -263,8 +280,22 @@ export function pominCwiczenie(p: Przebieg, numer: number, teraz: number): Przeb
   if (p.cwiczenie !== numer || !moznaPominac(p)) return p;
   const bez = bezReszty(p);
   const nastepna = nastepnaSeria(bez);
-  if (!nastepna) return zakoncz(bez, teraz);
-  return p.faza === 'przerwa' ? { ...nastepna, fazaOd: teraz } : poPrzerwie(nastepna, teraz);
+  return nastepna ? zmienCwiczenie(nastepna, teraz) : zakoncz(bez, teraz);
+}
+
+/** Trwająca przerwa biegnie dalej, a poza nią wskazana seria zaczyna się od razu. */
+function zmienCwiczenie(nastepna: Przebieg, teraz: number): Przebieg {
+  return nastepna.faza === 'przerwa' ? { ...nastepna, fazaOd: teraz } : poPrzerwie(nastepna, teraz);
+}
+
+/** Skok do ćwiczenia wybranego na pasku. Niedokończona seria przepada, a pominięte ćwiczenie wraca do planu. */
+export function przejdzDo(przed: Przebieg, numer: number, teraz: number): Przebieg {
+  // Seria, której czas minął tuż przed stuknięciem, jest zrobiona i nie może przepaść.
+  const p = uplynelo(przed, teraz);
+  if (p.faza === 'koniec' || numer === p.cwiczenie || zrobioneCwiczenie(p, numer)) return p;
+  const pominiete = p.pominiete.map((b, i) => b && i !== numer);
+  const nastepna = nastepnaSeria({ ...p, cwiczenie: numer, pominiete });
+  return nastepna ? zmienCwiczenie(nastepna, teraz) : p;
 }
 
 export function zakoncz(p: Przebieg, teraz: number): Przebieg {
@@ -296,7 +327,7 @@ export function doZapisu(p: Przebieg, teraz: number): WToku {
 
 /** Czy trening czeka już tylko na zapisanie: zakończony przez użytkownika albo zrobiony do końca. */
 export function czekaNaZapis(w: WToku): boolean {
-  return w.zakonczony === true || pierwszeNiegotowe(w) === -1;
+  return w.zakonczony === true || niegotowe(w) === -1;
 }
 
 export function wznow(w: WToku, teraz: number, sesje: readonly Sesja[] = []): Przebieg {

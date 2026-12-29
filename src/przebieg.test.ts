@@ -6,6 +6,8 @@ import {
   moznaPominac,
   ostatnioWSerii,
   polowaMiedzy,
+  poSerii,
+  przejdzDo,
   wznow,
   zmienCiezar,
   zmienGume,
@@ -548,6 +550,94 @@ test('trening z pominiętym ćwiczeniem i zrobioną resztą czeka na zapisanie',
   const zapis = doZapisu(zakonczSerie(most, poSekundach(60)), poSekundach(70));
   delete zapis.zakonczony;
   expect(czekaNaZapis(zapis)).toBe(true);
+});
+
+/** Trzy ćwiczenia: przysiad (2 serie), most (1 seria) i deska na czas (1 seria). */
+const TRZY: Trening = {
+  ...PROBNY,
+  cwiczenia: [
+    ...PROBNY.cwiczenia,
+    {
+      id: 'zwykla',
+      nazwa: 'Zwykła',
+      wskazowka: '',
+      rodzaj: 'czas',
+      serie: 1,
+      ile: 20,
+      hantle: 0,
+    },
+  ],
+};
+
+test('skok w trakcie serii nie zapisuje jej i od razu zaczyna wybrane ćwiczenie', () => {
+  const p = zmienPowtorzenia(rozpocznij(TRZY, [], START), 3);
+  const most = przejdzDo(p, 1, poSekundach(10));
+  expect(most).toMatchObject({ faza: 'seria', cwiczenie: 1, seria: 0, ile: 12 });
+  expect(most.wykonane).toEqual([[], [], []]);
+  expect(przejdzDo(p, 2, poSekundach(10))).toMatchObject({
+    faza: 'przygotowanie',
+    cwiczenie: 2,
+    doKiedy: poSekundach(15),
+  });
+});
+
+test('skok w przerwie nie skraca jej ani nie wydłuża, także zatrzymanej', () => {
+  const przerwa = zakonczSerie(rozpocznij(TRZY, [], START), poSekundach(20));
+  expect(przejdzDo(przerwa, 2, poSekundach(25))).toMatchObject({
+    faza: 'przerwa',
+    cwiczenie: 2,
+    doKiedy: poSekundach(50),
+  });
+  expect(przejdzDo(przelaczPauze(przerwa, poSekundach(30)), 1, poSekundach(90))).toMatchObject({
+    faza: 'przerwa',
+    cwiczenie: 1,
+    doKiedy: null,
+    pauza: 20_000,
+  });
+});
+
+test('po skoku idą dalsze ćwiczenia, a ominięte serie wracają na końcu', () => {
+  let p = zakonczSerie(rozpocznij(TRZY, [], START), poSekundach(20));
+  p = pomin(przejdzDo(p, 1, poSekundach(25)), poSekundach(30));
+  expect(poSerii(p)).toEqual({ cwiczenie: 2, seria: 0 });
+  p = zakonczSerie(p, poSekundach(60));
+  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 2, seria: 0 });
+  expect(poSerii(p)).toEqual({ cwiczenie: 0, seria: 1 });
+  p = pomin(pomin(p, poSekundach(70)), poSekundach(75));
+  p = uplynelo(p, poSekundach(200));
+  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 0, seria: 1, ile: 10 });
+  expect(poSerii(p)).toBeNull();
+  p = zakonczSerie(pomin(p, poSekundach(210)), poSekundach(230));
+  expect(p.faza).toBe('koniec');
+  expect(p.wykonane.map((s) => s.length)).toEqual([2, 1, 1]);
+});
+
+test('skok do trwającego albo zrobionego ćwiczenia nic nie zmienia', () => {
+  const p = calyPrzebiegDoMostu();
+  expect(przejdzDo(p, 1, poSekundach(60))).toBe(p);
+  expect(przejdzDo(p, 0, poSekundach(60))).toBe(p);
+  const koniec = zakoncz(p, poSekundach(100));
+  expect(przejdzDo(koniec, 0, poSekundach(110))).toBe(koniec);
+});
+
+test('skok tuż po końcu serii na czas zapisuje ją, zanim przejdzie dalej', () => {
+  const deska = pomin(przejdzDo(rozpocznij(TRZY, [], START), 2, poSekundach(1)), poSekundach(5));
+  const po = przejdzDo(deska, 1, poSekundach(25.1));
+  expect(po).toMatchObject({ faza: 'przerwa', cwiczenie: 1 });
+  expect(po.wykonane).toEqual([[], [], [{ ile: 20, kg: null }]]);
+});
+
+test('skok do pominiętego ćwiczenia je przywraca', () => {
+  const p = pominCwiczenie(poJednejSerii(), 0, poSekundach(25));
+  const po = przejdzDo(p, 0, poSekundach(35));
+  expect(po).toMatchObject({ cwiczenie: 0, seria: 1, pominiete: [false, false] });
+  expect(doZapisu(po, poSekundach(40))).not.toHaveProperty('pominiete');
+});
+
+test('po zamknięciu aplikacji trening wraca do pierwszego niedokończonego ćwiczenia', () => {
+  const p = przejdzDo(poJednejSerii(), 1, poSekundach(25));
+  const po = poZamknieciu(p, poSekundach(30), poSekundach(4000));
+  expect(po).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1 });
 });
 
 test('trening bez pominięć zapisuje się jak dawniej, a dawny zapis dalej się wczytuje', () => {

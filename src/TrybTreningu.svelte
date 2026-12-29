@@ -12,7 +12,9 @@
     ostatnioWSerii,
     polowaMiedzy,
     pomin,
+    poSerii,
     PRZYGOTOWANIE,
+    przejdzDo,
     przelaczPauze,
     trwanie,
     uplynelo,
@@ -21,6 +23,7 @@
     zmienGume,
     zmienPowtorzenia,
     zostalo,
+    zrobioneCwiczenie,
     type Przebieg,
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
@@ -97,12 +100,19 @@
     return ile === null ? null : `ostatnio ${dawka({ ...cwiczenie, ile })}`;
   });
   const potem = $derived.by(() => {
-    if (p.seria + 1 < cwiczenie.serie) {
-      return { ...cwiczenie, opis: `seria ${p.seria + 2} z ${cwiczenie.serie}` };
-    }
-    const nowe = cwiczenia[p.cwiczenie + 1];
-    return nowe ? { ...nowe, opis: `${nowe.serie} × ${dawka(nowe)}` } : null;
+    const nastepna = poSerii(p);
+    if (!nastepna) return null;
+    const { seria } = nastepna;
+    const c = element(cwiczenia, nastepna.cwiczenie);
+    const opis = seria > 0 ? `seria ${seria + 1} z ${c.serie}` : `${c.serie} × ${dawka(c)}`;
+    return { ...c, opis };
   });
+  const czesci = $derived(
+    cwiczenia.map((c, i) => {
+      const zrobiona = zrobioneCwiczenie(p, i);
+      return { nazwa: c.nazwa, zrobiona, zamknieta: zrobiona };
+    }),
+  );
 
   function srodkowy() {
     odswiezZegar();
@@ -118,8 +128,12 @@
 <NaglowekTreningu
   gdzie="Ćwiczenie {p.cwiczenie + 1} z {cwiczenia.length}"
   nazwa={p.trening.nazwa}
-  ile={cwiczenia.length}
+  {czesci}
   numer={p.cwiczenie}
+  onprzejdz={(numer) => {
+    teraz = Date.now();
+    onzmiana(przejdzDo(p, numer, teraz));
+  }}
   wyjscie="Zakończ trening"
   {dzwiek}
   {ondzwiek}
@@ -175,7 +189,11 @@
     {#if dopisek !== null}<span class="ostatnio przygaszony">· {dopisek}</span>{/if}
   </div>
   <div class="serie">
-    <PasekPostepu ile={cwiczenie.serie} numer={p.seria} pulsuje={p.faza !== 'seria'} />
+    <PasekPostepu
+      zrobione={Array.from({ length: cwiczenie.serie }, (_, i) => i < p.seria)}
+      numer={p.seria}
+      pulsuje={p.faza !== 'seria'}
+    />
   </div>
 </div>
 
@@ -211,9 +229,13 @@
   etykieta={odliczanie ? `${pauza ? 'Wznów' : 'Zatrzymaj'} ${okno.nazwa}` : undefined}
   napis={odliczanie ? undefined : 'Zrobione'}
   onclick={srodkowy}
-  dalej={odliczanie
-    ? [{ napis: `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}`, onclick: dalej }]
-    : []}
+  prawy={odliczanie
+    ? {
+        ikona: 'nastepny',
+        napis: `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}`,
+        onclick: dalej,
+      }
+    : undefined}
 />
 
 {#if potem}

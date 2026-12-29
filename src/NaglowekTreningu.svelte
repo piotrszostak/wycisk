@@ -1,14 +1,11 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import type { ComponentProps, Snippet } from 'svelte';
   import Ikona from './Ikona.svelte';
-  import PasekPostepu from './PasekPostepu.svelte';
+  import PasekCwiczen from './PasekCwiczen.svelte';
 
-  type Props = {
+  type Props = ComponentProps<typeof PasekCwiczen> & {
     gdzie: string;
     nazwa: string;
-    ile: number;
-    /** Numer trwającej części, od zera. */
-    numer: number;
     /** Nazwa przycisku X dla czytnika ekranu. */
     wyjscie: string;
     dzwiek: boolean;
@@ -17,7 +14,18 @@
     /** Dodatek po prawej stronie. */
     children?: Snippet;
   };
-  let { gdzie, nazwa, ile, numer, wyjscie, dzwiek, ondzwiek, onwyjdz, children }: Props = $props();
+  let {
+    gdzie,
+    nazwa,
+    czesci,
+    numer,
+    onprzejdz,
+    wyjscie,
+    dzwiek,
+    ondzwiek,
+    onwyjdz,
+    children,
+  }: Props = $props();
 </script>
 
 <header>
@@ -39,7 +47,7 @@
   {@render children?.()}
 </header>
 
-<PasekPostepu {ile} {numer} />
+<PasekCwiczen {czesci} {numer} {onprzejdz} />
 
 <style>
   header {

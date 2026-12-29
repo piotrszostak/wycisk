@@ -1,7 +1,6 @@
 <script lang="ts">
   import Biblioteka from './Biblioteka.svelte';
   import Historia from './Historia.svelte';
-  import KartaRozgrzewki from './KartaRozgrzewki.svelte';
   import Kreator from './Kreator.svelte';
   import { nazwaKopii, trescKopii, zKopii } from './kopia';
   import {
@@ -33,12 +32,7 @@
     type Przebieg,
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
-  import {
-    pominRozgrzewke,
-    przedTreningiem,
-    zacznijRozgrzewke,
-    type Rozgrzewka,
-  } from './rozgrzewka';
+  import { przedTreningiem, type Rozgrzewka } from './rozgrzewka';
   import RuchRozgrzewki from './RuchRozgrzewki.svelte';
   import {
     naStopniach,
@@ -118,7 +112,7 @@
   });
   // Trwający trening wygrywa z adresem, żeby przycisk „wstecz” w telefonie go nie zgubił.
   const ekran = $derived.by(() => {
-    if (rozgrzewka) return rozgrzewka.ruch === null ? 'karta-rozgrzewki' : 'rozgrzewka';
+    if (rozgrzewka) return 'rozgrzewka';
     if (przebieg) return przebieg.faza === 'koniec' ? 'podsumowanie' : 'trening';
     if (szkic && adres === WYBOR) return 'wybor';
     if (szkic && adres === KREATOR) return 'kreator';
@@ -144,7 +138,7 @@
     doWczytania = null;
     bladKopii = null;
     if (location.hash !== '#trening') {
-      if (rozgrzewka?.ruch === null) rozgrzewka = null;
+      if (rozgrzewka && !rozgrzewka.ruszyla) rozgrzewka = null;
       if (przebieg || rozgrzewka) {
         location.hash = 'trening';
         zapytaj();
@@ -481,21 +475,16 @@
       }}
       onwroc={() => history.back()}
     />
-  {:else if rozgrzewka && rozgrzewka.ruch === null}
-    {const karta = $derived(rozgrzewka)}
-    <KartaRozgrzewki
-      onzacznij={() => zmianaRozgrzewki(karta && zacznijRozgrzewke(karta, Date.now()))}
-      onpomin={() => zmianaRozgrzewki(karta && pominRozgrzewke(karta, Date.now()))}
-      onwyjdz={wyjdzZRozgrzewki}
-    />
-  {:else if rozgrzewka && rozgrzewka.ruch !== null}
+  {:else if rozgrzewka}
     <RuchRozgrzewki
       {rozgrzewka}
-      numer={rozgrzewka.ruch}
       dzwiek={zapis.dzwiek}
       onzmiana={zmianaRozgrzewki}
       ondzwiek={przelaczDzwiek}
-      onwyjdz={() => (pytanie = true)}
+      onwyjdz={() => {
+        if (rozgrzewka?.ruszyla) pytanie = true;
+        else wyjdzZRozgrzewki();
+      }}
     />
   {:else if przebieg && ekran === 'trening'}
     <TrybTreningu

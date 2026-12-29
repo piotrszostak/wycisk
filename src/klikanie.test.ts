@@ -118,7 +118,7 @@ async function wstecz() {
   await odswiez();
 }
 
-async function doKartyRozgrzewki(zapis?: Partial<Zapis>) {
+async function doRozgrzewki(zapis?: Partial<Zapis>) {
   await otworz('#szczegoly/probny', zapis);
   await kliknij('Start treningu');
   // Pierwsze 0,6 s po zmianie ekranu aplikacja bierze stuknięcie za pomyłkę.
@@ -126,8 +126,8 @@ async function doKartyRozgrzewki(zapis?: Partial<Zapis>) {
 }
 
 async function doTreningu(zapis?: Partial<Zapis>) {
-  await doKartyRozgrzewki(zapis);
-  await kliknij('Pomiń');
+  await doRozgrzewki(zapis);
+  await kliknij('Pomiń rozgrzewkę');
 }
 
 /** Przygotowanie (5 s) i seria, z zapasem na odświeżanie zegara. Bez wcześniejszego wyniku to
@@ -313,9 +313,12 @@ test('sesję z Historii da się otworzyć, zostawić i usunąć', async () => {
   expect(naTelefonie().sesje.map((s) => s.nazwa)).toEqual(['Starsza']);
 });
 
-test('karta rozgrzewki prowadzi przez wszystkie ruchy do pierwszej serii', async () => {
-  await doKartyRozgrzewki();
-  await kliknij('Zacznij rozgrzewkę');
+test('rozgrzewka czeka na pauzie, a po ▶ prowadzi przez wszystkie ruchy do pierwszej serii', async () => {
+  await doRozgrzewki();
+  await mija(200);
+  expect(document.querySelector('[role=status]')?.textContent).toBe('Zatrzymane. Marsz w miejscu');
+  expect(document.querySelector('[role=timer]')?.textContent).toBe('3:00');
+  await kliknij('Wznów ruch');
   for (const [i, ruch] of RUCHY.entries()) {
     expect(document.querySelector('[role=status]')?.textContent).toBe(ruch.nazwa);
     expect(naEkranie()).toContain(`Ruch ${i + 1} z ${RUCHY.length}`);
@@ -331,18 +334,45 @@ test('karta rozgrzewki prowadzi przez wszystkie ruchy do pierwszej serii', async
   expect(naEkranie()).toContain('Seria 1 z 2');
 });
 
-test('„wstecz” na karcie rozgrzewki od razu wraca do Szczegółów', async () => {
-  await doKartyRozgrzewki();
-  expect(naEkranie()).toContain('Zacznij rozgrzewkę');
+test('zanim rozgrzewka ruszy, „wstecz” i X od razu wracają do Szczegółów', async () => {
+  await doRozgrzewki();
   await wstecz();
+  expect(okno()).toBeNull();
+  expect(location.hash).toBe('#szczegoly/probny');
+  await kliknij('Start treningu');
+  await kliknij('Przerwij rozgrzewkę');
   expect(okno()).toBeNull();
   expect(location.hash).toBe('#szczegoly/probny');
   expect(naEkranie()).toContain('Start treningu');
 });
 
+test('kreski na górze przenoszą między ruchami rozgrzewki, też wstecz', async () => {
+  await doRozgrzewki();
+  await kliknij('Przejdź do: Krążenia barków');
+  expect(naEkranie()).toContain('Ruch 4 z 5');
+  await kliknij('Przejdź do: Pięty w przód');
+  expect(naEkranie()).toContain('Ruch 2 z 5');
+  expect(document.querySelector('[role=status]')?.textContent).toBe('Zatrzymane. Pięty w przód');
+});
+
+test('kreski na górze przenoszą między ćwiczeniami, a ominięte wraca na końcu', async () => {
+  await doTreningu({ treningi: [Z_MOSTEM] });
+  await calaSeria();
+  await kliknij('Przejdź do: Most');
+  expect(naEkranie()).toContain('Ćwiczenie 2 z 2');
+  expect(naEkranie()).toContain('Następna: seria 1 z 1');
+  expect(naEkranie()).toContain('Deska na kolanach · seria 2 z 2');
+  await mija(30.2);
+  await kliknij('Zrobione');
+  expect(naEkranie()).toContain('Ćwiczenie 1 z 2');
+  expect(naEkranie()).toContain('Następna: seria 2 z 2');
+  const most = przyciski().find((p) => nazwa(p) === 'Przejdź do: Most');
+  expect(most?.disabled).toBe(true);
+});
+
 test('„wstecz” w trakcie ruchu pyta, a „Wyjdź” wraca do Szczegółów', async () => {
-  await doKartyRozgrzewki();
-  await kliknij('Zacznij rozgrzewkę');
+  await doRozgrzewki();
+  await kliknij('Wznów ruch');
   await wstecz();
   expect(tytulOkna()).toBe('Przerwać rozgrzewkę?');
   expect(location.hash).toBe('#trening');
@@ -455,7 +485,7 @@ test('„Jeszcze nie” chowa kartę, a trening rusza na starym stopniu i go zap
   expect(naEkranie()).not.toContain('Gotowe na więcej?');
   await kliknij('Start treningu');
   await mija(1);
-  await kliknij('Pomiń');
+  await kliknij('Pomiń rozgrzewkę');
   await mija(1);
   expect(naEkranie()).toContain('Pompki przy blacie');
   expect(naEkranie()).toContain('z 12 powtórzeń');
@@ -481,7 +511,7 @@ test('trening z hantlami rusza od 2 kg, a okno ciężaru ma tylko przyciski 2 i 
   expect(naEkranie()).toContain('stopień 1 z 3 · 2 × 2 kg');
   await kliknij('Start treningu');
   await mija(1);
-  await kliknij('Pomiń');
+  await kliknij('Pomiń rozgrzewkę');
   await mija(1);
   expect(naEkranie()).toContain('8 albo więcej');
   expect(naEkranie()).toContain('· zostaw 2–3 w zapasie');
@@ -829,7 +859,7 @@ test('napis o przerwie znika po pierwszym zapisanym treningu', async () => {
   expect(naEkranie()).toContain(PO_PRZERWIE);
   await kliknij('Start treningu');
   await mija(1);
-  await kliknij('Pomiń');
+  await kliknij('Pomiń rozgrzewkę');
   await calaSeria();
   await kliknij('Zakończ trening');
   await kliknij('Zakończ i zapisz');
@@ -949,7 +979,7 @@ test('pierwszy raz na stopniu: seria na czas idzie do 45 s i kończy ją „Zako
   expect(naEkranie()).toContain('2×20 s');
   await kliknij('Start treningu');
   await mija(1);
-  await kliknij('Pomiń');
+  await kliknij('Pomiń rozgrzewkę');
   expect(naEkranie()).toContain('· zostaw 5 s w zapasie');
   await mija(5.2);
   await mija(30);
@@ -973,7 +1003,7 @@ test('pierwszy raz na stopniu: seria na czas idzie do 45 s i kończy ją „Zako
   expect(naEkranie()).not.toContain(NOWY_STOPIEN);
   await kliknij('Start treningu');
   await mija(1);
-  await kliknij('Pomiń');
+  await kliknij('Pomiń rozgrzewkę');
   expect(naEkranie()).not.toContain('w zapasie');
   // Najsłabsza seria to 30 s, więc cel 35 s: tyle odlicza ten trening.
   await mija(5.2);
