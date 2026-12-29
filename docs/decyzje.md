@@ -328,3 +328,15 @@ Stopnie i zakresy według tabeli z planu; tu to, co doszło przy budowie. Wszyst
 - **Na jednej nodze:** most zmienia nogę przy każdym uniesieniu, wspięcia w połowie serii.
 - **Dwa ludziki ponad tabelę:** wspięcia przy ścianie i unoszenie tułowia z pomocą dłoni. Powód: stary rysunek trzymał ręce inaczej, niż każe wskazówka. Wersje płytsze i wolniejsze mają rysunek zwykłej.
 - **Komentarze „Trudniej” deski i krzesełka** nie każą już dodawać sekund, bo robi to aplikacja.
+
+## 2026-12-29 – Ścieżka, krok 3: hantle i gumy
+
+Stopnie, zakresy i ciężary według wcześniejszych wpisów; tu to, co doszło przy budowie. Wszystko to założenia agenta.
+
+- **Ciężar i guma są zawsze ze stopnia**, a nie z ostatniego razu. Powód: „start od 2 kg i lekkiej gumy”, a o zmianę aplikacja pyta kartą. Własne ćwiczenia biorą je z ostatniego razu; dawny ciężar, którego nie da się złożyć (np. 5 kg), zamienia się na 2 kg.
+- **Przy dwóch hantlach przyciski 2 i 6 kg, przy jednym 2, 6 i 10 kg.** Powód: na dwa hantle po 10 kg brakuje talerzy.
+- **Serie z innym ciężarem albo gumą nie liczą się też do celu**, nie tylko do pytania. Powód: 20 powtórzeń z 2 kg nic nie mówi o 6 kg. „Ostatnio” pokazuje je dalej.
+- **Trzeci stopień z dwoma hantlami:** 3 s w dół, w wykrokach 2 s na dole, w unoszeniu bokiem 2 s na górze, jak radziły komentarze „Trudniej”.
+- **Lista ćwiczeń pokazuje sprzęt przy stopniu** („stopień 1 z 3 · 2 × 2 kg”), a karta z pytaniem ciężar obok nazwy. Powód: wiadomo, co przygotować, a nazwa przy zmianie samego ciężaru się nie zmienia.
+- **„Trudniej” nie każe już brać większego ciężaru ani mocniejszej gumy**, bo robi to aplikacja.
+- **Zapis danych bez nowych pól:** ciężar i guma stopnia wynikają z jego numeru.

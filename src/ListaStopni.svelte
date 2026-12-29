@@ -1,6 +1,6 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
-  import type { Sciezka } from './sciezki';
+  import { goraZakresu, type Sciezka } from './sciezki';
   import { dawka } from './teksty';
   import type { Cwiczenie } from './treningi';
 
@@ -14,7 +14,7 @@
 
 <h3 class="nadtytul">Twoja ścieżka</h3>
 <ol>
-  {#each sciezka.stopnie as s, i (s.id)}
+  {#each sciezka.stopnie as s, i (s.skrot)}
     {const numer = $derived(i + 1)}
     <li
       class={{ przygaszony: numer !== stopien, obecny: numer === stopien }}
@@ -36,7 +36,7 @@
 </ol>
 <p class="przygaszony">
   {#if stopien < sciezka.stopnie.length}
-    Dalej: dwa razy z rzędu {c.serie}×{dawka({ ...c, ile: sciezka.do })}
+    Dalej: dwa razy z rzędu {c.serie}×{dawka({ ...c, ile: goraZakresu(sciezka, stopien) })}
   {:else}
     To ostatni stopień.
   {/if}

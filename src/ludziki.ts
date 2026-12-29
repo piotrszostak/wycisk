@@ -960,6 +960,12 @@ const JAK_ZWYKLE: Record<string, keyof typeof RYSUNKI> = {
   'brzuszki-plytkie': 'brzuszki',
   'unoszenie-prostych-nog': 'unoszenie-nog',
   'wspinaczka-szybka': 'wspinaczka',
+  'przysiad-z-hantlami-wolny': 'przysiad-z-hantlami',
+  'wykroki-w-tyl-z-hantlami-wolne': 'wykroki-w-tyl-z-hantlami',
+  'martwy-ciag-z-hantlami-wolny': 'martwy-ciag-z-hantlami',
+  'wyciskanie-nad-glowe-wolne': 'wyciskanie-nad-glowe',
+  'wyciskanie-na-podlodze-wolne': 'wyciskanie-na-podlodze',
+  'unoszenie-hantli-bokiem-wolne': 'unoszenie-hantli-bokiem',
 };
 
 export const LUDZIKI: Readonly<Record<string, Ludzik>> = {

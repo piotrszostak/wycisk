@@ -1,14 +1,16 @@
 import { expect, test } from 'vitest';
-import { naStopniach, odpowiedz, pytanieOStopien, SCIEZKI, wyglad } from './sciezki';
+import { naStopniach, obciazenie, odpowiedz, pytanieOStopien, SCIEZKI, wyglad } from './sciezki';
 import {
   CALE_CIALO_15,
+  CALE_CIALO_Z_HANTLAMI,
   CORE_20,
   GORA_PUSH,
   PLECY_Z_GUMA,
   TRENINGI,
+  type Opor,
   type Trening,
 } from './treningi';
-import { PUSTY_ZAPIS, type Sesja, type Zapis } from './zapis';
+import { PUSTY_ZAPIS, type Seria, type Sesja, type Zapis } from './zapis';
 
 const POMPKI = 'pompki-na-kolanach';
 
@@ -63,9 +65,11 @@ test('zwykłe pompki i pompki na kolanach idą tą samą ścieżką', () => {
 });
 
 test('ćwiczenia bez ścieżki zostają bez zmian', () => {
-  const zGuma = { ...PLECY_Z_GUMA, cwiczenia: PLECY_Z_GUMA.cwiczenia.filter((c) => c.guma) };
-  expect(zGuma.cwiczenia).toHaveLength(4);
-  expect(naStopniach(zGuma, PUSTY_ZAPIS)).toEqual(zGuma);
+  const wlasne: Trening = {
+    ...PLECY_Z_GUMA,
+    cwiczenia: PLECY_Z_GUMA.cwiczenia.map((c, i) => ({ ...c, id: `wlasne-${i}` })),
+  };
+  expect(naStopniach(wlasne, PUSTY_ZAPIS)).toEqual(wlasne);
 });
 
 test('każde ćwiczenie bez sprzętu zaczyna ścieżkę, a pierwszy stopień nie jest dzisiejszą wersją', () => {
@@ -82,10 +86,127 @@ test('każde ćwiczenie bez sprzętu zaczyna ścieżkę, a pierwszy stopień nie
   }
 });
 
-test('nazwy stopni mieszczą się w Trybie treningu, a id się nie powtarzają', () => {
-  const stopnie = [...new Set(Object.values(SCIEZKI))].flatMap((s) => s?.stopnie ?? []);
-  for (const s of stopnie) expect(s.nazwa.length, s.nazwa).toBeLessThanOrEqual(23);
-  expect(new Set(stopnie.map((s) => s.id)).size).toBe(stopnie.length);
+test('nazwy stopni mieszczą się w Trybie treningu, a to samo id to zawsze ta sama wersja', () => {
+  const sciezki = [...new Set(Object.values(SCIEZKI))].map((s) => s?.stopnie ?? []);
+  const stopnie = sciezki.flat();
+  // Ma 24 znaki, ale wąskie: zmierzona w podglądzie 360×640 stoi w jednym wierszu.
+  const zmierzone = 'Wykroki w tył z hantlami';
+  for (const { nazwa } of stopnie.filter((s) => s.nazwa !== zmierzone))
+    expect(nazwa.length, nazwa).toBeLessThanOrEqual(23);
+  // Stopnie różniące się tylko ciężarem albo gumą mają wspólne id, ale nigdy między ścieżkami.
+  const wersje = sciezki.flatMap((s) => [
+    ...new Set(s.map(({ id, nazwa, wskazowka }) => `${id}|${nazwa}|${wskazowka}`)),
+  ]);
+  expect(new Set(wersje.map((w) => w.split('|')[0])).size).toBe(wersje.length);
+  for (const s of sciezki) expect(new Set(s.map((k) => k.skrot)).size).toBe(s.length);
+});
+
+type Obciazenie = { kg?: number; opor?: string };
+const DWA_HANTLE: Obciazenie[] = [{ kg: 2 }, { kg: 6 }, { kg: 6 }];
+const JEDEN_HANTEL: Obciazenie[] = [{ kg: 2 }, { kg: 6 }, { kg: 10 }];
+const GUMA: Obciazenie[] = [{ opor: 'lekka' }, { opor: 'srednia' }, { opor: 'mocna' }];
+
+test('każde ćwiczenie z hantlami i gumą ma trzy stopnie, od 2 kg albo lekkiej gumy', () => {
+  const zeSprzetem = TRENINGI.flatMap((t) => t.cwiczenia).filter((c) => c.hantle || c.guma);
+  expect(new Set(zeSprzetem.map((c) => c.id)).size).toBe(12);
+  for (const c of zeSprzetem) {
+    const oczekiwane = c.guma ? GUMA : c.hantle === 2 ? DWA_HANTLE : JEDEN_HANTEL;
+    const stopnie = [1, 2, 3].map((stopien) => obciazenie({ id: c.id, stopien }));
+    expect(stopnie, c.nazwa).toEqual(oczekiwane);
+    expect(SCIEZKI[c.id]?.stopnie[0]).toMatchObject({ id: c.id, nazwa: c.nazwa });
+    expect(SCIEZKI[c.id]?.stopnie[0]?.wskazowka).toBe(c.wskazowka);
+  }
+});
+
+test('bez stopnia ćwiczenie nie narzuca ciężaru ani gumy', () => {
+  expect(obciazenie({ id: 'przysiad-z-hantlami' })).toEqual({});
+  expect(obciazenie({ id: 'pompki', stopien: 1 })).toEqual({});
+  expect(obciazenie({ id: 'wlasne-1' })).toEqual({});
+});
+
+/** Trening z jednym ćwiczeniem ze sprzętem i jego wynik: powtórzenia z ciężarem albo gumą. */
+const Z_HANTLAMI: Trening = {
+  ...CALE_CIALO_Z_HANTLAMI,
+  cwiczenia: CALE_CIALO_Z_HANTLAMI.cwiczenia.filter((c) => c.id === 'przysiad-z-hantlami'),
+};
+const Z_GUMA: Trening = {
+  ...PLECY_Z_GUMA,
+  cwiczenia: PLECY_Z_GUMA.cwiczenia.filter((c) => c.id === 'wioslowanie-guma'),
+};
+
+function wynik(t: Trening, dzien: number, serie: Seria[], stopien = 1): Sesja {
+  const [c] = t.cwiczenia;
+  return {
+    ...sesja(dzien, [], stopien, t.id),
+    cwiczenia: [
+      {
+        cwiczenieId: c!.id,
+        nazwa: c!.nazwa,
+        rodzaj: 'powtorzenia',
+        hantle: c!.hantle,
+        stopien,
+        plan: { serie: 3, ile: 8 },
+        serie,
+      },
+    ],
+  };
+}
+const zKg = (kg: number, ...ile: number[]) => ile.map((i) => ({ ile: i, kg }));
+const naStopniu = (t: Trening, sesje: Sesja[], stopien: number): Zapis => ({
+  ...PUSTY_ZAPIS,
+  sesje,
+  stopnie: [{ treningId: t.id, cwiczenieId: t.cwiczenia[0]!.id, stopien }],
+});
+const cel = (t: Trening, z: Zapis) => naStopniach(t, z).cwiczenia[0]?.ile;
+
+test('z hantlami 2 kg cel rośnie do 20, a z 6 kg do 12', () => {
+  expect(cel(Z_HANTLAMI, zapis([]))).toBe(8);
+  expect(cel(Z_HANTLAMI, zapis([wynik(Z_HANTLAMI, 5, zKg(2, 15, 14, 14))]))).toBe(15);
+  expect(cel(Z_HANTLAMI, zapis([wynik(Z_HANTLAMI, 5, zKg(2, 25, 25, 25))]))).toBe(20);
+  const szesc = [wynik(Z_HANTLAMI, 5, zKg(6, 15, 14, 14), 2)];
+  expect(cel(Z_HANTLAMI, naStopniu(Z_HANTLAMI, szesc, 2))).toBe(12);
+});
+
+test('po dwóch treningach 3×20 z 2 kg pytanie o 6 kg, od 8 powtórzeń', () => {
+  const pelne = (kg: number, ile: number) =>
+    [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(kg, ile, ile, ile)));
+  expect(pytanieOStopien(Z_HANTLAMI, zapis(pelne(2, 12)))).toBeNull();
+  expect(pytanieOStopien(Z_HANTLAMI, zapis(pelne(2, 20)))).toMatchObject({
+    obecne: { nazwa: 'Przysiad z hantlami', stopien: 1 },
+    nowe: { nazwa: 'Przysiad z hantlami', ile: 8, stopien: 2 },
+    gora: 20,
+  });
+});
+
+test('pytanie o trzeci stopień przychodzi już po 3×12 z 6 kg', () => {
+  const sesje = [5, 3].map((d) => wynik(Z_HANTLAMI, d, zKg(6, 12, 12, 12), 2));
+  expect(pytanieOStopien(Z_HANTLAMI, naStopniu(Z_HANTLAMI, sesje, 2))).toMatchObject({
+    nowe: { nazwa: 'Wolny przysiad, hantle', ile: 8, stopien: 3 },
+    gora: 12,
+  });
+});
+
+test('serie z innym ciężarem niż na stopniu nie liczą się do celu ani do pytania', () => {
+  const mieszane = [...zKg(2, 20, 20), ...zKg(6, 20)];
+  const sesje = [
+    wynik(Z_HANTLAMI, 7, mieszane),
+    wynik(Z_HANTLAMI, 6, zKg(6, 20, 20, 20)),
+    wynik(Z_HANTLAMI, 5, zKg(2, 10, 10, 10)),
+  ];
+  expect(cel(Z_HANTLAMI, zapis(sesje))).toBe(11);
+  expect(pytanieOStopien(Z_HANTLAMI, zapis(sesje))).toBeNull();
+});
+
+test('guma: do 12 powtórzeń, a serie z inną gumą się nie liczą', () => {
+  const zGuma = (opor: Opor, ile: number): Seria[] =>
+    [1, 2, 3].map(() => ({ ile, kg: null, opor }));
+  const dwa = (opor: Opor) => [5, 3].map((d) => wynik(Z_GUMA, d, zGuma(opor, 12)));
+  expect(cel(Z_GUMA, zapis([wynik(Z_GUMA, 5, zGuma('lekka', 9))]))).toBe(10);
+  expect(pytanieOStopien(Z_GUMA, zapis(dwa('mocna')))).toBeNull();
+  expect(pytanieOStopien(Z_GUMA, zapis(dwa('lekka')))).toMatchObject({
+    nowe: { nazwa: 'Wiosłowanie gumą', ile: 8, stopien: 2 },
+    gora: 12,
+  });
 });
 
 /** Wynik deski w Core 20. */

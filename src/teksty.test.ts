@@ -10,6 +10,7 @@ import {
   minutySesji,
   SERIE,
   sprzetCwiczenia,
+  sprzetStopnia,
   wynikSerii,
 } from './teksty';
 import {
@@ -117,6 +118,14 @@ test('ciężar: jeden albo dwa hantle, także zmieniony w trakcie', () => {
   expect(ciezar(2, [5])).toBe('2 × 5 kg');
   expect(ciezar(1, [6, 6])).toBe('6 kg');
   expect(ciezar(2, [8, 7, 8])).toBe('2 × 7–8 kg');
+});
+
+test('sprzęt stopnia: ciężar z liczbą hantli albo guma', () => {
+  expect(sprzetStopnia({ id: 'przysiad-z-hantlami', hantle: 2, stopien: 1 })).toBe('2 × 2 kg');
+  expect(sprzetStopnia({ id: 'wyprost-ramion-w-gore', hantle: 1, stopien: 3 })).toBe('10 kg');
+  expect(sprzetStopnia({ id: 'wioslowanie-guma', hantle: 0, stopien: 2 })).toBe('średnia guma');
+  expect(sprzetStopnia({ id: 'pompki', hantle: 0, stopien: 1 })).toBeNull();
+  expect(sprzetStopnia({ id: 'przysiad-z-hantlami', hantle: 2 })).toBeNull();
 });
 
 test('wynik serii na powtórzenia i na czas', () => {

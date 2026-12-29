@@ -3,7 +3,16 @@
   import KartaStopnia from './KartaStopnia.svelte';
   import OknoCwiczenia from './OknoCwiczenia.svelte';
   import { SCIEZKI, wyglad, type PytanieOStopien } from './sciezki';
-  import { CWICZENIA, dawka, liczbaSlowo, MINUTY, odmien, SERIE, sprzetCwiczenia } from './teksty';
+  import {
+    CWICZENIA,
+    dawka,
+    liczbaSlowo,
+    MINUTY,
+    odmien,
+    SERIE,
+    sprzetCwiczenia,
+    sprzetStopnia,
+  } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Cwiczenie, type Trening } from './treningi';
   import WierszCwiczenia from './WierszCwiczenia.svelte';
 
@@ -23,7 +32,9 @@
   const minuty = $derived(szacowaneMinuty(trening));
   const podpis = (c: Cwiczenie) =>
     c.stopien
-      ? `stopień ${c.stopien} z ${SCIEZKI[c.id]?.stopnie.length}`
+      ? [`stopień ${c.stopien} z ${SCIEZKI[c.id]?.stopnie.length}`, sprzetStopnia(c)]
+          .filter(Boolean)
+          .join(' · ')
       : `${liczbaSlowo(c.serie, SERIE)} · ${sprzetCwiczenia(c)}`;
   const kafelki = $derived([
     { liczba: minuty, podpis: odmien(minuty, MINUTY) },

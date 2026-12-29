@@ -3,7 +3,7 @@ import { mount, tick, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
 import { RUCHY } from './rozgrzewka';
-import { CALE_CIALO_15, type Trening } from './treningi';
+import { CALE_CIALO_15, NOGI_I_POSLADKI, type Trening } from './treningi';
 import { KLUCZ, PUSTY_ZAPIS, wczytaj, type Sesja, type Zapis } from './zapis';
 
 /** Dwie serie na czas: przed każdą jest „Przygotuj się”, a po ostatniej Podsumowanie. */
@@ -367,6 +367,57 @@ test('„Jeszcze nie” chowa kartę, a trening rusza na starym stopniu i go zap
     nazwa: 'Pompki przy blacie',
     stopien: 1,
   });
+});
+
+/** „Nogi i pośladki” z samym przysiadem z hantlami. */
+const Z_HANTLAMI = {
+  ...NOGI_I_POSLADKI,
+  cwiczenia: NOGI_I_POSLADKI.cwiczenia.filter((c) => c.id === 'przysiad-z-hantlami'),
+};
+
+test('trening z hantlami rusza od 2 kg, a okno ciężaru ma tylko przyciski 2 i 6 kg', async () => {
+  await otworz('#szczegoly/nogi-i-posladki', { treningi: [Z_HANTLAMI] });
+  expect(naEkranie()).toContain('stopień 1 z 3 · 2 × 2 kg');
+  await kliknij('Start treningu');
+  await mija(1);
+  await kliknij('Pomiń');
+  await mija(1);
+  expect(naEkranie()).toContain('z 8 powtórzeń');
+  await kliknij('Ciężar: 2 × 2 kg, zmień');
+  expect(tytulOkna()).toBe('Ciężar jednego hantla');
+  const ciezary = [...(okno()?.querySelectorAll('button') ?? [])];
+  expect(ciezary.map((b) => b.textContent.trim())).toEqual(['2 kg', '6 kg']);
+  expect(ciezary.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+  await kliknij('6 kg');
+  expect(okno()).toBeNull();
+  await kliknij('Zrobione');
+  expect(naTelefonie().wToku?.wykonane[0]).toEqual([{ ile: 8, kg: 6 }]);
+});
+
+test('karta stopnia mówi, o jaki ciężar chodzi, a zgoda od razu go zmienia', async () => {
+  const sesje = ['2026-12-28T17:00:00.000Z', '2026-12-26T17:00:00.000Z'].map((poczatek) => ({
+    ...sesja('Nogi i pośladki', poczatek),
+    treningId: 'nogi-i-posladki',
+    cwiczenia: [
+      {
+        cwiczenieId: 'przysiad-z-hantlami',
+        nazwa: 'Przysiad z hantlami',
+        rodzaj: 'powtorzenia' as const,
+        hantle: 2 as const,
+        stopien: 1,
+        plan: { serie: 3, ile: 20 },
+        serie: [20, 20, 20].map((ile) => ({ ile, kg: 2 })),
+      },
+    ],
+  }));
+  await otworz('#szczegoly/nogi-i-posladki', { sesje, treningi: [Z_HANTLAMI] });
+  const karta = document.querySelector('section.karta')?.textContent.replace(/\s+/g, ' ');
+  expect(karta).toContain('Przysiad z hantlami, 2 × 6 kg');
+  expect(karta).toContain('Przysiad z hantlami, 2 × 2 kg: dwa razy z rzędu 3×20.');
+  expect(karta).toContain('W nowej wersji cel to 3×8.');
+  await mija(1);
+  await kliknij('Tak');
+  expect(naEkranie()).toContain('stopień 2 z 3 · 2 × 6 kg');
 });
 
 test('na samym dole Historii jest data wersji aplikacji', async () => {

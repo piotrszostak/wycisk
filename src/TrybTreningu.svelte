@@ -8,6 +8,7 @@
   import OknoCwiczenia from './OknoCwiczenia.svelte';
   import PasekPostepu from './PasekPostepu.svelte';
   import {
+    ciezaryDla,
     ostatnioWSerii,
     pomin,
     PRZYGOTOWANIE,
@@ -225,24 +226,18 @@
     opis={cwiczenie.nazwa}
     onwroc={() => (zmianaCiezaru = false)}
   >
-    <div class="kilogramy">
+    {#each ciezaryDla(cwiczenie.hantle) as k (k)}
       <button
-        class="przycisk-kolo zmiana"
-        aria-label="Odejmij kilogram"
-        onclick={() => onzmiana(zmienCiezar(p, -1))}
+        class={['przycisk', { 'przycisk-glowny': k === kg }]}
+        aria-pressed={k === kg}
+        onclick={() => {
+          onzmiana(zmienCiezar(p, k));
+          zmianaCiezaru = false;
+        }}
       >
-        <Ikona nazwa="minus" rozmiar={24} />
+        {k} kg
       </button>
-      <div class="liczba" aria-live="polite">{kg} <span class="przygaszony">kg</span></div>
-      <button
-        class="przycisk-kolo zmiana"
-        aria-label="Dodaj kilogram"
-        onclick={() => onzmiana(zmienCiezar(p, 1))}
-      >
-        <Ikona nazwa="plus" rozmiar={24} />
-      </button>
-    </div>
-    <button class="przycisk przycisk-glowny" onclick={() => (zmianaCiezaru = false)}>Gotowe</button>
+    {/each}
   </Pytanie>
 {/if}
 
@@ -312,25 +307,6 @@
 
   .ciezar:active {
     opacity: 0.75;
-  }
-
-  .kilogramy {
-    margin-bottom: var(--odstep-m);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .kilogramy .zmiana {
-    background: var(--kolor-pole);
-  }
-
-  .kilogramy .liczba {
-    font-size: 48px;
-  }
-
-  .kilogramy .liczba span {
-    font-size: 18px;
   }
 
   .seria {

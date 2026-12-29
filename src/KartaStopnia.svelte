@@ -1,11 +1,13 @@
 <script lang="ts">
   import { podwojneStukniecie } from './przebieg';
   import type { PytanieOStopien } from './sciezki';
-  import { dawka } from './teksty';
+  import { dawka, sprzetStopnia } from './teksty';
 
   type Props = { pytanie: PytanieOStopien; onodpowiedz: (tak: boolean) => void };
   let { pytanie, onodpowiedz }: Props = $props();
   const { obecne, nowe, gora } = $derived(pytanie);
+  // Stopnie z hantlami i gumą często mają tę samą nazwę, a różnią się tylko obciążeniem.
+  const sprzet = $derived({ obecny: sprzetStopnia(obecne), nowy: sprzetStopnia(nowe) });
 
   // Następna karta staje w miejscu poprzedniej, więc drugie szybkie stuknięcie to pomyłka.
   const fazaOd = Date.now();
@@ -17,9 +19,12 @@
 <section class="karta">
   <div>
     <div class="nadtytul">Gotowe na więcej?</div>
-    <h2>{nowe.nazwa}</h2>
+    <h2>
+      {nowe.nazwa}{#if sprzet.nowy}, <span class="dawka">{sprzet.nowy}</span>{/if}
+    </h2>
     <p class="przygaszony">
-      {obecne.nazwa}: dwa razy z rzędu
+      {obecne.nazwa}{#if sprzet.obecny}, <span class="dawka">{sprzet.obecny}</span>{/if}: dwa razy z
+      rzędu
       <span class="dawka">{obecne.serie}×{dawka({ ...obecne, ile: gora })}.</span> W nowej wersji
       cel to
       <span class="dawka">{nowe.serie}×{dawka(nowe)}.</span>

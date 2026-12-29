@@ -148,7 +148,17 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Hantle ciągną barki w dół i plecy się zaokrąglają. Unieś klatkę, a gdy to nie pomaga, weź lżejsze.',
     latwiej: 'Odłóż hantle albo trzymaj jeden oburącz przy klatce.',
-    trudniej: 'Dodaj kilogram, gdy wszystkie serie wychodzą równo.',
+    trudniej: 'Schodź przez 3 sekundy i zatrzymaj się na chwilę na dole.',
+  },
+  'przysiad-z-hantlami-wolny': {
+    jak: [
+      'Stań trochę szerzej niż biodra, hantle po bokach. Barki w dół, brzuch napięty.',
+      'Z wdechem schodź przez 3 sekundy, licząc w myślach, aż uda będą mniej więcej poziomo.',
+      'Z wydechem wstań w zwykłym tempie, odpychając się całymi stopami.',
+    ],
+    blad: 'Początek jest wolny, a końcówka to spadanie z ciężarem. Licz równo i nie odrywaj pięt.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
   },
   'wykroki-w-tyl-z-hantlami': {
     jak: [
@@ -158,7 +168,17 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Odpychanie się tylną nogą. Trzymaj ciężar na przedniej stopie, tylna tylko pomaga w równowadze.',
     latwiej: 'Zrób to bez hantli albo schodź płycej.',
-    trudniej: 'Dodaj kilogram albo zatrzymaj się na chwilę na dole.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
+  },
+  'wykroki-w-tyl-z-hantlami-wolne': {
+    jak: [
+      'Stań prosto, hantle po bokach, stopy na szerokość bioder.',
+      'Zrób długi krok w tył, zejdź tuż nad podłogę i zostań tam 2 sekundy.',
+      'Wróć, odpychając się piętą przedniej nogi. Zmień nogę; każdy krok to jedno powtórzenie.',
+    ],
+    blad: 'Tylne kolano odpoczywa na podłodze. Trzymaj je tuż nad nią, a ciężar na przedniej stopie.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię bez zatrzymania.',
+    trudniej: 'Zostań na dole 3 sekundy.',
   },
   'martwy-ciag-z-hantlami': {
     jak: [
@@ -168,7 +188,17 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Robi się z tego przysiad albo zaokrąglają się plecy. Ruszają się biodra; kolana prawie stoją w miejscu.',
     latwiej: 'Zatrzymuj hantle na wysokości kolan.',
-    trudniej: 'Opuszczaj przez 3 sekundy albo dodaj kilogram.',
+    trudniej: 'Opuszczaj hantle przez 3 sekundy.',
+  },
+  'martwy-ciag-z-hantlami-wolny': {
+    jak: [
+      'Stań na szerokość bioder, hantle przed udami, kolana lekko ugięte.',
+      'Z wdechem cofaj biodra przez 3 sekundy, licząc w myślach. Hantle prowadź tuż przy nogach.',
+      'Gdy poczujesz ciągnięcie z tyłu ud, wciśnij pięty i z wydechem wyprostuj biodra.',
+    ],
+    blad: 'Hantle odjeżdżają od nóg i ciągną plecy w łuk. Prowadź je po udach i kończ ruch, zanim plecy się zaokrąglą.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj się na 2 sekundy na dole, z prostymi plecami.',
   },
   'most-biodrowy-z-hantlem': {
     jak: [
@@ -178,7 +208,7 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Plecy wyginają się w łuk. Zatrzymaj się na prostej linii. Gdy hantel uwiera, podłóż ręcznik.',
     latwiej: 'Zrób to samo bez hantla.',
-    trudniej: 'Dodaj kilogram albo trzymaj górę przez 3 sekundy.',
+    trudniej: 'Trzymaj biodra w górze przez 3 sekundy.',
   },
   'krzeselko-przy-scianie': {
     jak: [
@@ -368,7 +398,17 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Plecy odchylają się w tył. Ściągnij żebra w dół, a gdy to nie pomaga, weź lżejsze hantle.',
     latwiej: 'Wyciskaj raz jedną, raz drugą ręką albo usiądź na krześle z oparciem.',
-    trudniej: 'Dodaj kilogram, gdy wszystkie serie wychodzą bez odchylania.',
+    trudniej: 'Opuszczaj hantle przez 3 sekundy, bez odchylania pleców.',
+  },
+  'wyciskanie-nad-glowe-wolne': {
+    jak: [
+      'Stań na szerokość bioder, hantle przy barkach, łokcie pod dłońmi. Napnij brzuch i pośladki.',
+      'Z wydechem wypchnij hantle w górę, aż ręce będą prawie proste.',
+      'Opuszczaj przez 3 sekundy, licząc w myślach, z powrotem na wysokość barków.',
+    ],
+    blad: 'Przy wolnym opuszczaniu plecy odchylają się w tył. Ściągnij żebra w dół i trzymaj pośladki napięte.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj hantle na 2 sekundy przy barkach, bez opierania.',
   },
   'wyciskanie-na-podlodze': {
     jak: [
@@ -377,8 +417,18 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
       'Zatrzymaj się na sekundę i z wydechem wypchnij hantle w górę.',
     ],
     blad: 'Łokcie idą prosto na boki albo odbijają się od podłogi. Trzymaj je w połowie drogi do tułowia.',
-    latwiej: 'Weź lżejsze hantle i obróć dłonie do siebie.',
-    trudniej: 'Opuszczaj przez 3 sekundy albo dodaj kilogram.',
+    latwiej: 'Obróć dłonie do siebie albo weź lżejsze hantle.',
+    trudniej: 'Opuszczaj hantle przez 3 sekundy.',
+  },
+  'wyciskanie-na-podlodze-wolne': {
+    jak: [
+      'Połóż się na plecach, kolana zgięte, hantle nad klatką. Ściągnij łopatki do tyłu.',
+      'Z wdechem opuszczaj łokcie przez 3 sekundy, skosem od tułowia, aż ramiona lekko dotkną podłogi.',
+      'Zatrzymaj się na sekundę i z wydechem wypchnij hantle w górę.',
+    ],
+    blad: 'Pod koniec łokcie spadają na podłogę. Licz równo do trzech i dotknij jej lekko.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
+    trudniej: 'Zatrzymaj łokcie na 2 sekundy tuż nad podłogą.',
   },
   'unoszenie-hantli-bokiem': {
     jak: [
@@ -390,6 +440,16 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Unoś po jednej ręce albo weź lżejsze hantle.',
     trudniej: 'Zatrzymaj ręce na 2 sekundy na górze.',
   },
+  'unoszenie-hantli-bokiem-wolne': {
+    jak: [
+      'Stań prosto, hantle po bokach, łokcie lekko ugięte. Barki w dół.',
+      'Z wydechem unieś ręce na boki, najwyżej do wysokości barków, i zostań tam 2 sekundy.',
+      'Z wdechem opuszczaj wolno, bez opadania rąk.',
+    ],
+    blad: 'W zatrzymaniu barki idą do uszu, a tułów się odchyla. Opuść barki i trzymaj ręce trochę niżej.',
+    latwiej: 'Gdy zabraknie sił, dokończ serię bez zatrzymania.',
+    trudniej: 'Po zatrzymaniu opuszczaj ręce przez 3 sekundy.',
+  },
   'wyprost-ramion-w-gore': {
     jak: [
       'Stań prosto i trzymaj jeden hantel oburącz nad głową. Napnij brzuch.',
@@ -398,7 +458,7 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Łokcie rozjeżdżają się na boki, a plecy wyginają. Weź lżejszy hantel i ściągnij żebra w dół.',
     latwiej: 'Usiądź na krześle z oparciem i opuszczaj hantel płycej.',
-    trudniej: 'Opuszczaj przez 3 sekundy albo dodaj kilogram.',
+    trudniej: 'Opuszczaj hantel przez 3 sekundy.',
   },
   'wioslowanie-guma': {
     jak: [
@@ -408,7 +468,7 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Odchylanie się i zaokrąglone plecy. Siedź prosto; ruszają się tylko ręce i łopatki.',
     latwiej: 'Weź słabszą gumę albo chwyć ją dalej od stóp.',
-    trudniej: 'Chwyć gumę bliżej stóp albo weź mocniejszą.',
+    trudniej: 'Chwyć gumę bliżej stóp i zatrzymaj łokcie z tyłu na 2 sekundy.',
   },
   'rozciaganie-gumy': {
     jak: [
@@ -438,7 +498,7 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     ],
     blad: 'Robi się z tego przysiad albo zaokrąglają się plecy. Ruszają się biodra; kolana prawie stoją w miejscu.',
     latwiej: 'Weź słabszą gumę albo pochylaj się płycej.',
-    trudniej: 'Chwyć gumę niżej albo weź mocniejszą.',
+    trudniej: 'Chwyć gumę niżej i wracaj przez 3 sekundy.',
   },
   'unoszenie-tulowia': {
     jak: [

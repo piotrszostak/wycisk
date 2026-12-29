@@ -1,4 +1,5 @@
 import { element } from './lista';
+import { obciazenie } from './sciezki';
 import type { Cwiczenie, Opor, Trening } from './treningi';
 import type { Seria, Sesja, WToku } from './zapis';
 
@@ -33,9 +34,22 @@ export type Przebieg = {
 // Ten sam przycisk kończy serię i zatrzymuje przerwę, więc drugie stuknięcie tuż po zmianie to pomyłka.
 const PODWOJNE_STUKNIECIE = 600;
 export const PRZYGOTOWANIE = 5_000;
-const PIERWSZY_CIEZAR = 5;
-const NAJWIEKSZY_CIEZAR = 60;
-const PIERWSZA_GUMA: Opor = 'srednia';
+const PIERWSZY_CIEZAR = 2;
+const PIERWSZA_GUMA: Opor = 'lekka';
+
+/** Ciężary jednego hantla, które da się złożyć: gryf 2 kg i cztery talerze po 2 kg. */
+export function ciezaryDla(hantle: Cwiczenie['hantle']): readonly number[] {
+  if (hantle === 0) return [];
+  return hantle === 1 ? [2, 6, 10] : [2, 6];
+}
+
+function pierwszyCiezar(c: Cwiczenie, sesje: readonly Sesja[]): number | null {
+  if (c.hantle === 0) return null;
+  const { kg } = obciazenie(c);
+  if (kg !== undefined) return kg;
+  const ostatni = ostatnia(sesje, c.id, 'kg');
+  return ostatni !== null && ciezaryDla(c.hantle).includes(ostatni) ? ostatni : PIERWSZY_CIEZAR;
+}
 
 export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: number): Przebieg {
   return ustawSerie(
@@ -45,11 +59,9 @@ export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: num
       cwiczenie: 0,
       seria: 0,
       ile: 0,
-      ciezary: trening.cwiczenia.map((c) =>
-        c.hantle === 0 ? null : (ostatnia(sesje, c.id, 'kg') ?? PIERWSZY_CIEZAR),
-      ),
+      ciezary: trening.cwiczenia.map((c) => pierwszyCiezar(c, sesje)),
       gumy: trening.cwiczenia.map((c) =>
-        c.guma ? (ostatnia(sesje, c.id, 'opor') ?? PIERWSZA_GUMA) : null,
+        c.guma ? (obciazenie(c).opor ?? ostatnia(sesje, c.id, 'opor') ?? PIERWSZA_GUMA) : null,
       ),
       wykonane: trening.cwiczenia.map(() => []),
       poczatek: teraz,
@@ -128,11 +140,9 @@ export function zmienPowtorzenia(p: Przebieg, zmiana: number): Przebieg {
   return { ...p, ile: Math.min(99, Math.max(1, p.ile + zmiana)) };
 }
 
-export function zmienCiezar(p: Przebieg, zmiana: number): Przebieg {
-  const kg = element(p.ciezary, p.cwiczenie);
-  if (kg === null) return p;
-  const nowy = Math.min(NAJWIEKSZY_CIEZAR, Math.max(1, kg + zmiana));
-  return { ...p, ciezary: p.ciezary.map((c, i) => (i === p.cwiczenie ? nowy : c)) };
+export function zmienCiezar(p: Przebieg, kg: number): Przebieg {
+  if (element(p.ciezary, p.cwiczenie) === null) return p;
+  return { ...p, ciezary: p.ciezary.map((c, i) => (i === p.cwiczenie ? kg : c)) };
 }
 
 export function zmienGume(p: Przebieg, opor: Opor): Przebieg {

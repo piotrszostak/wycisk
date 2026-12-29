@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  ciezaryDla,
   doZapisu,
   ostatnioWSerii,
   wznow,
@@ -69,7 +70,7 @@ test('koniec serii zapisuje powtórzenia i włącza 30 s przerwy przed następn�
   p = zakonczSerie(p, poSekundach(20));
   expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 0, seria: 1, ile: 10 });
   expect(p.doKiedy).toBe(poSekundach(50));
-  expect(p.wykonane).toEqual([[{ ile: 8, kg: 5 }], []]);
+  expect(p.wykonane).toEqual([[{ ile: 8, kg: 2 }], []]);
 });
 
 test('przerwa kończy się sama dopiero po czasie, także gdy ekran był długo w tle', () => {
@@ -91,7 +92,7 @@ test('podwójne stuknięcie nie pomija przerwy ani nie zalicza następnej serii'
   expect(pomin(przerwa, poSekundach(20.3)).faza).toBe('przerwa');
   const seria = pomin(przerwa, poSekundach(25));
   expect(seria.faza).toBe('seria');
-  expect(zakonczSerie(seria, poSekundach(25.3)).wykonane).toEqual([[{ ile: 10, kg: 5 }], []]);
+  expect(zakonczSerie(seria, poSekundach(25.3)).wykonane).toEqual([[{ ile: 10, kg: 2 }], []]);
 });
 
 test('zatrzymana przerwa stoi, a po wznowieniu liczy dalej od tego samego miejsca', () => {
@@ -163,8 +164,8 @@ test('sesja zawiera pełną treść treningu, trudność i notatkę', () => {
         hantle: 2,
         plan: { serie: 2, ile: 10 },
         serie: [
-          { ile: 10, kg: 5 },
-          { ile: 10, kg: 5 },
+          { ile: 10, kg: 2 },
+          { ile: 10, kg: 2 },
         ],
       },
       {
@@ -188,21 +189,24 @@ test('trening zakończony wcześniej zapisuje tylko zrobione serie', () => {
   expect(sesja.cwiczenia.map((c) => c.serie.length)).toEqual([1, 0]);
 });
 
-test('ciężar zmienia się co 1 kg, w granicach 1–60, i zostaje na następne serie ćwiczenia', () => {
-  let p = zmienCiezar(rozpocznij(PROBNY, [], START), 2);
-  p = zakonczSerie(p, poSekundach(20));
-  p = zakonczSerie(pomin(zmienCiezar(p, 1), poSekundach(30)), poSekundach(50));
+test('ciężar zaczyna się od 2 kg, a wybrany zostaje na następne serie ćwiczenia', () => {
+  let p = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  p = zakonczSerie(pomin(zmienCiezar(p, 6), poSekundach(30)), poSekundach(50));
   expect(p.wykonane[0]).toEqual([
-    { ile: 10, kg: 7 },
-    { ile: 10, kg: 8 },
+    { ile: 10, kg: 2 },
+    { ile: 10, kg: 6 },
   ]);
-  expect(zmienCiezar(rozpocznij(PROBNY, [], START), -50).ciezary[0]).toBe(1);
-  expect(zmienCiezar(rozpocznij(PROBNY, [], START), 500).ciezary[0]).toBe(60);
+});
+
+test('10 kg da się założyć tylko na jeden hantel', () => {
+  expect(ciezaryDla(0)).toEqual([]);
+  expect(ciezaryDla(1)).toEqual([2, 6, 10]);
+  expect(ciezaryDla(2)).toEqual([2, 6]);
 });
 
 test('ćwiczenie bez hantli nie ma ciężaru', () => {
   const p = pomin(calyPrzebiegDoMostu(), poSekundach(60));
-  expect(zmienCiezar(p, 1)).toBe(p);
+  expect(zmienCiezar(p, 6)).toBe(p);
   expect(p.ciezary[1]).toBeNull();
 });
 
@@ -226,8 +230,35 @@ test('nowy trening startuje od ciężaru z ostatniej serii najnowszej sesji', ()
     ],
   });
   // Najnowsza sesja jest pierwsza, ale w niej przysiad został pominięty.
-  const historia = [sesja([]), sesja([8, 9]), sesja([20])];
-  expect(rozpocznij(PROBNY, historia, START).ciezary).toEqual([9, null]);
+  const historia = [sesja([]), sesja([2, 6]), sesja([2])];
+  expect(rozpocznij(PROBNY, historia, START).ciezary).toEqual([6, null]);
+  // Sprzed zmiany ciężar szedł co kilogram: takiego, którego nie da się założyć, już nie podpowiada.
+  expect(rozpocznij(PROBNY, [sesja([5])], START).ciezary).toEqual([2, null]);
+});
+
+test('na ścieżce ciężar i guma są ze stopnia, a nie z ostatniego razu', () => {
+  const naStopniu = (id: string, stopien: number, sprzet: Partial<Cwiczenie>): Cwiczenie => ({
+    ...PROBNY.cwiczenia[1]!,
+    id,
+    stopien,
+    ...sprzet,
+  });
+  const trening = {
+    ...PROBNY,
+    cwiczenia: [
+      naStopniu('przysiad-z-hantlami', 1, { hantle: 2 }),
+      naStopniu('wyprost-ramion-w-gore', 3, { hantle: 1 }),
+      naStopniu('wioslowanie-guma', 2, { guma: true }),
+    ],
+  };
+  const inaczej = zakonczSerie(zmienCiezar(rozpocznij(trening, [], START), 6), poSekundach(20));
+  const p = rozpocznij(
+    trening,
+    [sesjaZPrzebiegu(zakoncz(inaczej, poSekundach(30)), null, '')],
+    START,
+  );
+  expect(p.ciezary).toEqual([2, 10, null]);
+  expect(p.gumy).toEqual([null, null, 'srednia']);
 });
 
 test('ostatni wynik serii pochodzi z najnowszej sesji tego treningu i stopnia', () => {
@@ -349,13 +380,13 @@ const Z_GUMA: Trening = {
   ],
 };
 
-test('opór gumy: na początku średnia, a zmiana zostaje na następne serie', () => {
+test('opór gumy: na początku lekka, a zmiana zostaje na następne serie', () => {
   let p = rozpocznij(Z_GUMA, [], START);
-  expect(p.gumy).toEqual(['srednia', null, null]);
+  expect(p.gumy).toEqual(['lekka', null, null]);
   p = zakonczSerie(p, poSekundach(20));
   p = zakonczSerie(pomin(zmienGume(p, 'mocna'), poSekundach(30)), poSekundach(50));
   expect(p.wykonane[0]).toEqual([
-    { ile: 12, kg: null, opor: 'srednia' },
+    { ile: 12, kg: null, opor: 'lekka' },
     { ile: 12, kg: null, opor: 'mocna' },
   ]);
 });
@@ -363,13 +394,13 @@ test('opór gumy: na początku średnia, a zmiana zostaje na następne serie', (
 test('ćwiczenie bez gumy nie ma oporu', () => {
   const p = rozpocznij(PROBNY, [], START);
   expect(zmienGume(p, 'mocna')).toBe(p);
-  expect(zakonczSerie(p, poSekundach(20)).wykonane[0]).toEqual([{ ile: 10, kg: 5 }]);
+  expect(zakonczSerie(p, poSekundach(20)).wykonane[0]).toEqual([{ ile: 10, kg: 2 }]);
 });
 
 test('nowy trening startuje od gumy z ostatniej serii najnowszej sesji', () => {
-  const p = zakonczSerie(zmienGume(rozpocznij(Z_GUMA, [], START), 'lekka'), poSekundach(20));
+  const p = zakonczSerie(zmienGume(rozpocznij(Z_GUMA, [], START), 'mocna'), poSekundach(20));
   const sesja = sesjaZPrzebiegu(zakoncz(p, poSekundach(30)), null, '');
-  expect(rozpocznij(Z_GUMA, [sesja], START).gumy).toEqual(['lekka', null, null]);
+  expect(rozpocznij(Z_GUMA, [sesja], START).gumy).toEqual(['mocna', null, null]);
 });
 
 test('powrót do przerwanego treningu pamięta gumę, także wybraną przed serią', () => {
@@ -400,7 +431,7 @@ test('pominąć można tylko przerwę i przygotowanie, nie serię na czas', () =
 });
 
 test('powrót do przerwanego treningu: ta sama seria i ciężar, bez czasu poza aplikacją', () => {
-  let p = zakonczSerie(zmienCiezar(rozpocznij(PROBNY, [], START), 3), poSekundach(20));
+  let p = zakonczSerie(zmienCiezar(rozpocznij(PROBNY, [], START), 8), poSekundach(20));
   const zapis: unknown = JSON.parse(JSON.stringify(doZapisu(p, poSekundach(40))));
   p = wznow(zapis as ReturnType<typeof doZapisu>, poSekundach(4000));
   expect(p).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1, ile: 10, ciezary: [8, null] });

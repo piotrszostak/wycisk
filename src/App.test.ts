@@ -310,9 +310,9 @@ test('Podsumowanie treningu z hantlami pokazuje objętość', () => {
   const html = render(Podsumowanie, {
     props: { przebieg: p, blad: null, onzapisz: () => {}, onodrzuc: () => {} },
   }).body;
-  // Jedna seria przysiadu: 12 powtórzeń z dwoma hantlami po 5 kg.
+  // Jedna seria przysiadu: 12 powtórzeń z dwoma hantlami po 2 kg.
   expect(html).toContain('Objętość');
-  expect(html).toMatch(/120<span[^>]*>\skg/);
+  expect(html).toMatch(/\b48<span[^>]*>\skg/);
 });
 
 test('Tryb treningu pokazuje ostatni wynik tej samej serii, a bez wcześniejszej sesji nic', () => {
