@@ -26,7 +26,7 @@ Aplikacja prowadzi przez trening w domu: mówi, co teraz ćwiczyć, odlicza prze
 
 ### Ćwiczenia i treningi
 
-- Około 20 ćwiczeń i 6 gotowych treningów, które można zmieniać: Nogi i pośladki, Przysiady i wykroki, Góra – push, Plecy z gumą, Core 20, Całe ciało 15.
+- 29 ćwiczeń i 7 gotowych treningów, które można zmieniać: Całe ciało 15, Całe ciało z hantlami, Nogi i pośladki, Przysiady i wykroki, Góra – push, Plecy z gumą, Core 20.
 - Sprzęt: bez sprzętu, hantle, guma. *Odrzucone:* siłownia.
 - Obrazki to animowane ludziki jak w makiecie, rysowane przez agenta. To wyjątek od ogólnej zasady „grafik nie generujesz”, wybrany przez użytkownika. *Odrzucone:* zdjęcia z free-exercise-db; brak obrazków.
 - Własne ćwiczenie dodaje użytkownik w Kreatorze: nazwa, partia, na czas albo na powtórzenia. Do czasu następnej wersji ma prosty znak (założenie), potem agent przerabia je tak, by pasowało do reszty, z ludzikiem.
@@ -50,14 +50,14 @@ Każdy krok kończy się sprawdzeniem w podglądzie w rozmiarze telefonu i commi
 
 1. **Założenie projektu.** Użytkownik uruchamia `zaloz-projekt`, agent dopasowuje projekt. Osobne karty: narzędzie do ekranów i biblioteki. Ustalenia z tego planu trafiają do `docs/decyzje.md`.
 2. **Jeden trening od początku do końca.** (zrobione 2026-12-27) „Całe ciało 15”: Start → Szczegóły → Tryb treningu → Podsumowanie → wpis w Historii. *Sprawdzenie:* po zamknięciu i otwarciu strony wpis dalej jest.
-3. **Pełny Tryb treningu.** (zrobione 2026-12-27, bez próby na telefonie) Drugi trening „Nogi i pośladki”, ciężar, ćwiczenia na czas, sygnał, niegasnący ekran, powrót do przerwanego treningu. Bez pomijania i cofania serii. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
+3. **Pełny Tryb treningu.** (zrobione 2026-12-27; na telefonie nierozstrzygnięte: dźwięk przy zgaszonym ekranie do powtórzenia, a wibrację odrzuca telefon z wyłączonymi wibracjami przy dotyku) Drugi trening „Nogi i pośladki”, ciężar, ćwiczenia na czas, sygnał, niegasnący ekran, powrót do przerwanego treningu. Bez pomijania i cofania serii. *Sprawdzenie:* przerwanie w połowie serii i powrót; próba na telefonie użytkownika.
    - **Zaraz potem: 4 pozostałe gotowe treningi** z ludzikami (część kroku 5 przeniesiona przed krok 4). (zrobione 2026-12-27)
-4. **Bez internetu i kopia danych.** (zrobione i opublikowane 2026-12-27, bez próby na telefonie) Dodanie do ekranu telefonu, zapis i wczytanie kopii. *Sprawdzenie:* tryb samolotowy; kopia wczytana na pustej aplikacji. Od tego kroku można ćwiczyć z aplikacją na co dzień.
-5. **Biblioteka.** (zrobione 2026-12-28, bez próby na telefonie) Lista ćwiczeń i treningów z filtrami; treningi są już po kroku 3. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
-6. **Kreator.** (zrobione 2026-12-28, bez próby na telefonie) Nowy trening, zmiana gotowego, przestawianie, własne ćwiczenie. *Sprawdzenie:* ułożony trening da się przejść do końca.
-7. **Planer.** (zrobione 2026-12-28, bez próby na telefonie) Tydzień, kopiowanie, szablony, dodanie do kalendarza. *Sprawdzenie:* wpis pojawia się w kalendarzu telefonu o dobrej godzinie.
+4. **Bez internetu i kopia danych.** (zrobione i opublikowane 2026-12-27; instalacja, tryb samolotowy i kopia bez próby na telefonie) Dodanie do ekranu telefonu, zapis i wczytanie kopii. *Sprawdzenie:* tryb samolotowy; kopia wczytana na pustej aplikacji. Od tego kroku można ćwiczyć z aplikacją na co dzień.
+5. **Biblioteka.** (zrobione 2026-12-28; na telefonie sprawdzone tylko dodanie własnego ćwiczenia, poprawione po próbie) Lista ćwiczeń i treningów z filtrami; treningi są już po kroku 3. *Sprawdzenie:* każdy ludzik obejrzany w ruchu.
+6. **Kreator.** (zrobione 2026-12-28; na telefonie sprawdzone tylko dodanie własnego ćwiczenia, poprawione po próbie) Nowy trening, zmiana gotowego, przestawianie, własne ćwiczenie. *Sprawdzenie:* ułożony trening da się przejść do końca.
+7. **Planer.** (zrobione 2026-12-28; na telefonie wpis trafia do Kalendarza Google, ale z jego własnym przypomnieniem; reszta bez próby) Tydzień, kopiowanie, szablony, dodanie do kalendarza. *Sprawdzenie:* wpis pojawia się w kalendarzu telefonu o dobrej godzinie.
 8. **Start i Historia w całości.** Seria tygodni, ten tydzień, wykres 8 tygodni, postęp ciężaru. *Sprawdzenie:* liczby policzone testami na stałych przykładach, także na przełomie roku.
-   - Zrobione 2026-12-29: kafelki „Seria” i „Ten tydzień”, wykres 8 tygodni, postęp ciężaru, „Objętość” na Podsumowaniu. Zostaje próba na telefonie.
+   - Zrobione 2026-12-29: kafelki „Seria” i „Ten tydzień”, wykres 8 tygodni, postęp ciężaru, „Objętość” na Podsumowaniu. Bez próby na telefonie.
 
 ## Poza wersją 1
 
