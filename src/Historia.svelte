@@ -73,6 +73,8 @@
   <input bind:this={wybor} type="file" accept=".json,application/json" hidden onchange={wybrano} />
 </section>
 
+<p class="wersja przygaszony">Wersja z {dzien(new Date(__ZBUDOWANO__))}</p>
+
 {#if otwarta}
   <OknoSesji sesja={otwarta} blad={bladZapisu} {onusun} onwroc={() => (otwarta = null)} />
 {/if}
@@ -103,6 +105,12 @@
   .kopia p {
     margin-top: var(--odstep-xs);
     font-size: 14px;
+  }
+
+  .wersja {
+    padding: var(--odstep-xs);
+    font-size: 13px;
+    text-align: center;
   }
 
   .przyciski {

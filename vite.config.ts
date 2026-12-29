@@ -40,6 +40,8 @@ function bezInternetu(): Plugin {
 export default defineConfig({
   // Adresy względne: aplikacja działa w podfolderze (…github.io/wycisk/) i pod każdym innym adresem.
   base: './',
+  // Chwila zbudowania; Historia pokazuje ją jako „Wersja z …”.
+  define: { __ZBUDOWANO__: JSON.stringify(new Date().toISOString()) },
   build: { license: { fileName: 'licencje.md' } },
   plugins: [svelte(), bezInternetu()],
   // Bez tego testy klikania dostają serwerową wersję Svelte, która nie umie pokazać ekranu.

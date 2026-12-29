@@ -16,7 +16,7 @@ export default defineConfig(
   {
     languageOptions: {
       parserOptions: { extraFileExtensions: ['.svelte'] },
-      globals: globals.browser,
+      globals: { ...globals.browser, __ZBUDOWANO__: 'readonly' },
     },
   },
   {

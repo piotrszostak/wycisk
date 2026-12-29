@@ -294,3 +294,9 @@ test('Start bez planu na ten tydzień prowadzi do Planu', async () => {
   expect(naEkranie()).toContain('Z planu');
   expect(link()).toBeUndefined();
 });
+
+test('na samym dole Historii jest data wersji aplikacji', async () => {
+  await otworz('#historia');
+  const ostatni = document.querySelector('main')?.lastElementChild;
+  expect(ostatni?.textContent).toMatch(/^Wersja z \d{1,2} \p{L}+ \d{4}$/u);
+});
