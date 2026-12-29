@@ -431,3 +431,4 @@ Przegląd wszystkich 51 rysunków klatka po klatce: 22 pokazywały co innego ni�
   - plecy ludzika mogą się zginać w jednym miejscu, na razie tylko w brzuszkach (dół pleców leży);
   - most na jednej nodze ma dłuższy ruch: biodra w górę, wyprost nogi, odstawienie, biodra w dół;
   - „Unoszenie prostych nóg” ma własny rysunek, bo zwykłe ma teraz nogi lekko ugięte.
+- **Założenia agenta przy drobniejszych rysunkach** (wykrok w bok, wiosłowanie gumą, krzesełka, wyciskanie nad głowę, krążenia barków): przy ścianie głowa jest lekko wysunięta w przód, żeby jej nie dotykała; w krążeniach porusza się tylko góra tułowia.

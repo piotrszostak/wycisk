@@ -126,12 +126,12 @@ const PRZODEM: Poza = {
   ],
 };
 const WYKROK_W_PRAWO: Poza = {
-  biodro: [148, 140],
-  bark: [152, 88],
-  dlonie: oba([152, 116]),
+  biodro: [156, 142],
+  bark: [160, 90],
+  dlonie: oba([160, 118]),
   stopy: [
-    [172, 180],
-    [80, 180],
+    [194, 180],
+    [86, 180],
   ],
 };
 
@@ -242,7 +242,7 @@ const KOLANO_W_GORE: Poza = {
     [100, 180],
   ],
 };
-const BARKI = { biodro: [100, 102], glowa: [100, 26] } as const;
+const BARKI = { biodro: [100, 102], plecy: [100, 72], glowa: [100, 26] } as const;
 
 /** Ruch raz jedną, raz drugą stroną, w widoku z boku. */
 function naZmiane(srodek: Poza, poza: Poza): readonly [Poza, Poza, Poza, Poza] {
@@ -287,6 +287,7 @@ const [, PROSTA_BLIZSZA, , PROSTA_DALSZA] = naZmiane(MOST_NA_GORZE, MOST_Z_PROST
 const KRZESELKO: Poza = {
   biodro: [76, 140],
   bark: [76, 85],
+  glowa: [84, 63],
   dlonie: oba([102, 132]),
   stopy: oba([116, 180]),
 };
@@ -390,6 +391,7 @@ const RYSUNKI = {
   'wykroki-w-bok': {
     stoi: true,
     przodem: true,
+    skala: 0.85,
     pozy: [PRZODEM, WYKROK_W_PRAWO, PRZODEM, odbij(WYKROK_W_PRAWO)],
   },
   'wspiecia-na-palce': {
@@ -449,12 +451,12 @@ const RYSUNKI = {
       {
         ...PRZODEM,
         lokcie: [
-          [120, 30],
-          [80, 30],
+          [119, 29],
+          [81, 29],
         ],
         dlonie: [
-          [127, 3],
-          [73, 3],
+          [130, 3],
+          [70, 3],
         ],
       },
     ],
@@ -547,14 +549,14 @@ const RYSUNKI = {
     pozy: [
       {
         biodro: [70, 172],
-        bark: [76, 120],
-        dlonie: oba([126, 138]),
+        bark: [70, 120],
+        dlonie: oba([123, 136]),
         stopy: oba([146, 178]),
         palce: oba([150, 164]),
       },
       {
         biodro: [70, 172],
-        bark: [68, 120],
+        bark: [70, 120],
         dlonie: oba([84, 148]),
         stopy: oba([146, 178]),
         palce: oba([150, 164]),
@@ -702,8 +704,8 @@ const RYSUNKI = {
   // Pozycja stoi w miejscu, więc rusza się tylko oddech.
   'krzeselko-przy-scianie': {
     stoi: true,
-    sciana: 60,
-    pozy: [KRZESELKO, { ...KRZESELKO, bark: [76, 88], dlonie: oba([102, 134]) }],
+    sciana: 65,
+    pozy: [KRZESELKO, { ...KRZESELKO, bark: [76, 88], glowa: [84, 66], dlonie: oba([102, 134]) }],
   },
   'przysiad-na-krzeslo': {
     stoi: true,
@@ -774,15 +776,15 @@ const RYSUNKI = {
   },
   'krzeselko-wysokie': {
     stoi: true,
-    sciana: 60,
+    sciana: 65,
     pozy: [
-      { ...KRZESELKO, biodro: [76, 122], bark: [76, 67], dlonie: oba([98, 114]) },
-      { ...KRZESELKO, biodro: [76, 122], bark: [76, 70], dlonie: oba([98, 116]) },
+      { ...KRZESELKO, biodro: [76, 122], bark: [76, 67], glowa: [84, 45], dlonie: oba([98, 114]) },
+      { ...KRZESELKO, biodro: [76, 122], bark: [76, 70], glowa: [84, 48], dlonie: oba([98, 116]) },
     ],
   },
   'krzeselko-z-marszem': {
     stoi: true,
-    sciana: 60,
+    sciana: 65,
     pozy: naZmiane(KRZESELKO, {
       ...KRZESELKO,
       stopy: [
@@ -929,15 +931,15 @@ const RYSUNKI = {
   'rozgrzewka-marsz': { stoi: true, pozy: naZmiane(STOI_ROWNO, MARSZ) },
   'rozgrzewka-piety': { stoi: true, pozy: naZmiane(STOI_ROWNO, PIETA_W_PRZOD) },
   'rozgrzewka-kolana': { stoi: true, pozy: naZmiane(STOI_ROWNO, KOLANO_W_GORE) },
-  // Barki zataczają koło, a głowa zostaje w miejscu.
+  // Barki zataczają koło, a głowa i dół tułowia zostają w miejscu.
   'rozgrzewka-barki': {
     stoi: true,
     pozy: [
       { ...BARKI, bark: [92, 51], dlonie: oba([94, 105]), stopy: oba([100, 180]) },
       {
         ...BARKI,
-        bark: [100, 43],
-        dlonie: oba([102, 97]),
+        bark: [100, 47],
+        dlonie: oba([102, 101]),
         stopy: [
           [108, 162],
           [100, 180],

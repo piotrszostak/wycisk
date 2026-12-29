@@ -154,4 +154,68 @@ describe('ruch zgadza się z opisem ćwiczenia', () => {
     }
     for (const u of wRuchu('unoszenie-prostych-nog')) expect(u.wKolanie(0)).toBeGreaterThan(172);
   });
+
+  test.each([
+    [1, 0, 1],
+    [3, 1, 0],
+  ] as const)(
+    'wykroki w bok, poza %i: stojąca stopa się nie rusza, a kolano jest nad stopą, która robi krok',
+    (poza, kroczaca, stojaca) => {
+      const stoi = ulozenie('wykroki-w-bok', 0);
+      const wykrok = ulozenie('wykroki-w-bok', poza);
+      expect(odleglosc(stoi.palce[stojaca], wykrok.palce[stojaca])).toBeLessThan(1);
+      expect(odleglosc(stoi.palce[kroczaca], wykrok.palce[kroczaca])).toBeGreaterThan(50);
+      const [, kolano, stopa] = wykrok.nogi[kroczaca];
+      expect(Math.abs(kolano[0] - stopa[0])).toBeLessThan(6);
+      expect(wykrok.wKolanie(stojaca)).toBeGreaterThan(165);
+    },
+  );
+
+  test('wiosłowanie gumą: tułów stoi prosto, a na końcu dłonie są przy pasie', () => {
+    const start = ulozenie('wioslowanie-guma', 0);
+    for (const { tulow } of wRuchu('wioslowanie-guma')) {
+      expect(odleglosc(tulow[1], start.tulow[1])).toBeLessThan(1);
+      expect(Math.abs(tulow[1][0] - tulow[0][0])).toBeLessThan(3);
+    }
+    expect(kat(...start.rece[0])).toBeGreaterThan(150);
+    const [, lokiec, dlon] = ulozenie('wioslowanie-guma', 1).rece[0];
+    expect(dlon[0] - start.tulow[0][0]).toBeLessThan(20);
+    expect(lokiec[0]).toBeLessThan(start.tulow[1][0]);
+  });
+
+  // Tułów ma na ekranie 7 grubości, głowa promień 12 i taki sam obrys, a ściana grubość 4.
+  test.each(['krzeselko-przy-scianie', 'krzeselko-wysokie', 'krzeselko-z-marszem'])(
+    '%s: plecy są przy ścianie, a głowa w nią nie wchodzi',
+    (id) => {
+      const brzegSciany = (LUDZIKI[id]?.sciana ?? 0) + 2;
+      for (const { tulow, glowa } of wRuchu(id)) {
+        for (const p of tulow) {
+          expect(p[0] - 3.5 - brzegSciany).toBeGreaterThan(0);
+          expect(p[0] - 3.5 - brzegSciany).toBeLessThan(6);
+        }
+        expect(glowa[0] - 15.5 - brzegSciany).toBeGreaterThan(1);
+      }
+    },
+  );
+
+  test('wyciskanie nad głowę: na górze ręce są prawie proste', () => {
+    const { rece } = ulozenie('wyciskanie-nad-glowe', 1);
+    for (const reka of rece) {
+      expect(kat(...reka)).toBeGreaterThan(155);
+      expect(kat(...reka)).toBeLessThan(175);
+    }
+  });
+
+  test('krążenia barków: krążą same barki, a dół tułowia i głowa stoją', () => {
+    const ruch = wRuchu('rozgrzewka-barki');
+    for (const { tulow, plecy, glowa } of ruch) {
+      expect(plecy).toEqual([100, 72]);
+      expect(tulow[0]).toEqual([100, 102]);
+      expect(glowa).toEqual([100, 26]);
+    }
+    const x = ruch.map((u) => u.tulow[1][0]);
+    const y = ruch.map((u) => u.tulow[1][1]);
+    expect(Math.max(...x) - Math.min(...x)).toBeGreaterThan(10);
+    expect(Math.max(...y) - Math.min(...y)).toBeGreaterThan(8);
+  });
 });
