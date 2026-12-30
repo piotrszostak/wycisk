@@ -23,6 +23,7 @@ Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć,
 - `podglad-gotowej` pokazuje ostatnio zbudowaną wersję: najpierw `./zbuduj buduj`.
 - Na opublikowanej stronie panel podglądu nie włącza pracy bez internetu („An unknown error occurred when fetching the script”); na cudzych stronach tak samo, więc to nie błąd aplikacji. Pracę bez internetu sprawdzasz w `podglad-gotowej`: po wczytaniu strony zatrzymujesz serwer i odświeżasz.
 - Próba na telefonie po kablu: `adb` jako osobna komenda (z potokiem trafia do sandboxa i nie widzi telefonu), potoki wewnątrz `adb shell "…"`, a port na telefonie własny, np. `adb reverse tcp:47311 tcp:4173`; pod `localhost:4173` telefon ma zapamiętaną inną aplikację użytkownika.
+- Przy zgaszonym ekranie Brave na telefonie wstrzymuje aplikację: koniec przerwy 30 s było słychać, a 75 s bez muzyki dopiero po odblokowaniu. Dźwięk przy zgaszonym ekranie sprawdzasz więc przerwą 75 s i przy zatrzymanej muzyce.
 - Nazwa ćwiczenia do 23 znaków, a wskazówka przy ciężarze albo gumie do około 30 (gotowa, ze strzałką do komentarza: do 26): dłuższe łamią się i Tryb treningu przewija się na ekranie 360×640.
 - Bramka odrzuca commit, gdy obok leżą inne zmienione pliki. Osobne commity robisz więc w trakcie: skończony krok commitujesz, zanim zaczniesz następny (także zanim ruszą podagenci).
 
