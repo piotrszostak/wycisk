@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Biblioteka from './Biblioteka.svelte';
   import { zapowiedzSerii } from './glos';
   import Historia from './Historia.svelte';
@@ -17,6 +18,7 @@
     zTreningiem,
   } from './kreator';
   import { element } from './lista';
+  import { zdejmijStaryWpis } from './Objasnienia.svelte';
   import Pasek from './Pasek.svelte';
   import Plan from './Plan.svelte';
   import { bezTreninguWPlanie, jestWPlanie } from './plan';
@@ -143,6 +145,8 @@
   $effect(() => {
     if (ekran) window.scrollTo(0, 0);
   });
+
+  onMount(zdejmijStaryWpis);
 
   // Wspólne dla rozgrzewki i treningu: każdy nowy start zatrzymuje muzykę z innej karty.
   const czuwa = $derived(zapis.dzwiek && (rozgrzewka !== null || ekran === 'trening'));

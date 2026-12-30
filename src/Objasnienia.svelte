@@ -1,3 +1,12 @@
+<script lang="ts" module>
+  const naWpisie = () => (history.state as { objasnienia?: true } | null)?.objasnienia === true;
+
+  /** Przy starcie aplikacji: wpis przeżywa odświeżenie strony, a okno nie, więc „wstecz” nic by nie robiło. */
+  export function zdejmijStaryWpis() {
+    if (naWpisie()) history.back();
+  }
+</script>
+
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
   import Ikona from './Ikona.svelte';
@@ -85,8 +94,7 @@
     if (!wpis) return;
     wpis = false;
     // Po przejściu do innego ekranu bieżący wpis jest już jego i cofnięcie by z niego wyszło.
-    const stan = history.state as { objasnienia?: true } | null;
-    if (stan?.objasnienia) history.back();
+    if (naWpisie()) history.back();
   }
 
   function zamknij() {
@@ -132,9 +140,15 @@
 
   function pusc(e: PointerEvent) {
     if (!palec || !e.isPrimary) return;
-    const { predkosc, kiedy } = palec;
+    const { odY, y, predkosc, kiedy } = palec;
     palec = null;
-    if (czyZamknac({ droga: 1 - ruch.postep(), predkosc, postoj: e.timeStamp - kiedy })) zamknij();
+    const puszczenie = {
+      droga: 1 - ruch.postep(),
+      predkosc,
+      postoj: e.timeStamp - kiedy,
+      przesuniecie: y - odY,
+    };
+    if (czyZamknac(puszczenie)) zamknij();
     else ruch.otworz();
   }
 </script>

@@ -10,5 +10,12 @@ test.each([
   ['szybko w górę, ale palec potem stał', { droga: 0.9, predkosc: -0.6, postoj: 150 }, true],
   ['bez ruchu', { droga: 0, predkosc: 0, postoj: 0 }, false],
 ])('puszczenie nazwy: %s', (_, puszczenie, zamyka) => {
-  expect(czyZamknac(puszczenie)).toBe(zamyka);
+  expect(czyZamknac({ ...puszczenie, przesuniecie: 50 })).toBe(zamyka);
+});
+
+test('samo dotknięcie nazwy w trakcie otwierania nie zamyka objaśnień', () => {
+  const tuzPoOtwarciu = { droga: 0.8, predkosc: 0, postoj: 0 };
+  expect(czyZamknac({ ...tuzPoOtwarciu, przesuniecie: 0 })).toBe(false);
+  expect(czyZamknac({ ...tuzPoOtwarciu, predkosc: 0.6, przesuniecie: 4 })).toBe(false);
+  expect(czyZamknac({ ...tuzPoOtwarciu, przesuniecie: 20 })).toBe(true);
 });

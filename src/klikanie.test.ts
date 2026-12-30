@@ -931,6 +931,21 @@ test('Biblioteka zostaje pod objaśnieniami, a „wstecz” wraca do niej', asyn
   expect(location.hash).toBe('#start');
 });
 
+test('po odświeżeniu strony z otwartymi objaśnieniami „wstecz” działa za pierwszym razem', async () => {
+  await wBibliotece('Przysiad');
+  // Wpis w historii przeżywa odświeżenie, a okno nie.
+  const stan: unknown = history.state;
+  if (aplikacja) await unmount(aplikacja);
+  await odswiez();
+  history.pushState(stan, '');
+  aplikacja = mount(App, { target: document.body });
+  await odswiez();
+  expect(wpisObjasnien()).toBe(false);
+  expect(naEkranie()).toContain('Biblioteka');
+  await wstecz();
+  expect(location.hash).toBe('#start');
+});
+
 test('„wstecz” ze Szczegółów otwartych z objaśnień wraca do Biblioteki za pierwszym razem', async () => {
   await wBibliotece('Przysiad');
   // Udawane replace() dopisuje wpis zamiast go podmienić, a prawdziwe zgłasza też zmianę adresu.

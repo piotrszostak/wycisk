@@ -14,8 +14,15 @@ type Czesci = Zrodla & {
 const CZAS = 280;
 
 /** `droga`: jaka część drogi do zamknięcia minęła (0–1), `predkosc`: px/ms, dodatnia w dół,
-    `postoj`: ile milisekund przed puszczeniem palec się nie ruszał. */
-export function czyZamknac(palec: { droga: number; predkosc: number; postoj: number }): boolean {
+    `postoj`: ile milisekund przed puszczeniem palec się nie ruszał, `przesuniecie`: px od dotknięcia. */
+export function czyZamknac(palec: {
+  droga: number;
+  predkosc: number;
+  postoj: number;
+  przesuniecie: number;
+}): boolean {
+  // Samo stuknięcie, np. drugie z podwójnego, gdy objaśnienia dopiero się otwierają.
+  if (Math.abs(palec.przesuniecie) < 8) return false;
   const predkosc = palec.postoj > 100 ? 0 : palec.predkosc;
   return predkosc > 0.5 || (palec.droga > 0.35 && predkosc > -0.5);
 }
