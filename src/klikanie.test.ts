@@ -1,4 +1,6 @@
+// Ograniczenie ruchu, bo happy-dom nie ma animacji (`animate`).
 // @vitest-environment happy-dom
+// @vitest-environment-options {"settings":{"device":{"prefersReducedMotion":"reduce"}}}
 import { mount, tick, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
@@ -95,6 +97,8 @@ beforeEach(() => {
 afterEach(async () => {
   if (aplikacja) await unmount(aplikacja);
   aplikacja = null;
+  // Znikające objaśnienia cofają historię; bez czekania cofnęłyby adres następnego testu.
+  await odswiez();
   document.body.replaceChildren();
   localStorage.clear();
   sygnaly.mockClear();
@@ -103,6 +107,7 @@ afterEach(async () => {
   czuwania = 0;
   krotkie = true;
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, 'share');
   Reflect.deleteProperty(navigator, 'canShare');
@@ -585,6 +590,315 @@ test('na 0:00 seria na powtórzenia czeka w ciszy na „Zrobione”', async () =
   await kliknij('Zrobione');
   expect(naTelefonie().wToku?.wykonane).toEqual([[{ ile: 13, kg: null }]]);
   expect(sterowanie()).toEqual(['Zatrzymaj przerwę', 'Pomiń przerwę']);
+});
+
+const tytulObjasnien = () => document.querySelector('#objasnienia-tytul')?.textContent;
+const wpisObjasnien = () => (history.state as { objasnienia?: true } | null)?.objasnienia === true;
+const DESKA_1 = 'Deska na kolanach';
+
+test('objaśnienia zatrzymują przerwę, a po zamknięciu oddają resztę czasu', async () => {
+  await doTreningu();
+  await calaSeria();
+  await mija(10);
+  const przed = zegar();
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  expect(tytulObjasnien()).toBe(DESKA_1);
+  for (const napis of ['Jak zrobić', 'Najczęstszy błąd', 'Łatwiej', 'Trudniej', 'Twoja ścieżka'])
+    expect(okno()?.textContent).toContain(napis);
+  slychac = [];
+  await mija(100);
+  expect(tytulObjasnien()).toBe(DESKA_1);
+  expect(zegar()).toBe(przed);
+  await kliknij('Zamknij');
+  expect(okno()).toBeNull();
+  expect(zegar()).toBe(przed);
+  expect(status()).toMatch(/^Przerwa\. /);
+  expect(wpisObjasnien()).toBe(false);
+  await mija(20.2);
+  expect(sterowanie()).toEqual(['Zatrzymaj odliczanie', 'Pomiń odliczanie']);
+  expect(slychac).toEqual(['ksylofon', DESKA, 'seria-druga']);
+});
+
+test('objaśnienia zatrzymują serię na czas, a wskazówka otwiera to samo', async () => {
+  await doTreningu();
+  await mija(5.2);
+  await mija(10);
+  const przed = zegar();
+  await kliknij(`Jak zrobić: ${DESKA_1}`);
+  await mija(60);
+  await kliknij('Zamknij objaśnienia');
+  expect(zegar()).toBe(przed);
+  await mija(1);
+  expect(sterowanie()).toEqual(['Zatrzymaj serię', 'Zakończ serię']);
+  await kliknij('Zakończ serię');
+  expect(naTelefonie().wToku?.wykonane[0]).toEqual([{ ile: 11, kg: null }]);
+});
+
+test('objaśnienia otwarte tuż po zmianie fazy też zatrzymują zegar', async () => {
+  await doTreningu();
+  await calaSeria();
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  await mija(60);
+  expect(zegar()).toBe('0:30');
+  await kliknij('Zamknij');
+  expect(zegar()).toBe('0:30');
+  await mija(1);
+  expect(zegar()).toBe('0:29');
+});
+
+test('objaśnienia otwarte na 0:00 czekają, a następna faza zaczyna się po nich', async () => {
+  await doTreningu();
+  await calaSeria();
+  // Czas przerwy mija, zanim zegar zdąży to zauważyć.
+  vi.setSystemTime(Date.now() + 31_000);
+  slychac = [];
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  await mija(5);
+  expect(zegar()).toBe('0:00');
+  expect(slychac).toEqual([]);
+  await kliknij('Zamknij');
+  await mija(0.2);
+  expect(status()).toMatch(/^Przygotuj się\. /);
+  expect(slychac).toEqual(['ksylofon', DESKA, 'seria-druga']);
+});
+
+test('na 0:00 serii na powtórzenia objaśnienia niczego nie kończą', async () => {
+  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia: [{ ...MOST, id: 'przysiad' }] }] });
+  await mija(100);
+  expect(zegar()).toBe('0:00');
+  const ludzik = przyciski()
+    .map(nazwa)
+    .find((n) => n.startsWith('Pokaż objaśnienia'));
+  await kliknij(ludzik ?? '');
+  expect(tytulObjasnien()).toBeDefined();
+  await mija(5);
+  await kliknij('Zamknij');
+  await mija(1);
+  expect(zegar()).toBe('0:00');
+  expect(sterowanie()).toEqual(['Zrobione']);
+});
+
+test('zegar zatrzymany ręcznie zostaje zatrzymany po objaśnieniach', async () => {
+  await doTreningu();
+  await calaSeria();
+  await mija(1);
+  await kliknij('Zatrzymaj przerwę');
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  await mija(5);
+  await kliknij('Zamknij');
+  await mija(1);
+  expect(status()).toMatch(/^Zatrzymane\. Przerwa\. /);
+  expect(sterowanie()).toEqual(['Wznów przerwę', 'Pomiń przerwę']);
+});
+
+test('deska bokiem: objaśnienia w połowie serii nie gubią sygnału ani go nie powtarzają', async () => {
+  const cwiczenia = PROBNY.cwiczenia.map((c) => ({ ...c, id: 'deska-bokiem' }));
+  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia }] });
+  await mija(5.2);
+  await mija(14);
+  expect(sygnaly).toHaveBeenCalledTimes(1);
+  // Połowa mija między odświeżeniami zegara.
+  vi.setSystemTime(Date.now() + 1_150);
+  await kliknij('Pokaż objaśnienia: Deska bokiem, kolana');
+  expect(sygnaly).toHaveBeenCalledTimes(2);
+  await mija(20);
+  await kliknij('Zamknij');
+  await mija(5);
+  expect(sygnaly).toHaveBeenCalledTimes(2);
+});
+
+test('objaśnienia rozgrzewki zatrzymują ruch i mają samą wskazówkę', async () => {
+  await otworz('#szczegoly/probny');
+  await kliknij('Start treningu');
+  await kliknij('Pokaż objaśnienia: Marsz w miejscu');
+  expect(okno()?.textContent).toContain('machaj rękami w rytm kroków');
+  expect(okno()?.textContent).not.toContain('Jak zrobić');
+  await mija(200);
+  expect(zegar()).toBe('3:00');
+  await kliknij('Zamknij');
+  await mija(10);
+  expect(zegar()).toBe('2:50');
+  expect(status()).toBe('Marsz w miejscu');
+
+  await kliknij('Zatrzymaj ruch');
+  await kliknij('Jak zrobić: Marsz w miejscu');
+  await kliknij('Zamknij');
+  await mija(10);
+  expect(status()).toBe('Zatrzymane. Marsz w miejscu');
+  expect(zegar()).toBe('2:50');
+});
+
+test('„wstecz” zamyka tylko objaśnienia, a drugie pyta o zakończenie treningu', async () => {
+  await doTreningu();
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  expect(wpisObjasnien()).toBe(true);
+  await wstecz();
+  expect(okno()).toBeNull();
+  expect(location.hash).toBe('#trening');
+  expect(naEkranie()).toContain('Ćwiczenie 1 z 1');
+  await wstecz();
+  expect(tytulOkna()).toBe('Zakończyć trening?');
+  expect(location.hash).toBe('#trening');
+});
+
+test('po zamknięciu objaśnień przyciskiem pierwsze „wstecz” pyta o zakończenie treningu', async () => {
+  await doTreningu();
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  await kliknij('Zamknij');
+  await wstecz();
+  expect(tytulOkna()).toBe('Zakończyć trening?');
+});
+
+test('Escape i okno zamknięte przez przeglądarkę zamykają objaśnienia i zdejmują wpis', async () => {
+  await doTreningu();
+  const escape = new Event('cancel', { cancelable: true });
+  for (const zamknij of [() => okno()?.dispatchEvent(escape), () => okno()?.close()]) {
+    await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+    expect(wpisObjasnien()).toBe(true);
+    zamknij();
+    await odswiez();
+    expect(okno()).toBeNull();
+    expect(wpisObjasnien()).toBe(false);
+    expect(location.hash).toBe('#trening');
+    expect(status()).not.toContain('Zatrzymane');
+  }
+  expect(escape.defaultPrevented).toBe(true);
+});
+
+test('drugie szybkie stuknięcie X w objaśnieniach nie pyta o koniec treningu', async () => {
+  await doTreningu();
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  await kliknij('Zamknij objaśnienia');
+  await kliknij('Zakończ trening');
+  expect(okno()).toBeNull();
+  await mija(1);
+  await kliknij('Zakończ trening');
+  expect(tytulOkna()).toBe('Zakończyć trening?');
+});
+
+test('drugie szybkie stuknięcie „Zamknij” w Szczegółach nie zaczyna treningu', async () => {
+  await otworz('#szczegoly/probny');
+  const wiersz = przyciski().find((p) => p.textContent.includes(DESKA_1));
+  wiersz?.click();
+  await odswiez();
+  expect(tytulObjasnien()).toBe(DESKA_1);
+  expect(naEkranie()).toContain('Start treningu');
+  await kliknij('Zamknij');
+  await kliknij('Start treningu');
+  expect(location.hash).toBe('#szczegoly/probny');
+  expect(naEkranie()).not.toContain('Rozgrzewka');
+  await mija(1);
+  await kliknij('Start treningu');
+  expect(naEkranie()).toContain('Rozgrzewka');
+});
+
+/** Pociągnięcie nazwy: o ile pikseli w dół i ile milisekund palec stoi przed puszczeniem. */
+async function pociagnij(piksele: number, postoj: number) {
+  const nazwaCwiczenia = document.querySelector('#objasnienia-tytul');
+  const palec = (rodzaj: string, clientY: number) =>
+    nazwaCwiczenia?.dispatchEvent(
+      new PointerEvent(rodzaj, { bubbles: true, isPrimary: true, pointerId: 1, clientY }),
+    );
+  palec('pointerdown', 20);
+  await odswiez();
+  palec('pointermove', 20 + piksele);
+  await new Promise((r) => setTimeout(r, postoj));
+  palec('pointerup', 20 + piksele);
+  await odswiez();
+}
+
+test('pociągnięcie nazwy w dół zamyka objaśnienia także przy ograniczeniu ruchu', async () => {
+  await doTreningu();
+  await kliknij(`Pokaż objaśnienia: ${DESKA_1}`);
+  await pociagnij(30, 150);
+  expect(tytulObjasnien()).toBe(DESKA_1);
+  await pociagnij(100, 150);
+  expect(okno()).toBeNull();
+  expect(wpisObjasnien()).toBe(false);
+});
+
+test('własne ćwiczenie w treningu ma samą wskazówkę i niczego nie otwiera', async () => {
+  const cwiczenia = PROBNY.cwiczenia.map((c) => ({ ...c, id: 'wlasne-1', nazwa: 'Mój ruch' }));
+  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia }] });
+  expect(naEkranie()).toContain('ciało w linii');
+  expect(
+    przyciski()
+      .map(nazwa)
+      .filter((n) => /objaśnienia|Jak zrobić/.test(n)),
+  ).toEqual([]);
+});
+
+const WLASNE = {
+  id: 'wlasne-9',
+  nazwa: 'Pajacyki',
+  wskazowka: 'lekko na palcach',
+  partia: 'Nogi',
+  rodzaj: 'powtorzenia',
+  serie: 3,
+  ile: 10,
+  hantle: 0,
+} as const;
+
+/** Biblioteka, zakładka „Ćwiczenia”, z otwartymi objaśnieniami. */
+async function wBibliotece(cwiczenie: string) {
+  await otworz('#start', { cwiczenia: [WLASNE] });
+  location.hash = '#biblioteka';
+  await odswiez();
+  await kliknij('Ćwiczenia');
+  przyciski()
+    .find((p) => p.querySelector('.nazwa')?.textContent === cwiczenie)
+    ?.click();
+  await odswiez();
+  expect(tytulObjasnien()).toBe(cwiczenie);
+}
+
+test('Biblioteka zostaje pod objaśnieniami, a „wstecz” wraca do niej', async () => {
+  await wBibliotece('Przysiad');
+  await wstecz();
+  expect(okno()).toBeNull();
+  expect(location.hash).toBe('#biblioteka');
+  expect(naEkranie()).toContain('Biblioteka');
+  await wstecz();
+  expect(location.hash).toBe('#start');
+});
+
+test('„wstecz” ze Szczegółów otwartych z objaśnień wraca do Biblioteki za pierwszym razem', async () => {
+  await wBibliotece('Przysiad');
+  // Udawane replace() dopisuje wpis zamiast go podmienić, a prawdziwe zgłasza też zmianę adresu.
+  vi.spyOn(location, 'replace').mockImplementation((adres) => {
+    history.replaceState(null, '', adres);
+  });
+  const link = [...(okno()?.querySelectorAll('a') ?? [])].find((a) => a.hash.includes('cale'));
+  const ile = history.length;
+  link?.click();
+  await odswiez();
+  expect(location.hash).toBe(link?.hash);
+  expect(history.length).toBe(ile);
+  expect(okno()).toBeNull();
+  expect(naEkranie()).toContain('Start treningu');
+  await wstecz();
+  expect(location.hash).toBe('#biblioteka');
+  expect(naEkranie()).toContain('Biblioteka');
+  await wstecz();
+  expect(location.hash).toBe('#start');
+});
+
+test('„Zmień” i „Usuń” przy własnym ćwiczeniu zdejmują wpis objaśnień z historii', async () => {
+  for (const [napis, tytul] of [
+    ['Zmień', 'Zmień ćwiczenie'],
+    ['Usuń', 'Usunąć „Pajacyki”?'],
+  ] as const) {
+    await wBibliotece('Pajacyki');
+    expect(okno()?.textContent).toContain('lekko na palcach');
+    await kliknij(napis);
+    expect(tytulOkna()).toBe(tytul);
+    expect(wpisObjasnien()).toBe(false);
+    expect(location.hash).toBe('#biblioteka');
+    await wstecz();
+    expect(location.hash).toBe('#start');
+    if (aplikacja) await unmount(aplikacja);
+    aplikacja = null;
+  }
 });
 
 test('„Pomiń tylko to ćwiczenie” i wyjście z rozgrzewki urywają zapowiedź', async () => {

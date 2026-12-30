@@ -1,7 +1,8 @@
 <script lang="ts">
   import Ikona from './Ikona.svelte';
   import KartaStopnia from './KartaStopnia.svelte';
-  import OknoCwiczenia from './OknoCwiczenia.svelte';
+  import Objasnienia from './Objasnienia.svelte';
+  import type { Zrodla } from './przejscie';
   import { wyglad, type PytanieOStopien } from './sciezki';
   import {
     CWICZENIA,
@@ -15,7 +16,7 @@
     sprzetStopnia,
   } from './teksty';
   import { liczbaSerii, szacowaneMinuty, type Cwiczenie, type Trening } from './treningi';
-  import WierszCwiczenia from './WierszCwiczenia.svelte';
+  import WierszCwiczenia, { zrodlaWiersza } from './WierszCwiczenia.svelte';
 
   type Props = {
     trening: Trening;
@@ -44,7 +45,7 @@
     onzmien,
   }: Props = $props();
 
-  let otwarte = $state.raw<Cwiczenie | null>(null);
+  let otwarte = $state.raw<{ cwiczenie: Cwiczenie; zrodla: Zrodla } | null>(null);
   const serie = $derived(liczbaSerii(trening));
   const minuty = $derived(szacowaneMinuty(trening));
   const podpis = (c: Cwiczenie) =>
@@ -97,7 +98,11 @@
 <ul class="karta lista">
   {#each trening.cwiczenia as c (c.id)}
     <li>
-      <button class="wiersz-cwiczenia" aria-haspopup="dialog" onclick={() => (otwarte = c)}>
+      <button
+        class="wiersz-cwiczenia"
+        aria-haspopup="dialog"
+        onclick={(e) => (otwarte = { cwiczenie: c, zrodla: zrodlaWiersza(e.currentTarget) })}
+      >
         <WierszCwiczenia id={wyglad(c)} nazwa={c.nazwa} podpis={podpis(c)} />
         <span class="dawka">{c.serie}×{dawka(c)}</span>
         <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
@@ -114,7 +119,7 @@
 </div>
 
 {#if otwarte}
-  <OknoCwiczenia cwiczenie={otwarte} onwroc={() => (otwarte = null)} />
+  <Objasnienia {...otwarte} onwroc={() => (otwarte = null)} />
 {/if}
 
 <style>

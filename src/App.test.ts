@@ -2,10 +2,11 @@ import { render } from 'svelte/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
 import Cwiczenia from './Cwiczenia.svelte';
-import OknoCwiczenia from './OknoCwiczenia.svelte';
+import Objasnienia from './Objasnienia.svelte';
 import OknoSesji from './OknoSesji.svelte';
 import Podsumowanie from './Podsumowanie.svelte';
 import { doZapisu, rozpocznij, zakoncz, zakonczSerie } from './przebieg';
+import type { Zrodla } from './przejscie';
 import { przedTreningiem } from './rozgrzewka';
 import RuchRozgrzewki from './RuchRozgrzewki.svelte';
 import TrybTreningu from './TrybTreningu.svelte';
@@ -164,13 +165,13 @@ test('Biblioteka pokazuje kafelki wszystkich treningów i ich liczbę', () => {
 
 const PRZYSIAD = CALE_CIALO_15.cwiczenia[0]!;
 
-test('okno ćwiczenia ma komentarz, a przy własnym samą wskazówkę', () => {
+/** Źródła i zamykanie działają dopiero w przeglądarce: sprawdza je klikanie.test.ts. */
+const BEZ_EKRANU = { zrodla: {} as Zrodla, onwroc: () => {} };
+
+test('objaśnienia ćwiczenia mają komentarz, a przy własnym samą wskazówkę', () => {
   const okno = (id: string) =>
-    render(OknoCwiczenia, {
-      props: {
-        cwiczenie: { ...PRZYSIAD, id, wskazowka: 'plecy proste' },
-        onwroc: () => {},
-      },
+    render(Objasnienia, {
+      props: { cwiczenie: { ...PRZYSIAD, id, wskazowka: 'plecy proste' }, ...BEZ_EKRANU },
     }).body;
   const gotowe = okno('przysiad');
   for (const napis of ['Jak zrobić', 'Najczęstszy błąd', 'Łatwiej', 'Trudniej'])
@@ -179,10 +180,10 @@ test('okno ćwiczenia ma komentarz, a przy własnym samą wskazówkę', () => {
   expect(okno('wlasne-1')).not.toContain('Jak zrobić');
 });
 
-test('okno pompek pokazuje ścieżkę: cel przy obecnym stopniu i co dalej', () => {
+test('objaśnienia pompek pokazują ścieżkę: cel przy obecnym stopniu i co dalej', () => {
   const okno = (stopien: number, ile: number) =>
-    render(OknoCwiczenia, {
-      props: { cwiczenie: { ...PRZYSIAD, id: 'pompki', stopien, ile }, onwroc: () => {} },
+    render(Objasnienia, {
+      props: { cwiczenie: { ...PRZYSIAD, id: 'pompki', stopien, ile }, ...BEZ_EKRANU },
     }).body.replace(/<!--.*?-->/g, '');
   const drugi = okno(2, 9);
   expect(drugi).toContain('Twoja ścieżka');

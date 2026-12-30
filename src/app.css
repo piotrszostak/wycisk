@@ -107,6 +107,14 @@ button {
   padding: var(--odstep-l) var(--odstep-xl);
 }
 
+/* Karta z ludzikiem: w treningu i w objaśnieniach ta sama, żeby przy przejściu nie drgnęła. */
+.scena {
+  width: 100%;
+  height: clamp(91px, 54dvh - 255px, 220px);
+  flex-shrink: 0;
+  padding: var(--odstep-xs);
+}
+
 .kafelek {
   background: var(--kolor-karta);
   border-radius: var(--rog-kafelek);

@@ -1,6 +1,19 @@
 // W treści aplikacji, bo dźwięk z osobnego pliku nie zawsze gra bez internetu (Safari pobiera go w częściach).
 import { nazwaPliku } from './glos';
+import { podwojneStukniecie } from './przebieg';
 import ksylofon from './zasoby/ksylofon.mp3?inline';
+
+/** Po stuknięciu, które odsłania inny ekran: drugie, zaraz po nim, trafiłoby w przycisk spod spodu. */
+export function pominDrugieStukniecie() {
+  const fazaOd = Date.now();
+  const nasluch = (e: Event) => {
+    if (podwojneStukniecie({ fazaOd }, Date.now())) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    } else document.removeEventListener('click', nasluch, true);
+  };
+  document.addEventListener('click', nasluch, true);
+}
 
 let gra: HTMLAudioElement | null = null;
 /** Adresy dźwięków, które zagrają po tym, co gra teraz. */

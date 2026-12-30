@@ -42,6 +42,8 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 4. Objaśnienia zamiast okna (najpierw `/szkic`, potem `/prototyp` ruchu; Opus, niski)
 
+(zrobione 2026-12-30; na telefonie jeszcze bez próby; otwarta sprawa pola dotyku nad ludzikiem jest niżej)
+
 - Nowy widok działa wszędzie: w treningu, rozgrzewce, Bibliotece i Szczegółach. Okno `OknoCwiczenia` znika.
 - W treningu i rozgrzewce otwiera go stuknięcie w ludzika. Wskazówka ze strzałką pod nazwą otwiera to samo. (drugie zdanie: założenie)
 - Nazwa ćwiczenia płynnie przechodzi na górę, w miejsce „Ćwiczenie 2 z 5” i nazwy treningu. Ludzik zostaje, a wszystko pod nim zastępują objaśnienia.
@@ -50,7 +52,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 - Wejście zatrzymuje zegar, wyjście go wznawia. Zegar zatrzymany wcześniej ręcznie zostaje zatrzymany. (drugie zdanie: założenie)
 - X w objaśnieniach zamyka tylko je, a szybkie drugie stuknięcie nie może otworzyć „Zakończyć trening?”. (założenie)
 
-**Wybrane 2026-12-30** (szkic i prototyp, powody w decyzjach): jedna strona przewijana pod stojącym ludzikiem, przejście „tekst od dołu”. Zostało zbudować. Wszystko niżej to założenia agenta.
+**Wybrane 2026-12-30** (szkic i prototyp, powody w decyzjach): jedna strona przewijana pod stojącym ludzikiem, przejście „tekst od dołu”. Wszystko niżej to założenia agenta.
 
 Na ekranie, od góry:
 
@@ -70,6 +72,8 @@ Kroki budowy (testy najpierw, jeden podagent po kolei; Opus, niski), potem podgl
 5. **Ruch.** Web Animations API jak w `_prototyp/objasnienia/index.html` (280 ms): te same animacje grają do przodu, do tyłu i pod palcem, więc zamknięcie w trakcie otwierania zawraca bez skoku. Tło gaśnie do 40% drogi, tekst rusza od 30%. Puszczenie palca zamyka po 35% drogi albo przy szybkim ruchu w dół. Przy ograniczeniu ruchu zmiana jest natychmiastowa. Decyzja „zamknąć czy wrócić” to osobna funkcja z testem.
 
 Do sprawdzenia testami klikania: zegar stoi i rusza z tym samym czasem (przerwa, seria na czas, rozgrzewka, także tuż po zmianie fazy i na 0:00); ręczna pauza zostaje; „wstecz” zamyka tylko objaśnienia, a drugie pyta „Zakończyć trening?”; szybkie drugie stuknięcie X i „Zamknij” nic nie robi, a po sekundzie działa; Biblioteka i Szczegóły zostają pod spodem; własne ćwiczenie ma samą wskazówkę.
+
+**Do decyzji:** na ekranie 360×640 pole dotyku kresek przykrywa górne 20 z 91 px karty z ludzikiem. Stuknięcie w głowę ludzika może więc przeskoczyć do innego ćwiczenia, a niedokończona seria przepada. Rekomendacja: pole dotyku kresek kończy się przy karcie, więc ma 24 px zamiast 44 px. Druga opcja: zostaje, jak jest.
 
 ### 5. Podświetlanie na ludziku i brakujące objaśnienia
 

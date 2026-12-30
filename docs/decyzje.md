@@ -546,6 +546,7 @@ Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wraz
 - **Własne ćwiczenie pokazuje tylko wskazówkę użytkownika**, bez podświetlania. Powód: zamiast ludzika ma literę, a zapis danych zostaje bez zmian. _Odrzucone:_ dodatkowe pola w formularzu.
 - **Założenia agenta z kroku 1:** znak ⏸ (po zatrzymaniu ▶) stoi w zegarze pod podpisem, bez przesuwania czasu; prawy boczny przycisk zniknął, a „Pomiń rozgrzewkę” stoi w jednej linii z „Pomiń ruch”; przy ograniczeniu ruchu zatrzymany zegar jest tylko przygaszony.
 - **Założenia agenta z kroku 2:** czas liczy się z planu, więc −/+ go nie zmienia; w pauzie mryga kółko i czas, a liczba świeci dalej; na 0:00 znika znak ⏸, bo nie ma czego zatrzymać. Zwykłe powtórzenie to 3 s, wersje „3 s w dół”, „2 s na dole”, „2 s na górze” i „3 s zatrzymania” 5 s, „4 s w dół” 6 s, „5 s zatrzymania” 7 s; z tych samych liczb są minuty treningu.
+- **Założenia agenta z kroku 4:** „Twoja ścieżka” stoi na końcu, po „Trudniej”, a nie jak w oknie nad „Jak zrobić”; nazwa ma najwyżej dwa wiersze, dłuższa kończy się wielokropkiem; zegar rusza, gdy objaśnienia już znikną; blokada drugiego stuknięcia działa po X i „Zamknij”, a nie po Escape, „wstecz” i pociągnięciu; krótkie, szybkie szarpnięcie nazwy w dół też zamyka.
 - **Ekran „Zostało do zrobienia” to lista tylko z tym, co zostało**, wyglądem jak w Szczegółach. Powód: zrobione widać na górnym pasku. _Odrzucone:_ cały trening ze zrobionymi przygaszonymi; jedno ćwiczenie naraz.
 
   ```

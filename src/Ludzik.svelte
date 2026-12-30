@@ -3,8 +3,15 @@
   import { kadr, LUDZIKI, szkielet, type Punkt } from './ludziki';
 
   /** Ćwiczenie bez ludzika (własne) pokazuje pierwszą literę nazwy. */
-  type Props = { id: string; nazwa: string; ruch?: boolean; opis?: string };
-  let { id, nazwa, ruch = false, opis }: Props = $props();
+  type Props = {
+    id: string;
+    nazwa: string;
+    ruch?: boolean;
+    /** Chwila z performance.now(), wspólna dla dwóch ludzików w tym samym ruchu; bez niej własna. */
+    startRuchu?: number | undefined;
+    opis?: string;
+  };
+  let { id, nazwa, ruch = false, startRuchu, opis }: Props = $props();
 
   const MS_NA_POZE = 1200;
   // Druga poza najlepiej pokazuje ćwiczenie, więc od niej zaczyna się ruch i jej używa miniatura.
@@ -22,7 +29,7 @@
     const { pozy } = ludzik;
     faza = NAJLEPSZA_POZA;
     if (!ruch || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const start = performance.now();
+    const start = startRuchu ?? performance.now();
     let klatka = requestAnimationFrame(function rysuj(teraz) {
       faza = (NAJLEPSZA_POZA + Math.max(0, teraz - start) / MS_NA_POZE) % pozy.length;
       klatka = requestAnimationFrame(rysuj);

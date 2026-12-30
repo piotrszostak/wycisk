@@ -3,7 +3,7 @@
   import NaglowekTreningu from './NaglowekTreningu.svelte';
   import Nastepne from './Nastepne.svelte';
   import Odliczanie from './Odliczanie.svelte';
-  import { zostalo } from './przebieg';
+  import { rusz, zatrzymaj, zostalo } from './przebieg';
   import {
     nastepnyRuch,
     poCzasie,
@@ -72,6 +72,22 @@
     if (nowa?.fazaOd !== r.fazaOd) ucisz();
     onzmiana(nowa);
   }
+
+  /** Czy zegar stoi przez objaśnienia; zatrzymany ręcznie nie rusza po ich zamknięciu. */
+  let stoiPrzezObjasnienia = false;
+
+  function otwartoObjasnienia() {
+    teraz = Date.now();
+    const nowa = zatrzymaj(r, teraz);
+    stoiPrzezObjasnienia = nowa !== r;
+    onzmiana(nowa);
+  }
+
+  function zamknietoObjasnienia() {
+    if (!stoiPrzezObjasnienia) return;
+    teraz = Date.now();
+    onzmiana(rusz(r, teraz));
+  }
 </script>
 
 <NaglowekTreningu
@@ -86,9 +102,7 @@
   {onwyjdz}
 />
 
-<Scena id={ruch.id} nazwa={ruch.nazwa}>
-  <p class="przygaszony">{ruch.wskazowka}</p>
-</Scena>
+<Scena cwiczenie={ruch} onotworz={otwartoObjasnienia} onzamknij={zamknietoObjasnienia} />
 
 <p class="tylko-czytnik" role="status">{pauza ? 'Zatrzymane. ' : ''}{ruch.nazwa}</p>
 

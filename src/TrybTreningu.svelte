@@ -1,12 +1,10 @@
 <script lang="ts">
   import { zapowiedzSerii } from './glos';
   import Ikona from './Ikona.svelte';
-  import { KOMENTARZE } from './komentarze';
   import { element } from './lista';
   import NaglowekTreningu from './NaglowekTreningu.svelte';
   import Nastepne from './Nastepne.svelte';
   import Odliczanie from './Odliczanie.svelte';
-  import OknoCwiczenia from './OknoCwiczenia.svelte';
   import PasekPostepu from './PasekPostepu.svelte';
   import {
     ciezaryDla,
@@ -19,11 +17,13 @@
     PRZYGOTOWANIE,
     przejdzDo,
     przelaczPauze,
+    rusz,
     stanCwiczen,
     trwanie,
     uplynelo,
     zakoncz,
     zakonczSerie,
+    zatrzymaj,
     zmienCiezar,
     zmienGume,
     zmienPowtorzenia,
@@ -49,7 +49,7 @@
     opisReszty,
     ZOSTALO,
   } from './teksty';
-  import { czasSerii, OPORY, type Cwiczenie } from './treningi';
+  import { czasSerii, OPORY } from './treningi';
   import type { Sesja } from './zapis';
   import Zostalo from './Zostalo.svelte';
 
@@ -120,8 +120,6 @@
   );
   let zmianaCiezaru = $state(false);
   let zmianaGumy = $state(false);
-  // Zapamiętane przy otwarciu: seria na czas może się pod oknem skończyć i przejść do następnego.
-  let otwarte = $state.raw<Cwiczenie | null>(null);
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
@@ -180,6 +178,22 @@
     stuknieto(przelaczPauze(p, teraz));
   }
 
+  /** Czy zegar stoi przez objaśnienia; zatrzymany ręcznie nie rusza po ich zamknięciu. */
+  let stoiPrzezObjasnienia = false;
+
+  function otwartoObjasnienia() {
+    odswiezZegar();
+    const nowy = zatrzymaj(p, teraz);
+    stoiPrzezObjasnienia = nowy !== p;
+    onzmiana(nowy);
+  }
+
+  function zamknietoObjasnienia() {
+    if (!stoiPrzezObjasnienia) return;
+    odswiezZegar();
+    onzmiana(rusz(p, teraz));
+  }
+
   function dalej() {
     teraz = Date.now();
     stuknieto(p.faza === 'seria' ? zakonczSerie(p, teraz) : pomin(p, teraz));
@@ -231,7 +245,7 @@
     onzakoncz={pominReszte}
   />
 {:else}
-  <Scena id={wyglad(cwiczenie)} nazwa={cwiczenie.nazwa}>
+  <Scena {cwiczenie} onotworz={otwartoObjasnienia} onzamknij={zamknietoObjasnienia}>
     {#if kg !== null}
       <button
         class="ciezar"
@@ -245,20 +259,6 @@
       <button class="ciezar" aria-label="{guma([opor])}, zmień" onclick={() => (zmianaGumy = true)}>
         <span>{guma([opor])}</span>
       </button>
-    {/if}
-    {#if KOMENTARZE[wyglad(cwiczenie)]}
-      <button
-        class="wskazowka przygaszony"
-        aria-label="Jak zrobić: {cwiczenie.nazwa}"
-        aria-haspopup="dialog"
-        aria-describedby="wskazowka"
-        onclick={() => (otwarte = cwiczenie)}
-      >
-        <span id="wskazowka">{cwiczenie.wskazowka}</span>
-        <Ikona nazwa="dalej" rozmiar={16} />
-      </button>
-    {:else}
-      <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
     {/if}
   </Scena>
 
@@ -332,10 +332,6 @@
   {/if}
 {/if}
 
-{#if otwarte}
-  <OknoCwiczenia cwiczenie={otwarte} onwroc={() => (otwarte = null)} />
-{/if}
-
 {#if zmianaCiezaru && kg !== null}
   <Pytanie
     tytul={cwiczenie.hantle === 2 ? 'Ciężar jednego hantla' : 'Ciężar hantla'}
@@ -385,21 +381,6 @@
     background: var(--kolor-karta);
     font-size: 13px;
     font-weight: 600;
-  }
-
-  button.wskazowka {
-    min-height: 44px;
-    margin-block: calc(-1 * var(--odstep-m));
-    padding: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--odstep-xs);
-    background: none;
-    text-align: left;
-  }
-
-  button.wskazowka:active {
-    opacity: 0.75;
   }
 
   /* Pole dotyku ma 44 px, ale nie rozpycha ekranu: wystaje poza widoczny znaczek. */

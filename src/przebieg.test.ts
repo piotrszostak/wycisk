@@ -17,6 +17,8 @@ import {
   pomin,
   pominCwiczenie,
   przelaczPauze,
+  rusz,
+  zatrzymaj,
   zostalo,
   rozpocznij,
   sesjaZPrzebiegu,
@@ -114,6 +116,34 @@ test('zatrzymana przerwa stoi, a po wznowieniu liczy dalej od tego samego miejsc
   expect(zostalo(wznowiona, poSekundach(505))).toBe(15_000);
   expect(uplynelo(wznowiona, poSekundach(519)).faza).toBe('przerwa');
   expect(uplynelo(wznowiona, poSekundach(520)).faza).toBe('seria');
+});
+
+test('zegar zatrzymany przez objaśnienia oddaje resztę czasu, także tuż po zmianie fazy', () => {
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  const stoi = zatrzymaj(przerwa, poSekundach(20.1));
+  expect(stoi).toMatchObject({ faza: 'przerwa', doKiedy: null, pauza: 29_900 });
+  expect(rusz(stoi, poSekundach(500))).toMatchObject({
+    faza: 'przerwa',
+    doKiedy: poSekundach(529.9),
+    pauza: null,
+  });
+});
+
+test('zatrzymanie po czasie zostawia 0, a dalej prowadzi dopiero zegar po ruszeniu', () => {
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  const stoi = zatrzymaj(przerwa, poSekundach(50.1));
+  expect(stoi).toMatchObject({ faza: 'przerwa', pauza: 0 });
+  expect(uplynelo(stoi, poSekundach(90))).toBe(stoi);
+  const ruszyl = rusz(stoi, poSekundach(100));
+  expect(ruszyl).toMatchObject({ faza: 'przerwa', doKiedy: poSekundach(100), pauza: null });
+  expect(uplynelo(ruszyl, poSekundach(100)).faza).toBe('seria');
+});
+
+test('zatrzymanie stojącego i ruszenie idącego zegara nic nie zmienia', () => {
+  const idzie = rozpocznij(PROBNY, [], START);
+  expect(rusz(idzie, poSekundach(5))).toBe(idzie);
+  const stoi = zatrzymaj(idzie, poSekundach(5));
+  expect(zatrzymaj(stoi, poSekundach(9))).toBe(stoi);
 });
 
 test('zatrzymaną przerwę można pominąć, a następna przerwa rusza od pełnych 30 s', () => {

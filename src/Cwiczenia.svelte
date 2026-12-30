@@ -10,11 +10,12 @@
   import { cwiczeniaZTreningow, FILTRY_CWICZEN, przefiltruj } from './biblioteka';
   import Filtry from './Filtry.svelte';
   import Ikona from './Ikona.svelte';
-  import OknoCwiczenia from './OknoCwiczenia.svelte';
+  import Objasnienia from './Objasnienia.svelte';
+  import type { Zrodla } from './przejscie';
   import Pytanie from './Pytanie.svelte';
   import { CWICZENIA, liczbaSlowo, sprzetCwiczenia } from './teksty';
   import type { Trening, WlasneCwiczenie } from './treningi';
-  import WierszCwiczenia from './WierszCwiczenia.svelte';
+  import WierszCwiczenia, { zrodlaWiersza } from './WierszCwiczenia.svelte';
 
   type Props = {
     treningi: readonly Trening[];
@@ -28,10 +29,10 @@
 
   const wszystkie = $derived(cwiczeniaZTreningow(treningi, wlasne));
   const pasujace = $derived(przefiltruj(wszystkie, FILTRY_CWICZEN, wybrane));
-  let otwarteId = $state<string | null>(null);
+  let wybor = $state.raw<{ id: string; zrodla: Zrodla } | null>(null);
   let usuwanie = $state(false);
-  const otwarte = $derived(wszystkie.find((c) => c.id === otwarteId));
-  const wlasneOtwarte = $derived(wlasne.find((c) => c.id === otwarteId));
+  const otwarte = $derived(wszystkie.find((c) => c.id === wybor?.id));
+  const wlasneOtwarte = $derived(wlasne.find((c) => c.id === wybor?.id));
 
   let lista = $state.raw<HTMLUListElement>();
 
@@ -43,8 +44,15 @@
   }
 
   function zamknij() {
-    otwarteId = null;
+    wybor = null;
     usuwanie = false;
+  }
+
+  /** Trening zastępuje w historii objaśnienia, więc „wstecz” wraca z niego prosto do Biblioteki. */
+  function doTreningu(e: MouseEvent, adres: string) {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    location.replace(adres);
   }
 </script>
 
@@ -59,7 +67,11 @@
   <ul class="karta lista" bind:this={lista}>
     {#each pasujace as c (c.id)}
       <li>
-        <button class="wiersz-cwiczenia" aria-haspopup="dialog" onclick={() => (otwarteId = c.id)}>
+        <button
+          class="wiersz-cwiczenia"
+          aria-haspopup="dialog"
+          onclick={(e) => (wybor = { id: c.id, zrodla: zrodlaWiersza(e.currentTarget) })}
+        >
           <WierszCwiczenia id={c.id} nazwa={c.nazwa} podpis={sprzetCwiczenia(c)} />
           <span class="dalej przygaszony"><Ikona nazwa="dalej" rozmiar={16} /></span>
         </button>
@@ -87,13 +99,14 @@
       Usuń ćwiczenie
     </button>
   </Pytanie>
-{:else if otwarte}
-  <OknoCwiczenia cwiczenie={otwarte} onwroc={zamknij}>
+{:else if otwarte && wybor}
+  <Objasnienia cwiczenie={otwarte} zrodla={wybor.zrodla} onwroc={zamknij}>
     {#if otwarte.treningi.length > 0}
       <h3 class="nadtytul">{otwarte.treningi.length === 1 ? 'W treningu' : 'W treningach'}</h3>
     {/if}
     {#each otwarte.treningi as t (t.id)}
-      <a class="przycisk" href="#szczegoly/{t.id}">{t.nazwa}</a>
+      {const adres = $derived(`#szczegoly/${t.id}`)}
+      <a class="przycisk" href={adres} onclick={(e) => doTreningu(e, adres)}>{t.nazwa}</a>
     {/each}
     {#if wlasneOtwarte}
       <h3 class="nadtytul">Własne ćwiczenie</h3>
@@ -112,7 +125,7 @@
         <p class="podpowiedz przygaszony">Da się usunąć, gdy nie ma go w żadnym treningu.</p>
       {/if}
     {/if}
-  </OknoCwiczenia>
+  </Objasnienia>
 {/if}
 
 <style>

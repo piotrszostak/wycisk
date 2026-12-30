@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { czuwaj, nieGasEkranu, powiedz, sygnal, ucisz } from './telefon';
+import { czuwaj, nieGasEkranu, pominDrugieStukniecie, powiedz, sygnal, ucisz } from './telefon';
 
 afterEach(() => {
   ucisz();
@@ -29,6 +29,42 @@ function telefon() {
   vi.stubGlobal('navigator', { wakeLock: { request }, vibrate });
   return { strona, blokady, vibrate };
 }
+
+/** Strona z jednym przyciskiem; zwraca, czy stuknięcie do niego doszło. */
+function stronaZPrzyciskiem() {
+  const { strona } = telefon();
+  return () => {
+    const klik = new Event('click', { cancelable: true });
+    const doszlo = vi.fn();
+    strona.addEventListener('click', doszlo, { once: true });
+    strona.dispatchEvent(klik);
+    strona.removeEventListener('click', doszlo);
+    return doszlo.mock.calls.length > 0 && !klik.defaultPrevented;
+  };
+}
+
+test('drugie szybkie stuknięcie przepada, a po 0,6 s stuknięcia znów działają', () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 });
+  const stuknij = stronaZPrzyciskiem();
+  pominDrugieStukniecie();
+  vi.setSystemTime(1_000_300);
+  expect(stuknij()).toBe(false);
+  vi.setSystemTime(1_000_599);
+  expect(stuknij()).toBe(false);
+  vi.setSystemTime(1_000_600);
+  expect(stuknij()).toBe(true);
+  // Nasłuch już się sprzątnął, więc cofnięty później zegar niczego nie blokuje.
+  vi.setSystemTime(1_000_100);
+  expect(stuknij()).toBe(true);
+});
+
+test('zegar telefonu cofnięty tuż po stuknięciu nie blokuje następnych', () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 });
+  const stuknij = stronaZPrzyciskiem();
+  pominDrugieStukniecie();
+  vi.setSystemTime(900_000);
+  expect(stuknij()).toBe(true);
+});
 
 test('ekran nie gaśnie w trakcie treningu, także po powrocie do aplikacji', async () => {
   const { strona, blokady } = telefon();

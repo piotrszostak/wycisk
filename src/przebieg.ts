@@ -272,12 +272,23 @@ export function polowaMiedzy(p: Przebieg, od: number, teraz: number): boolean {
   return od < polowa && polowa <= teraz;
 }
 
+type Zegar = Pick<Przebieg, 'doKiedy' | 'pauza'>;
+
+/** Zatrzymuje zegar na czas objaśnień, też rozgrzewki. Po czasie zostawia 0 ms i nie przechodzi dalej. */
+export function zatrzymaj<T extends Zegar>(p: T, teraz: number): T {
+  return p.doKiedy === null ? p : { ...p, doKiedy: null, pauza: zostalo(p, teraz) };
+}
+
+/** Rusza zatrzymany zegar od tego samego miejsca. */
+export function rusz<T extends Zegar>(p: T, teraz: number): T {
+  return p.pauza === null ? p : { ...p, doKiedy: teraz + p.pauza, pauza: null };
+}
+
 export function przelaczPauze(p: Przebieg, teraz: number): Przebieg {
   if (podwojneStukniecie(p, teraz)) return p;
-  if (p.pauza !== null) return { ...p, doKiedy: teraz + p.pauza, pauza: null };
-  if (p.doKiedy === null) return p;
-  if (teraz >= p.doKiedy) return uplynelo(p, teraz);
-  return { ...p, doKiedy: null, pauza: zostalo(p, teraz) };
+  if (p.pauza !== null) return rusz(p, teraz);
+  if (p.doKiedy !== null && teraz >= p.doKiedy) return uplynelo(p, teraz);
+  return zatrzymaj(p, teraz);
 }
 
 /** Kończy przerwę albo przygotowanie przed czasem. */

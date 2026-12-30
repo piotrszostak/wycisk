@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { LUDZIKI } from './ludziki';
+import { rusz, zatrzymaj } from './przebieg';
 import {
   nastepnyRuch,
   poCzasie,
@@ -104,4 +105,11 @@ test('pauza zatrzymuje ruch, a wznowienie oddaje resztę czasu', () => {
 
 test('pauza stuknięta tuż po końcu czasu przechodzi do następnego ruchu', () => {
   expect(przelaczPauzeRuchu(wRuchu(), START + 180_050)).toMatchObject({ ruch: 1, pauza: null });
+});
+
+test('objaśnienia zatrzymują ruch na 0:00, a po nich zwykły zegar przechodzi do następnego', () => {
+  const stoi = zatrzymaj(wRuchu(), START + 180_050);
+  expect(stoi).toMatchObject({ ruch: 0, doKiedy: null, pauza: 0 });
+  const ruszyl = rusz(stoi, START + 300_000);
+  expect(poCzasie(ruszyl, START + 300_000)).toMatchObject({ ruch: 1, doKiedy: START + 360_000 });
 });

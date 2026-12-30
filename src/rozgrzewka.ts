@@ -1,5 +1,5 @@
 import { element } from './lista';
-import { podwojneStukniecie, zostalo } from './przebieg';
+import { podwojneStukniecie, rusz, zatrzymaj } from './przebieg';
 import type { Trening } from './treningi';
 
 export type Ruch = { id: string; nazwa: string; wskazowka: string; sekundy: number };
@@ -89,8 +89,7 @@ export function nastepnyRuch(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
 
 export function przelaczPauzeRuchu(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
   if (podwojneStukniecie(r, teraz)) return r;
-  if (r.pauza !== null) return { ...r, doKiedy: teraz + r.pauza, pauza: null };
-  if (r.doKiedy === null) return r;
-  if (teraz >= r.doKiedy) return kolejny(r, teraz);
-  return { ...r, doKiedy: null, pauza: zostalo(r, teraz) };
+  if (r.pauza !== null) return rusz(r, teraz);
+  if (r.doKiedy !== null && teraz >= r.doKiedy) return kolejny(r, teraz);
+  return zatrzymaj(r, teraz);
 }

@@ -1,3 +1,13 @@
+<script lang="ts" module>
+  import type { Zrodla } from './przejscie';
+
+  /** Skąd wyjeżdżają objaśnienia otwarte stuknięciem tego wiersza. */
+  export const zrodlaWiersza = (wiersz: HTMLElement): Zrodla => ({
+    nazwa: wiersz.querySelector<HTMLElement>('.nazwa')!,
+    ludzik: wiersz.querySelector<HTMLElement>('.miniatura')!,
+  });
+</script>
+
 <script lang="ts">
   import Ludzik from './Ludzik.svelte';
 

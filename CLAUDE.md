@@ -20,6 +20,7 @@ Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć,
 - Próbne dane w `localStorage` podmieniasz w podglądzie na ekranie Start, nie w trakcie treningu: przy odświeżeniu trening zapisuje się sam i nadpisuje podmianę.
 - Własne zdarzenie w teście klikania wymaga `bubbles: true`; bez tego nie dociera do aplikacji, a test nie zgłasza błędu.
 - Raport połączeń po budowie obrazu obejmuje tylko ostatni krok przepisu z siecią: każdy `RUN` nadpisuje zapis poprzedniego.
+- Panel podglądu rysuje klatki głównie przy zrzucie ekranu, więc animacje trwają w nim nawet sekundę zamiast ułamka: w skrypcie czekasz na skutek (np. zniknięcie okna), nie na czas, a płynność oceniasz na telefonie.
 - `podglad-gotowej` pokazuje ostatnio zbudowaną wersję: najpierw `./zbuduj buduj`.
 - Na opublikowanej stronie panel podglądu nie włącza pracy bez internetu („An unknown error occurred when fetching the script”); na cudzych stronach tak samo, więc to nie błąd aplikacji. Pracę bez internetu sprawdzasz w `podglad-gotowej`: po wczytaniu strony zatrzymujesz serwer i odświeżasz.
 - Próba na telefonie po kablu: `adb` jako osobna komenda (z potokiem trafia do sandboxa i nie widzi telefonu), potoki wewnątrz `adb shell "…"`, a port na telefonie własny, np. `adb reverse tcp:47311 tcp:4173`; pod `localhost:4173` telefon ma zapamiętaną inną aplikację użytkownika.
