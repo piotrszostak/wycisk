@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { KOMENTARZE } from './komentarze';
 import { RUCHY } from './rozgrzewka';
 import { SCIEZKI } from './sciezki';
-import { CALE_CIALO_15, TRENINGI } from './treningi';
+import { TRENINGI } from './treningi';
 
 const STOPNIE = Object.values(SCIEZKI).flatMap((s) => s?.stopnie ?? []);
 const CWICZENIA = [...TRENINGI.flatMap((t) => t.cwiczenia), ...STOPNIE];
@@ -24,13 +24,18 @@ test.each(Object.entries(KOMENTARZE))('%s: trzy kroki i pełne, krótkie zdania'
   }
 });
 
-const Z_MIEJSCAMI = CALE_CIALO_15.cwiczenia.flatMap(({ id }) => [
-  id,
-  ...(SCIEZKI[id]?.stopnie ?? []).map((s) => s.id),
-]);
+/** Miejsca, które zajmują całą kończynę albo tułów. */
+const DUZE = /^(rece|nogi|uda|tulow|.*-noga)$/;
 
-test.each([...new Set(Z_MIEJSCAMI)])('%s: każdy krok i błąd ma miejsca na ludziku', (id) => {
-  const miejsca = KOMENTARZE[id]?.miejsca;
-  expect(miejsca?.jak).toHaveLength(3);
-  for (const lista of [...(miejsca?.jak ?? []), miejsca?.blad]) expect(lista).not.toHaveLength(0);
-});
+test.each(Object.entries(KOMENTARZE))(
+  '%s: każdy krok i błąd ma jedno albo dwa miejsca na ludziku',
+  (_, { miejsca }) => {
+    expect(miejsca.jak).toHaveLength(3);
+    for (const lista of [...miejsca.jak, miejsca.blad]) {
+      expect([1, 2]).toContain(lista.length);
+      expect(new Set(lista).size).toBe(lista.length);
+      // Dwie takie plamy naraz zakrywają prawie całego ludzika.
+      expect(lista.filter((m) => DUZE.test(m)).length).toBeLessThanOrEqual(1);
+    }
+  },
+);

@@ -34,7 +34,7 @@
   const swieci = $derived(najechana ?? wybrana);
   const miejsca = $derived.by(() => {
     if (swieci === null) return undefined;
-    return swieci === 'blad' ? komentarz?.miejsca?.blad : komentarz?.miejsca?.jak[swieci];
+    return swieci === 'blad' ? komentarz?.miejsca.blad : komentarz?.miejsca.jak[swieci];
   });
 
   // Palec też wysyła te zdarzenia, a po stuknięciu zostawiłby część najechaną.
@@ -146,10 +146,6 @@
   }}
 />
 
-{#snippet numer(i: number)}
-  <span class="numer przygaszony" aria-hidden="true">{i + 1}.</span>
-{/snippet}
-
 {#snippet przycisk(czesc: Czesc, tekst: string)}
   <button
     type="button"
@@ -159,7 +155,9 @@
     onpointerenter={(e) => najedz(e, czesc)}
     onpointerleave={(e) => najedz(e, null)}
   >
-    {#if czesc !== 'blad'}{@render numer(czesc)}{/if}{tekst}
+    {#if czesc !== 'blad'}
+      <span class="numer przygaszony" aria-hidden="true">{czesc + 1}.</span>
+    {/if}{tekst}
   </button>
 {/snippet}
 
@@ -217,21 +215,11 @@
           <h3 class="nadtytul">Jak zrobić</h3>
           <ol>
             {#each [0, 1, 2] as const as i (i)}
-              <li>
-                {#if komentarz.miejsca}
-                  {@render przycisk(i, komentarz.jak[i])}
-                {:else}
-                  {@render numer(i)}{komentarz.jak[i]}
-                {/if}
-              </li>
+              <li>{@render przycisk(i, komentarz.jak[i])}</li>
             {/each}
           </ol>
           <h3 class="nadtytul">Najczęstszy błąd</h3>
-          {#if komentarz.miejsca}
-            {@render przycisk('blad', komentarz.blad)}
-          {:else}
-            <p>{komentarz.blad}</p>
-          {/if}
+          {@render przycisk('blad', komentarz.blad)}
           <h3 class="nadtytul">Łatwiej</h3>
           <p>{komentarz.latwiej}</p>
           <h3 class="nadtytul">Trudniej</h3>

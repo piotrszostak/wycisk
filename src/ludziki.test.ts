@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { KOMENTARZE } from './komentarze';
 import { linieMiejsc, LUDZIKI, szkielet, type Miejsce, type Punkt } from './ludziki';
 import { SCIEZKI } from './sciezki';
 import { TRENINGI } from './treningi';
@@ -493,18 +494,168 @@ describe('miejsca na ciele', () => {
     },
   );
 
-  test.each([1, 3])('martwy robak, faza %d: prostowana noga i opuszczana ręka', (f) => {
-    const [noga, reka, ...reszta] = linie('martwy-robak', f, 'prostowana-noga', 'opuszczana-reka');
-    expect(reszta).toEqual([]);
-    expect(noga).toHaveLength(3);
-    expect([noga?.[0], noga?.[2]]).toEqual([
-      [112, 168],
-      [189, 160],
+  test('barki, głowa i obie nogi', () => {
+    expect(linie('przysiad', 1, 'barki')).toEqual([
+      [
+        [100, 102],
+        [100, 102],
+      ],
     ]);
-    expect(reka).toHaveLength(3);
-    expect([reka?.[0], reka?.[2]]).toEqual([
-      [60, 168],
-      [9, 150],
+    expect(linie('krzeselko-przy-scianie', 0, 'glowa')).toEqual([
+      [
+        [84, 63],
+        [84, 63],
+      ],
+    ]);
+    const noga = [
+      [112, 172],
+      [118, 133],
+      [124, 94],
+    ];
+    expect(linie('unoszenie-prostych-nog', 1, 'nogi')).toEqual([noga, noga]);
+  });
+
+  test('zgięte plecy: znaki idą po łamanej, z punktem zgięcia, gdy jest w środku', () => {
+    expect(linie('brzuszki', 1, 'tulow', 'dol-plecow', 'brzuch', 'klatka')).toEqual([
+      [
+        [112, 172],
+        [88, 171],
+        [70, 151],
+      ],
+      [
+        [112, 172],
+        [91.6, 171.2],
+      ],
+      [
+        [99.3, 171.5],
+        [88, 171],
+        [87, 169.9],
+      ],
+      [
+        [81.9, 164.2],
+        [71.7, 152.9],
+      ],
+    ]);
+    expect(linie('rozgrzewka-barki', 0, 'tulow', 'barki')).toEqual([
+      [
+        [100, 102],
+        [100, 72],
+        [92, 51],
+      ],
+      [
+        [92, 51],
+        [92, 51],
+      ],
+    ]);
+  });
+
+  // Numer kończyny (0 bliższa, 1 dalsza) w pierwszej połowie ruchu; w drugiej strony się zamieniają.
+  test.each<[string, Miejsce, 0 | 1]>([
+    ['wykroki-naprzemienne', 'przednia-stopa', 0],
+    ['wykroki-naprzemienne', 'przednia-pieta', 0],
+    ['wykroki-naprzemienne', 'przednia-noga', 0],
+    ['wykroki-naprzemienne', 'tylne-kolano', 1],
+    ['wykroki-w-tyl', 'przednia-stopa', 0],
+    ['wykroki-w-tyl', 'przednia-pieta', 0],
+    ['wykroki-w-tyl', 'tylne-kolano', 1],
+    ['wykroki-w-tyl-z-hantlami', 'przednia-stopa', 0],
+    ['wykroki-w-tyl-z-hantlami', 'przednia-pieta', 0],
+    ['wykroki-w-tyl-z-hantlami', 'tylne-kolano', 1],
+    ['martwy-robak', 'prostowana-stopa', 0],
+    ['martwy-robak', 'wyciagana-dlon', 1],
+    ['martwy-robak-nogi', 'prostowana-noga', 0],
+    ['ptak-pies', 'prostowana-stopa', 1],
+    ['ptak-pies', 'wyciagana-dlon', 0],
+    ['ptak-pies-nogi', 'unoszona-noga', 0],
+    ['krzeselko-z-marszem', 'unoszona-stopa', 0],
+    ['deska-z-unoszeniem-stop', 'unoszona-stopa', 0],
+    ['wspinaczka', 'przednie-kolano', 0],
+    ['wspinaczka-przy-blacie', 'przednie-kolano', 0],
+    ['rozgrzewka-marsz', 'unoszona-stopa', 0],
+    ['rozgrzewka-marsz', 'wyciagana-dlon', 1],
+    ['rozgrzewka-piety', 'przednia-pieta', 0],
+    ['rozgrzewka-piety', 'przednia-noga', 0],
+    ['rozgrzewka-piety', 'tylne-kolano', 1],
+    ['rozgrzewka-kolana', 'przednie-kolano', 0],
+    ['rozgrzewka-kolana', 'tylne-kolano', 1],
+  ])('%s: %s idzie za właściwą kończyną', (id, miejsce, pierwsza) => {
+    wRuchu(id).forEach((u, i) => {
+      const strona = i <= 20 ? pierwsza : pierwsza === 0 ? 1 : 0;
+      expect(naKonczynie(u, miejsce, strona), `faza ${i / 10}`).toBe(true);
+    });
+  });
+
+  test.each<[string, Miejsce, 0 | 1]>([
+    ['przysiad-w-wykroku', 'przednia-pieta', 0],
+    ['przysiad-w-wykroku', 'przednie-kolano', 0],
+    ['przysiad-w-wykroku', 'tylne-kolano', 1],
+    ['przysiad-bulgarski', 'przednia-stopa', 0],
+    ['przysiad-bulgarski', 'tylna-stopa', 1],
+    ['przysiad-bulgarski', 'tylne-kolano', 1],
+    ['wspiecia-jednonoz', 'przednia-pieta', 0],
+    ['wspiecia-jednonoz', 'unoszona-stopa', 1],
+    ['deska-bokiem-na-kolanach', 'oparty-lokiec', 1],
+    ['deska-bokiem', 'oparty-lokiec', 1],
+    ['deska-bokiem-z-noga', 'oparty-lokiec', 1],
+    ['deska-bokiem-z-noga', 'unoszona-noga', 0],
+  ])('%s: %s zostaje na tej samej kończynie', (id, miejsce, strona) => {
+    for (const u of wRuchu(id)) expect(naKonczynie(u, miejsce, strona)).toBe(true);
+  });
+
+  /** Czy jedyny znak leży na stawach tej kończyny; biodro i bark pomijamy, bo są wspólne. */
+  function naKonczynie(u: ReturnType<typeof ulozenie>, miejsce: Miejsce, strona: 0 | 1) {
+    const [znak, ...reszta] = linieMiejsc(u, [miejsce]);
+    const reka = miejsce === 'wyciagana-dlon' || miejsce === 'oparty-lokiec';
+    const stawy = reka ? u.rece[strona].slice(1) : [...u.nogi[strona].slice(1), u.palce[strona]];
+    const wspolny = (reka ? u.rece : u.nogi)[strona][0];
+    return (
+      reszta.length === 0 &&
+      !!znak &&
+      znak.every((p) => [...stawy, wspolny].some((s) => odleglosc(p, s) < 0.01)) &&
+      znak.some((p) => stawy.some((s) => odleglosc(p, s) < 0.01))
+    );
+  }
+
+  test.each(Object.entries(KOMENTARZE))('%s: żaden znak nie przeskakuje', (id, { miejsca }) => {
+    const ludzik = LUDZIKI[id];
+    if (!ludzik) throw new Error(`Brak ludzika: ${id}`);
+    for (const m of new Set([...miejsca.jak.flat(), ...miejsca.blad])) {
+      if (/^(przedni|tyln)/.test(m)) expect(ludzik.przodem, m).toBeUndefined();
+      let przedtem = linieMiejsc(szkielet(ludzik, 0), [m]).flat();
+      for (let i = 1; i <= ludzik.pozy.length * 100; i++) {
+        const teraz = linieMiejsc(szkielet(ludzik, i / 100), [m]).flat();
+        // Punkt zgięcia pleców może wejść do odcinka albo z niego wyjść.
+        if (teraz.length === przedtem.length)
+          teraz.forEach((p, j) =>
+            expect(odleglosc(p, przedtem[j] ?? [0, 0]), `${m}, faza ${i / 100}`).toBeLessThan(4),
+          );
+        przedtem = teraz;
+      }
+    }
+  });
+
+  test.each([
+    [1, 0],
+    [5, 1],
+  ] as const)('most na jednej nodze, faza %d: prostowana noga numer %d', (faza, strona) => {
+    const u = ulozenie('most-na-jednej-nodze', faza);
+    expect(linieMiejsc(u, ['prostowana-noga'])).toEqual([u.nogi[strona]]);
+    expect(u.nogi[0]).not.toEqual(u.nogi[1]);
+  });
+
+  test.each([1, 3])('martwy robak, faza %d: prostowana noga i końce ruchu', (f) => {
+    expect(linie('martwy-robak', f, 'prostowana-noga')).toMatchObject([
+      { 0: [112, 168], 2: [189, 160] },
+    ]);
+    expect(linie('martwy-robak', f, 'prostowana-stopa', 'wyciagana-dlon')).toEqual([
+      [
+        [189, 160],
+        [189, 160],
+      ],
+      [
+        [9, 150],
+        [9, 150],
+      ],
     ]);
   });
 });

@@ -499,7 +499,7 @@ Przyczyny zmierzone na telefonie: Brave zamraża ukrytą kartę po 60 s, a Andro
 
 ## 2026-12-30 – Uwagi po pierwszych wrażeniach
 
-Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Zbudowane są kroki 1 (przerwa i rozgrzewka), 2 (zegar w ćwiczeniach na powtórzenia), 3 (pominięte ćwiczenia), 4 (objaśnienia na całym ekranie), 5a (podświetlanie w „Całe ciało 15”) i 5c (objaśnienia rozgrzewki), reszta jeszcze nie.
+Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Zbudowane są kroki 1 (przerwa i rozgrzewka), 2 (zegar w ćwiczeniach na powtórzenia), 3 (pominięte ćwiczenia), 4 (objaśnienia na całym ekranie), 5a i 5b (podświetlanie we wszystkich objaśnieniach) oraz 5c (objaśnienia rozgrzewki), reszta jeszcze nie.
 
 - **Stuknięcie w zegar to pauza wszędzie (przerwa, serie, rozgrzewka), a środkowy przycisk zawsze idzie dalej**, w przerwie jako „Pomiń przerwę”. Powód: jedna zasada na każdym ekranie. _Odrzucone:_ tylko w przerwie. Zmienia „Przerwa” z „Krok 2: pierwszy trening” (środkowy przycisk zatrzymywał).
 - **Mryga zatrzymany zegar, a nie kreska następnej serii.** Zmienia „Kreska nadchodzącej serii pulsuje”.
@@ -545,6 +545,8 @@ Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wraz
 - **Miejsca na ludziku podświetla każdy z trzech kroków „Jak zrobić” osobno.** Powód: jeden mówi o stopach, a inny o biodrach. _Odrzucone:_ cała grupa naraz.
 - **Podświetlenie to poświata za ciałem:** gruba kolorowa plama pod białym ludzikiem. Powód: widać ją na małym ekranie i nie zasłania ruchu. Koszt: bliskie plamy zlewają się w jedną. _Odrzucone po szkicu:_ zabarwiona część ciała (na małym telefonie cienka kreska); kółka na miejscach (tłok, a udo ma znak tylko w środku).
 - **Założenia agenta z kroku 5a:** po otwarciu nic nie świeci, a drugie stuknięcie gasi; świecąca część ma tło kafelka; kroki świecą kolorem akcentu, błąd malinową czerwienią `#ff2e57`; mysz ma pierwszeństwo przed stuknięciem, dopóki stoi nad częścią; pośladki pokazuje punkt bioder, bo ludzik ma jedną linię tułowia. Miejsca do każdego kroku wybrał agent z treści objaśnień.
+- **Krok świeci tylko tym, na co trzeba uważać**, a nie wszystkim, co wymienia tekst. Powód: uwaga użytkownika do „Martwego robaka, same nogi”, gdzie krok 1 świecił prawie całym ciałem. _Zasady agenta:_ jedno miejsce, dwa tylko wtedy, gdy obu trzeba pilnować naraz, i najwyżej jedna cała kończyna albo tułów; pilnuje tego test. Gdy ręka i noga ruszają się razem, świecą dłoń i stopa.
+- **Rozgrzewka też ma podświetlane miejsca.** Powód: wszystkie objaśnienia działają tak samo. _Odrzucone:_ zwykły tekst w rozgrzewce.
 - **Własne ćwiczenie pokazuje tylko wskazówkę użytkownika**, bez podświetlania. Powód: zamiast ludzika ma literę, a zapis danych zostaje bez zmian. _Odrzucone:_ dodatkowe pola w formularzu.
 - **Założenia agenta z kroku 1:** znak ⏸ (po zatrzymaniu ▶) stoi w zegarze pod podpisem, bez przesuwania czasu; prawy boczny przycisk zniknął, a „Pomiń rozgrzewkę” stoi w jednej linii z „Pomiń ruch”; przy ograniczeniu ruchu zatrzymany zegar jest tylko przygaszony.
 - **Założenia agenta z kroku 2:** czas liczy się z planu, więc −/+ go nie zmienia; w pauzie mryga kółko i czas, a liczba świeci dalej; na 0:00 znika znak ⏸, bo nie ma czego zatrzymać. Zwykłe powtórzenie to 3 s, wersje „3 s w dół”, „2 s na dole”, „2 s na górze” i „3 s zatrzymania” 5 s, „4 s w dół” 6 s, „5 s zatrzymania” 7 s; z tych samych liczb są minuty treningu.

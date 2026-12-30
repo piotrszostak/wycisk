@@ -887,27 +887,20 @@ test('stuknięty krok objaśnień świeci na ludziku, drugie stuknięcie gasi, a
   expect(wcisniete()).toEqual([false, false, false, false]);
   expect(znaki()).toBeNull();
 
-  // Dwie stopy i brzuch.
+  // Brzuch.
   await stuknijCzesc(0);
-  expect(znaki()).toEqual({ linie: 3, blad: false });
+  expect(znaki()).toEqual({ linie: 1, blad: false });
   expect(wcisniete()).toEqual([true, false, false, false]);
   await stuknijCzesc(0);
   expect(znaki()).toBeNull();
   expect(wcisniete()).toEqual([false, false, false, false]);
 
-  // Dwie stopy, biodra i klatka, a potem błąd: dwie pięty i dwa kolana.
+  // Dwie stopy, a potem błąd: dwie pięty i dwa kolana.
   await stuknijCzesc(2);
-  expect(znaki()).toEqual({ linie: 4, blad: false });
+  expect(znaki()).toEqual({ linie: 2, blad: false });
   await stuknijCzesc(3);
   expect(znaki()).toEqual({ linie: 4, blad: true });
   expect(wcisniete()).toEqual([false, false, false, true]);
-});
-
-test('ćwiczenie bez miejsc ma w objaśnieniach zwykły tekst, bez przycisków', async () => {
-  await wBibliotece('Deska');
-  expect(okno()?.textContent).toContain('Jak zrobić');
-  expect(czesci()).toEqual([]);
-  expect(przyciski().map(nazwa)).toEqual(['Zamknij objaśnienia', 'Zamknij']);
 });
 
 test('najechanie myszą pokazuje miejsca i oddaje wybrane, a palec niczego nie najeżdża', async () => {
@@ -925,7 +918,7 @@ test('najechanie myszą pokazuje miejsca i oddaje wybrane, a palec niczego nie n
   await wskaznik('pointerenter', 3, 'mouse');
   expect(znaki()).toEqual({ linie: 4, blad: true });
   await wskaznik('pointerleave', 3, 'mouse');
-  expect(znaki()).toEqual({ linie: 3, blad: false });
+  expect(znaki()).toEqual({ linie: 1, blad: false });
 });
 
 test('Biblioteka zostaje pod objaśnieniami, a „wstecz” wraca do niej', async () => {

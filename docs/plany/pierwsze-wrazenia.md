@@ -81,7 +81,7 @@ Do sprawdzenia testami klikania: zegar stoi i rusza z tym samym czasem (przerwa,
 - Własne ćwiczenie pokazuje tylko wskazówkę użytkownika, bez podświetlania, bo zamiast ludzika ma literę.
 - „Łatwiej” i „Trudniej” niczego nie podświetlają. Przy ograniczeniu ruchu miejsca świecą stale. (założenie)
 - **5a. Mechanizm na jednym treningu, „Całe ciało 15”** (Opus, niski; zrobione 2026-12-30: 5 ćwiczeń ze wszystkimi stopniami, razem 16 objaśnień; na telefonie jeszcze bez próby). Potem użytkownik ogląda.
-- **5b. Miejsca dla wszystkich 77 objaśnień** (Opus, niski) i test, że żadnego nie brakuje.
+- **5b. Miejsca dla wszystkich 82 objaśnień**, także rozgrzewki (Opus, niski; zrobione 2026-12-30, na telefonie jeszcze bez próby), i test, że żadnego nie brakuje.
 - **5c. Objaśnienia 5 ruchów rozgrzewki** (Opus, średni; zrobione 2026-12-30). Gotowe ćwiczenia i ich wersje też je mają; ćwiczenia własne zostają przy wskazówce.
 
 ### 6. Przegląd i telefon (ja)
