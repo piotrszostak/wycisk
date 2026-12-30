@@ -520,6 +520,28 @@ Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wraz
   ```
 
 - **Objaśnienia na całym ekranie zamiast w oknie, wszędzie:** w treningu, rozgrzewce, Bibliotece i Szczegółach; w treningu i rozgrzewce zegar wtedy stoi. _Odrzucone:_ okno zostaje w Bibliotece i Szczegółach. Zmienia „odliczanie idzie pod oknem dalej” z „Komentarze do ćwiczeń”.
+- **Objaśnienia to jedna strona:** ludzik stoi, a wszystkie części przewijają się pod nim. „Co pracuje” z mapą mięśni dojdzie z krokiem C mapy ciała. Powód: jeden gest i nic schowanego. _Odrzucone:_ zakładki „Technika”, „Mięśnie”, „Wersje”; jeden krok naraz dużym drukiem.
+
+  ```
+  (✕)   Płytkie wykroki
+  ┌──────────────────────────┐
+  │          ludzik          │  ← stoi
+  └──────────────────────────┘
+   Jak zrobić                   ← przewija się
+   1. Stań bokiem do ściany…
+   2. Opuść biodra pionowo…
+   3. Odepchnij się nogą…
+   Co pracuje
+   [mapa] Główne: uda przód
+          Pomocnicze: łydki
+   Najczęstszy błąd
+   Tułów leci w przód…
+   Łatwiej · Trudniej
+   Twoja ścieżka
+  (         Zamknij          )
+  ```
+
+- **Przejście do objaśnień: „tekst od dołu”.** Trening gaśnie, nazwa jedzie na górę, a tekst lekko podjeżdża za nią; pociągnięcie nazwy w dół prowadzi ten sam ruch pod palcem. Powód: widać, skąd objaśnienia się wzięły, a ruch jest krótki. _Odrzucone po prototypie:_ tekst pojawia się w miejscu; zasłona od dolnej krawędzi.
 - **Miejsca na ludziku podświetla każdy z trzech kroków „Jak zrobić” osobno.** Powód: jeden mówi o stopach, a inny o biodrach. _Odrzucone:_ cała grupa naraz.
 - **Własne ćwiczenie pokazuje tylko wskazówkę użytkownika**, bez podświetlania. Powód: zamiast ludzika ma literę, a zapis danych zostaje bez zmian. _Odrzucone:_ dodatkowe pola w formularzu.
 - **Założenia agenta z kroku 1:** znak ⏸ (po zatrzymaniu ▶) stoi w zegarze pod podpisem, bez przesuwania czasu; prawy boczny przycisk zniknął, a „Pomiń rozgrzewkę” stoi w jednej linii z „Pomiń ruch”; przy ograniczeniu ruchu zatrzymany zegar jest tylko przygaszony.
