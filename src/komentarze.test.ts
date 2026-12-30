@@ -1,13 +1,19 @@
 import { expect, test } from 'vitest';
 import { KOMENTARZE } from './komentarze';
+import { RUCHY } from './rozgrzewka';
 import { SCIEZKI } from './sciezki';
 import { TRENINGI } from './treningi';
 
 const STOPNIE = Object.values(SCIEZKI).flatMap((s) => s?.stopnie ?? []);
-const ID = [...new Set([...TRENINGI.flatMap((t) => t.cwiczenia), ...STOPNIE].map((c) => c.id))];
+const CWICZENIA = [...TRENINGI.flatMap((t) => t.cwiczenia), ...STOPNIE];
+const ID = [...new Set([...CWICZENIA, ...RUCHY].map((c) => c.id))];
 
-test('komentarz ma każde gotowe ćwiczenie i każdy stopień, i nic poza nimi', () => {
+test('komentarz ma każde gotowe ćwiczenie, każdy stopień i ruch rozgrzewki, i nic poza nimi', () => {
   expect(Object.keys(KOMENTARZE).sort()).toEqual(ID.sort());
+});
+
+test.each(RUCHY)('ruch rozgrzewki „$nazwa” ma objaśnienia', ({ id }) => {
+  expect(KOMENTARZE[id]).toBeDefined();
 });
 
 test.each(Object.entries(KOMENTARZE))('%s: trzy kroki i pełne, krótkie zdania', (_, k) => {

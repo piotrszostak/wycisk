@@ -707,12 +707,13 @@ test('deska bokiem: objaśnienia w połowie serii nie gubią sygnału ani go nie
   expect(sygnaly).toHaveBeenCalledTimes(2);
 });
 
-test('objaśnienia rozgrzewki zatrzymują ruch i mają samą wskazówkę', async () => {
+test('objaśnienia rozgrzewki zatrzymują ruch i mówią, jak go zrobić', async () => {
   await otworz('#szczegoly/probny');
   await kliknij('Start treningu');
   await kliknij('Pokaż objaśnienia: Marsz w miejscu');
   expect(okno()?.textContent).toContain('machaj rękami w rytm kroków');
-  expect(okno()?.textContent).not.toContain('Jak zrobić');
+  const naglowki = [...(okno()?.querySelectorAll('h3') ?? [])].map((h) => h.textContent);
+  expect(naglowki).toEqual(['Jak zrobić', 'Najczęstszy błąd', 'Łatwiej', 'Trudniej']);
   await mija(200);
   expect(zegar()).toBe('3:00');
   await kliknij('Zamknij');

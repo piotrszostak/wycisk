@@ -780,4 +780,54 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     latwiej: 'Zwolnij albo dostawiaj stopy bez podskoku.',
     trudniej: 'Przyciągaj kolana dalej, w tym samym tempie.',
   },
+  'rozgrzewka-marsz': {
+    jak: [
+      'Stań prosto, stopy na szerokość bioder. Ugnij łokcie i zwiń dłonie w luźne pięści.',
+      'Maszeruj w miejscu. Gdy unosisz lewą nogę, w przód idzie prawa ręka, i odwrotnie.',
+      'Po chwili rób też po kilka kroków w przód i w tył. Oddychaj spokojnie.',
+    ],
+    blad: 'Szuranie stopami i sztywne ręce. Odrywaj całe stopy od podłogi i rozluźnij barki.',
+    latwiej: 'Unoś stopy niżej i trzymaj się jedną ręką oparcia krzesła.',
+    trudniej: 'Unoś kolana trochę wyżej i maszeruj żywiej, ale tak, żeby dało się swobodnie mówić.',
+  },
+  'rozgrzewka-piety': {
+    jak: [
+      'Stań prosto, ręce luźno wzdłuż ciała. Ugnij lekko nogę, na której stoisz.',
+      'Drugą nogę wysuń energicznie przed siebie i oprzyj piętę o podłogę. Palce stopy zadrzyj.',
+      'Wróć i zmień nogę. Rób mniej więcej jeden ruch na sekundę i oddychaj równo.',
+    ],
+    blad: 'Tułów odchyla się w tył, a noga, na której stoisz, sztywnieje. Stój prosto i ugnij ją lekko.',
+    latwiej: 'Wysuwaj piętę bliżej i wolniej, z dłonią na ścianie albo oparciu krzesła.',
+    trudniej: 'Wysuwaj piętę trochę dalej, w tym samym tempie.',
+  },
+  'rozgrzewka-kolana': {
+    jak: [
+      'Stań prosto i napnij brzuch. Nogę, na której stoisz, trzymaj lekko ugiętą.',
+      'Unieś drugie kolano przed siebie i dotknij go ręką z przeciwnej strony. Plecy zostają proste.',
+      'Odstaw stopę i zmień nogę. Rób mniej więcej jeden ruch na sekundę i oddychaj równo.',
+    ],
+    blad: 'Garbienie się, żeby dosięgnąć kolana. Stój prosto; to kolano idzie do ręki, a nie ręka do kolana.',
+    latwiej: 'Unoś kolana niżej, bez dotykania ich, i trzymaj się ściany albo oparcia krzesła.',
+    trudniej: 'Unoś kolana trochę wyżej, najwyżej do wysokości bioder.',
+  },
+  'rozgrzewka-barki': {
+    jak: [
+      'Maszeruj w miejscu przez cały czas. Ręce zwisają luźno wzdłuż ciała.',
+      'Zatocz barkami 5 spokojnych kół w przód, a potem 5 w tył.',
+      'Powtórz całość jeszcze raz. Gdy zostanie czas, maszeruj dalej i oddychaj spokojnie.',
+    ],
+    blad: 'Kręcenie całymi rękami i kiwanie głową. Ruszaj samymi barkami, a głowę trzymaj w miejscu.',
+    latwiej: 'Zataczaj mniejsze koła, a gdy trudno o równowagę, stój zamiast maszerować.',
+    trudniej: 'Zataczaj większe koła, wolno i płynnie.',
+  },
+  'rozgrzewka-ugiecia': {
+    jak: [
+      'Stań prosto, stopy na szerokość barków. Wyciągnij ręce przed siebie, na wysokość barków.',
+      'Z wdechem ugnij kolana i opuść biodra o kilka centymetrów. Całe stopy zostają na podłodze.',
+      'Z wydechem wstań i powtórz. Jedno ugięcie trwa około 3 sekund.',
+    ],
+    blad: 'Schodzenie nisko, jak w zwykłym przysiadzie. Tu ruch jest mały: 10 cm w dół to już koniec.',
+    latwiej: 'Schodź jeszcze płycej i trzymaj się oparcia krzesła.',
+    trudniej: 'Schodź przez 2 sekundy, ale nadal najwyżej 10 cm.',
+  },
 };
