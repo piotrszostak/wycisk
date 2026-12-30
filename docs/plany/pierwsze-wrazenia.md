@@ -42,7 +42,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 4. Objaśnienia zamiast okna (najpierw `/szkic`, potem `/prototyp` ruchu; Opus, niski)
 
-(zrobione 2026-12-30; na telefonie jeszcze bez próby; otwarta sprawa pola dotyku nad ludzikiem jest niżej)
+(zrobione 2026-12-30; na telefonie jeszcze bez próby)
 
 - Nowy widok działa wszędzie: w treningu, rozgrzewce, Bibliotece i Szczegółach. Okno `OknoCwiczenia` znika.
 - W treningu i rozgrzewce otwiera go stuknięcie w ludzika. Wskazówka ze strzałką pod nazwą otwiera to samo. (drugie zdanie: założenie)
@@ -73,7 +73,7 @@ Kroki budowy (testy najpierw, jeden podagent po kolei; Opus, niski), potem podgl
 
 Do sprawdzenia testami klikania: zegar stoi i rusza z tym samym czasem (przerwa, seria na czas, rozgrzewka, także tuż po zmianie fazy i na 0:00); ręczna pauza zostaje; „wstecz” zamyka tylko objaśnienia, a drugie pyta „Zakończyć trening?”; szybkie drugie stuknięcie X i „Zamknij” nic nie robi, a po sekundzie działa; Biblioteka i Szczegóły zostają pod spodem; własne ćwiczenie ma samą wskazówkę.
 
-**Do decyzji:** na ekranie 360×640 pole dotyku kresek przykrywa górne 20 z 91 px karty z ludzikiem. Stuknięcie w głowę ludzika może więc przeskoczyć do innego ćwiczenia, a niedokończona seria przepada. Rekomendacja: pole dotyku kresek kończy się przy karcie, więc ma 24 px zamiast 44 px. Druga opcja: zostaje, jak jest.
+**Rozstrzygnięte 2026-12-30:** pole dotyku kresek kończy się przy karcie z ludzikiem (24 px zamiast 44 px), powód w decyzjach.
 
 ### 5. Podświetlanie na ludziku i brakujące objaśnienia
 

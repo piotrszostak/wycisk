@@ -37,12 +37,11 @@
 </nav>
 
 <style>
-  /* Pole dotyku ma 44 px, a kreska 4 px: reszta wchodzi w odstęp nad paskiem i na kartę z ludzikiem. */
+  /* Pole dotyku ma 24 px, a kreska 4 px: reszta to odstępy nad i pod paskiem. Nie wchodzi na kartę
+     z ludzikiem, bo pomyłkowe stuknięcie przeskakiwało do innego ćwiczenia i gubiło serię. */
   nav {
     --nad: var(--odstep-s);
-    --pod: calc(44px - 4px - var(--nad));
-    position: relative;
-    z-index: 1;
+    --pod: var(--odstep-m);
     margin-block: calc(-1 * var(--nad)) calc(-1 * var(--pod));
     margin-inline: calc(-0.5 * var(--odstep-xs));
     display: grid;
