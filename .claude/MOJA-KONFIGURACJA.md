@@ -7,6 +7,7 @@ Założony z centrali, dopasowany 2026-12-27 według formularza startu. Następn
 | Zasady pracy z agentem | `~/.claude/CLAUDE.md` (ogólne, od 2026-12-28 tylko tam) i `CLAUDE.md` (dodatki projektu) | styl rozmowy, karty decyzji, małe kroki z commitem, granice pracy | usuń linię |
 | Naprawy błędów bez pytania | `CLAUDE.md`, „Praca z kodem” (od 2026-12-29) | agent sam naprawia błędy, także gdy dochodzi opcjonalne pole w zapisie danych | usuń linię |
 | Długa rozmowa: tylko zapis decyzji | `CLAUDE.md`, „Jak ze mną pracować” (od 2026-12-29) | od około 200 tys. tokenów po wypytaniu, ocenie albo odpowiedziach agent zapisuje decyzje i plan, a budowę zostawia nowej sesji | usuń linię |
+| Zajęty telefon obowiązuje do odwołania | `CLAUDE.md`, „Jak ze mną pracować” (od 2026-12-30) | agent zapisuje w `HANDOVER.md`, że telefon jest zajęty, i pamięta to w następnych sesjach; robi kroki bez telefonu, a próby zbiera w jedną listę | usuń linię |
 | Notatka dla następnej sesji | `HANDOVER.md` (poza gitem), wczytywana przez `@HANDOVER.md` w `CLAUDE.md` | nowa sesja zaczyna tam, gdzie skończyła poprzednia | usuń linię `@HANDOVER.md` |
 | Skille ogólne | `~/.claude/skills/` (wspólne dla projektów, kopiuje je `./wgraj-ogolne` centrali) | procedury na `/nazwa` albo same, gdy pasują; spis w centrali (`KATALOG.md`) | w tym projekcie: `"<nazwa>": "off"` w `skillOverrides` w `.claude/settings.json` |
 | Skille obsługi centrali | `.claude/skills/` | `/nowy-projekt`, `/aktualizuj-projekt`, `/sprawdz-izolacje` | usuń folder skilla |
