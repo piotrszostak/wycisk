@@ -8,7 +8,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 1. Przerwa i rozgrzewka (Opus, niski)
 
-(zrobione 2026-12-30; dźwięk na telefonie przy starcie od razu jeszcze bez próby)
+(zrobione 2026-12-30)
 
 - Stuknięcie w zegar zatrzymuje i wznawia wszędzie, gdzie jest zegar: w przerwie, „Przygotuj się”, serii na czas i rozgrzewce. Środkowy duży przycisk zawsze idzie dalej: „Pomiń przerwę”, „Pomiń odliczanie”, „Zakończ serię”, „Pomiń ruch”. Prawy boczny przycisk znika (założenie).
 - Zatrzymany zegar lekko mryga. Kreska następnej serii już nie mryga, świeci stałym, przygaszonym kolorem.
@@ -18,7 +18,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 2. Zegar w ćwiczeniach na powtórzenia (najpierw `/szkic`; Opus, niski)
 
-(zrobione 2026-12-30, kółko wokół liczby; na telefonie jeszcze bez próby)
+(zrobione 2026-12-30, kółko wokół liczby)
 
 - Seria na powtórzenia ma zegar z szacowanym czasem, który rusza sam i da się zatrzymać. „Zrobione” zostaje na środku i działa w każdej chwili.
 - Po dojściu do zera zegar stoi na 0:00 i czeka na „Zrobione”, bez dźwięku.
@@ -27,7 +27,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 3. Pominięte i częściowo zrobione (najpierw `/szkic` paska i ekranu; Opus, niski)
 
-(zrobione 2026-12-30, lista tylko z tym, co zostało; na telefonie jeszcze bez próby)
+(zrobione 2026-12-30, lista tylko z tym, co zostało)
 
 - Po skoku na górnym pasku niedokończone ćwiczenia sprzed wybranego są oznaczone: „pominięte” (zero serii) albo „częściowo” (choć jedna).
 - Pasek odróżnia: zrobione, częściowo zrobione, pominięte, trwające, jeszcze przed nami. Częściowe: kreska wypełniona w takiej części, ile serii zrobiono. (drugie zdanie: założenie)
@@ -42,7 +42,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 4. Objaśnienia zamiast okna (najpierw `/szkic`, potem `/prototyp` ruchu; Opus, niski)
 
-(zrobione 2026-12-30; na telefonie jeszcze bez próby)
+(zrobione 2026-12-30)
 
 - Nowy widok działa wszędzie: w treningu, rozgrzewce, Bibliotece i Szczegółach. Okno `OknoCwiczenia` znika.
 - W treningu i rozgrzewce otwiera go stuknięcie w ludzika. Wskazówka ze strzałką pod nazwą otwiera to samo. (drugie zdanie: założenie)
@@ -80,11 +80,13 @@ Do sprawdzenia testami klikania: zegar stoi i rusza z tym samym czasem (przerwa,
 - Stuknięcie albo najechanie myszą na część objaśnień pokazuje na ludziku miejsca, o których mowa. Każdy z trzech kroków „Jak zrobić” ma własne miejsca. „Najczęstszy błąd” pulsuje na czerwono.
 - Własne ćwiczenie pokazuje tylko wskazówkę użytkownika, bez podświetlania, bo zamiast ludzika ma literę.
 - „Łatwiej” i „Trudniej” niczego nie podświetlają. Przy ograniczeniu ruchu miejsca świecą stale. (założenie)
-- **5a. Mechanizm na jednym treningu, „Całe ciało 15”** (Opus, niski; zrobione 2026-12-30: 5 ćwiczeń ze wszystkimi stopniami, razem 16 objaśnień; na telefonie jeszcze bez próby). Potem użytkownik ogląda.
-- **5b. Miejsca dla wszystkich 82 objaśnień**, także rozgrzewki (Opus, niski; zrobione 2026-12-30, na telefonie jeszcze bez próby), i test, że żadnego nie brakuje.
+- **5a. Mechanizm na jednym treningu, „Całe ciało 15”** (Opus, niski; zrobione 2026-12-30: 5 ćwiczeń ze wszystkimi stopniami, razem 16 objaśnień). Potem użytkownik ogląda.
+- **5b. Miejsca dla wszystkich 82 objaśnień**, także rozgrzewki (Opus, niski; zrobione 2026-12-30), i test, że żadnego nie brakuje.
 - **5c. Objaśnienia 5 ruchów rozgrzewki** (Opus, średni; zrobione 2026-12-30). Gotowe ćwiczenia i ich wersje też je mają; ćwiczenia własne zostają przy wskazówce.
 
 ### 6. Przegląd i telefon (ja)
+
+(zrobione 2026-12-30: przegląd znalazł dwa błędy w objaśnieniach, oba poprawione; praca bez internetu i próba na telefonie przeszły)
 
 `/code-review low`, praca bez internetu w `podglad-gotowej`, potem `/na-telefonie`: stuknięcie w zegar, pociągnięcie w dół, płynność przejścia i mryganie.
 
