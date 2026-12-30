@@ -50,6 +50,27 @@ Każdy krok: testy, podgląd 360×640, commit.
 - Wejście zatrzymuje zegar, wyjście go wznawia. Zegar zatrzymany wcześniej ręcznie zostaje zatrzymany. (drugie zdanie: założenie)
 - X w objaśnieniach zamyka tylko je, a szybkie drugie stuknięcie nie może otworzyć „Zakończyć trening?”. (założenie)
 
+**Wybrane 2026-12-30** (szkic i prototyp, powody w decyzjach): jedna strona przewijana pod stojącym ludzikiem, przejście „tekst od dołu”. Zostało zbudować. Wszystko niżej to założenia agenta.
+
+Na ekranie, od góry:
+
+- X (dla czytnika „Zamknij objaśnienia”), nazwa ćwiczenia na środku, pod nią mała kreska jako znak, że da się pociągnąć. Stoi tam, gdzie w treningu pasek ćwiczeń, więc ludzik nie drgnie.
+- Ludzik w tym samym miejscu i rozmiarze co w treningu, w tej samej chwili ruchu.
+- Przewijane: wskazówka, „Jak zrobić”, „Najczęstszy błąd”, „Łatwiej”, „Trudniej”, „Twoja ścieżka”, a w Bibliotece jeszcze „W treningu”/„W treningach” oraz „Własne ćwiczenie” z „Zmień” i „Usuń”. Napisy bez zmian. „Co pracuje” wejdzie po „Jak zrobić” dopiero z krokiem C mapy.
+- „Zamknij” zawsze na dole.
+- Na listach nazwa i miniatura z wiersza jadą na swoje miejsca, jak w prototypie.
+- W treningu własne ćwiczenie dalej się nie otwiera: jego wskazówkę widać w całości. Rozgrzewka otwiera się zawsze, a do kroku 5c ma tylko ludzika i wskazówkę.
+
+Kroki budowy (testy najpierw, jeden podagent po kolei; Opus, niski), potem podgląd 360×640, `/code-review low` i commit (ja):
+
+1. **Zegar.** W `przebieg.ts` osobne „zatrzymaj” i „rusz”, działające dla treningu i rozgrzewki. `przelaczPauze` się nie nadaje, bo przez pierwsze 0,6 s fazy nic nie robi, a po czasie przechodzi dalej. Zatrzymanie po czasie zostawia 0 ms i dopiero „rusz” prowadzi dalej. Ekran pamięta, czy to on zatrzymał zegar: ręcznie zatrzymany zostaje zatrzymany.
+2. **Ekran.** `Objasnienia.svelte` zamiast `OknoCwiczenia.svelte`: `<dialog>` na cały ekran z `showModal()`, bo daje fokus, Escape i blokadę tła. `Scena` dostaje wskazówkę i otwieranie, więc trening i rozgrzewka mają ten sam kod.
+3. **„Wstecz”.** Przy otwarciu `history.pushState` z tym samym adresem, przy `popstate` zamknięcie. Adres się nie zmienia, więc `zmianaAdresu()` nie potrzebuje wyjątku. Wpis zdejmuje jedna funkcja, dokładnie raz, także gdy ekran znika przez „Zmień” albo „Usuń”. Brave na Androidzie może sam zamknąć `<dialog>` bez ruszania historii: zdarzenie `close` też zdejmuje wpis. Odnośniki „W treningach” idą przez `location.replace`, żeby „wstecz” ze Szczegółów wracało do Biblioteki za pierwszym razem.
+4. **Drugie stuknięcie.** Po X i „Zamknij” aplikacja pomija stuknięcia przez 0,6 s (nasłuch `click` na dokumencie w fazie przechwytywania, czas z `Date.now()`, bo ten udają testy). Pod „Zamknij” leży „Start treningu” w Szczegółach i pasek zakładek w Bibliotece, a pod X „Zakończ trening”.
+5. **Ruch.** Web Animations API jak w `_prototyp/objasnienia/index.html` (280 ms): te same animacje grają do przodu, do tyłu i pod palcem, więc zamknięcie w trakcie otwierania zawraca bez skoku. Tło gaśnie do 40% drogi, tekst rusza od 30%. Puszczenie palca zamyka po 35% drogi albo przy szybkim ruchu w dół. Przy ograniczeniu ruchu zmiana jest natychmiastowa. Decyzja „zamknąć czy wrócić” to osobna funkcja z testem.
+
+Do sprawdzenia testami klikania: zegar stoi i rusza z tym samym czasem (przerwa, seria na czas, rozgrzewka, także tuż po zmianie fazy i na 0:00); ręczna pauza zostaje; „wstecz” zamyka tylko objaśnienia, a drugie pyta „Zakończyć trening?”; szybkie drugie stuknięcie X i „Zamknij” nic nie robi, a po sekundzie działa; Biblioteka i Szczegóły zostają pod spodem; własne ćwiczenie ma samą wskazówkę.
+
 ### 5. Podświetlanie na ludziku i brakujące objaśnienia
 
 - Stuknięcie albo najechanie myszą na część objaśnień pokazuje na ludziku miejsca, o których mowa. Każdy z trzech kroków „Jak zrobić” ma własne miejsca. „Najczęstszy błąd” pulsuje na czerwono.
@@ -67,7 +88,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ## Dla agenta, który buduje
 
-- `zmianaAdresu()` w `src/App.svelte` każdy adres inny niż `#trening` traktuje jak próbę wyjścia. Objaśnienia zamykane przez „wstecz” potrzebują tam wyjątku.
+- `zmianaAdresu()` w `src/App.svelte` każdy adres inny niż `#trening` traktuje jak próbę wyjścia, więc objaśnienia nie mogą zmieniać adresu.
 - Cichy odtwarzacz (`czuwa` w `App.svelte`) rusza teraz razem ze „Startem treningu” i głosem, a nie po ▶: sprawdź dźwięk na telefonie.
 - Miejsca na ludziku podawaj nazwami części (kolana, biodra, dłonie), a położenie bierz ze `szkielet()`, żeby znak ruszał się razem z ciałem.
 - Akcent aplikacji jest pomarańczowy (`#ff6b2c`), więc czerwień błędu musi się od niego wyraźnie różnić: nowa zmienna w `src/app.css`.
