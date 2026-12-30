@@ -2,6 +2,8 @@
 import { mount, tick, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App.svelte';
+import { nazwaPliku } from './glos';
+import { NAGRANIA } from './nagrania';
 import { RUCHY } from './rozgrzewka';
 import { CALE_CIALO_15, TRENINGI, NOGI_I_POSLADKI, type Trening } from './treningi';
 import { KLUCZ, PUSTY_ZAPIS, wczytaj, type Sesja, type Zapis } from './zapis';
@@ -47,7 +49,13 @@ const sesja = (nazwa: string, poczatek: string): Sesja => ({
   ],
 });
 
-const sygnaly = vi.fn(() => Promise.resolve());
+const sygnaly = vi.fn();
+/** Wszystko, co zagrało, po kolei: „ksylofon” albo nazwa nagrania. */
+let slychac: string[] = [];
+let przerwane = 0;
+/** Czy dźwięk dobiega końca od razu; inaczej gra, aż ktoś go urwie. */
+let krotkie = true;
+const nazwyNagran = new Map(Object.entries(NAGRANIA).map(([nazwa, adres]) => [adres, nazwa]));
 let aplikacja: ReturnType<typeof mount> | null = null;
 
 beforeEach(() => {
@@ -59,7 +67,18 @@ beforeEach(() => {
   vi.stubGlobal(
     'Audio',
     class {
-      play = sygnaly;
+      onended: (() => void) | null = null;
+      constructor(readonly src: string) {}
+      play() {
+        const nagranie = nazwyNagran.get(this.src);
+        if (!nagranie) sygnaly();
+        slychac.push(nagranie ?? 'ksylofon');
+        if (krotkie) queueMicrotask(() => this.onended?.());
+        return Promise.resolve();
+      }
+      pause() {
+        przerwane++;
+      }
     },
   );
 });
@@ -70,6 +89,9 @@ afterEach(async () => {
   document.body.replaceChildren();
   localStorage.clear();
   sygnaly.mockClear();
+  slychac = [];
+  przerwane = 0;
+  krotkie = true;
   vi.unstubAllGlobals();
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, 'share');
@@ -279,6 +301,156 @@ test('przy wyłączonym dźwięku seria zaczyna się bez sygnału', async () => 
   await mija(5.2);
   expect(naEkranie()).toContain('Zakończ serię');
   expect(sygnaly).not.toHaveBeenCalled();
+});
+
+const DESKA = nazwaPliku('Deska na kolanach');
+
+test('głos zapowiada pierwszą serię, a po przerwie następną, po ksylofonie', async () => {
+  await doTreningu();
+  expect(slychac).toEqual([DESKA, 'seria-pierwsza']);
+  await calaSeria();
+  slychac = [];
+  await mija(30.2);
+  expect(naEkranie()).toContain('Pomiń odliczanie');
+  expect(slychac).toEqual(['ksylofon', DESKA, 'seria-druga']);
+});
+
+test('po stuknięciu „Pomiń” głos milczy', async () => {
+  await doTreningu();
+  await calaSeria();
+  await mija(1);
+  slychac = [];
+  await kliknij('Pomiń przerwę');
+  expect(naEkranie()).toContain('Pomiń odliczanie');
+  expect(slychac).toEqual([]);
+});
+
+test('po powrocie do przerwanego treningu głos milczy', async () => {
+  await doTreningu();
+  await calaSeria();
+  if (aplikacja) await unmount(aplikacja);
+  slychac = [];
+  await otworz('#start', naTelefonie());
+  await kliknij('Wróć do treningu');
+  expect(naEkranie()).toContain('Pomiń odliczanie');
+  expect(slychac).toEqual([]);
+});
+
+test('własne ćwiczenie bez nagranej nazwy ma w zapowiedzi sam numer serii', async () => {
+  const cwiczenia = PROBNY.cwiczenia.map((c) => ({ ...c, id: 'wlasne-1', nazwa: 'Mój ruch' }));
+  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia }] });
+  expect(slychac).toEqual(['seria-pierwsza']);
+});
+
+test('głośnik wycisza głos także w trakcie zapowiedzi', async () => {
+  krotkie = false;
+  await doTreningu();
+  expect(slychac).toEqual([DESKA]);
+  const przedtem = przerwane;
+  await kliknij('Dźwięk i wibracja');
+  expect(przerwane).toBe(przedtem + 1);
+  expect(slychac).toEqual([DESKA]);
+});
+
+test('w rozgrzewce głos mówi nazwę ruchu po ▶ i po każdej zmianie z zegara', async () => {
+  await doRozgrzewki();
+  expect(slychac).toEqual([]);
+  await kliknij('Wznów ruch');
+  expect(slychac).toEqual(['marsz-w-miejscu']);
+  await mija(1);
+  await kliknij('Zatrzymaj ruch');
+  await mija(1);
+  await kliknij('Wznów ruch');
+  expect(slychac).toEqual(['marsz-w-miejscu']);
+  slychac = [];
+  await mija(180);
+  expect(slychac).toEqual(['ksylofon', 'piety-w-przod']);
+  slychac = [];
+  await mija(1);
+  await kliknij('Pomiń ruch');
+  expect(naEkranie()).toContain('Unoszenie kolan');
+  expect(slychac).toEqual([]);
+});
+
+test('po rozgrzewce dokończonej przez zegar start zapowiada się po ksylofonie i go nie urywa', async () => {
+  await doRozgrzewki();
+  await kliknij('Przejdź do: Płytkie ugięcia');
+  await mija(1);
+  await kliknij('Wznów ruch');
+  slychac = [];
+  const przedtem = przerwane;
+  await mija(30.2);
+  expect(naEkranie()).toContain('Seria 1 z 2');
+  expect(slychac).toEqual(['ksylofon', DESKA, 'seria-pierwsza']);
+  expect(przerwane).toBe(przedtem);
+});
+
+test('w treningu bez przerw głos zapowiada serię od razu po poprzedniej', async () => {
+  await doTreningu({ treningi: [{ ...PROBNY, przerwa: 0 }] });
+  await mija(5.2);
+  slychac = [];
+  await mija(45.2);
+  expect(naEkranie()).toContain('Pomiń odliczanie');
+  expect(slychac).toEqual(['ksylofon', DESKA, 'seria-druga']);
+});
+
+test('przy wyłączonym dźwięku głos milczy na starcie i po przerwie', async () => {
+  await doTreningu({ dzwiek: false });
+  await calaSeria();
+  await mija(30.2);
+  expect(naEkranie()).toContain('Pomiń odliczanie');
+  expect(slychac).toEqual([]);
+});
+
+test('stuknięcie, które zmienia fazę, urywa zapowiedź, a pauza nie', async () => {
+  krotkie = false;
+  await doTreningu();
+  await mija(1);
+  await kliknij('Zatrzymaj odliczanie');
+  expect(przerwane).toBe(0);
+  await kliknij('Wznów odliczanie');
+  await kliknij('Pomiń odliczanie');
+  expect(naEkranie()).toContain('Zakończ serię');
+  expect(przerwane).toBe(1);
+  expect(slychac).toEqual([DESKA]);
+});
+
+test('„Pomiń tylko to ćwiczenie” i wyjście z rozgrzewki urywają zapowiedź', async () => {
+  krotkie = false;
+  await doRozgrzewki({ treningi: [Z_MOSTEM] });
+  await kliknij('Wznów ruch');
+  await kliknij('Przerwij rozgrzewkę');
+  await kliknij('Wyjdź');
+  expect(przerwane).toBe(1);
+
+  await kliknij('Start treningu');
+  await mija(1);
+  await kliknij('Pomiń rozgrzewkę');
+  await kliknij('Zakończ trening');
+  await kliknij('Pomiń tylko to ćwiczenie');
+  expect(naEkranie()).toContain('Ćwiczenie 2 z 2');
+  expect(przerwane).toBe(2);
+});
+
+test('„Odrzuć” urywa zapowiedź', async () => {
+  krotkie = false;
+  await doTreningu();
+  await kliknij('Zakończ trening');
+  expect(przerwane).toBe(0);
+  await kliknij('Odrzuć');
+  expect(przerwane).toBe(1);
+});
+
+test('„Zakończ i zapisz” urywa zapowiedź', async () => {
+  await doTreningu();
+  await calaSeria();
+  krotkie = false;
+  await mija(30.2);
+  expect(slychac.at(-1)).toBe('ksylofon');
+  await kliknij('Zakończ trening');
+  const przedtem = przerwane;
+  await kliknij('Zakończ i zapisz');
+  expect(przerwane).toBe(przedtem + 1);
 });
 
 test('sesję z Historii da się otworzyć, zostawić i usunąć', async () => {

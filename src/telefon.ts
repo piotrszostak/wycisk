@@ -1,11 +1,56 @@
 // W treści aplikacji, bo dźwięk z osobnego pliku nie zawsze gra bez internetu (Safari pobiera go w częściach).
+import { nazwaPliku } from './glos';
 import ksylofon from './zasoby/ksylofon.mp3?inline';
+
+let gra: HTMLAudioElement | null = null;
+/** Adresy dźwięków, które zagrają po tym, co gra teraz. */
+let kolejka: string[] = [];
+let uciszenia = 0;
+
+function zagrajNastepny() {
+  const adres = kolejka.shift();
+  gra = null;
+  if (adres === undefined) return;
+  const dzwiek = new Audio(adres);
+  gra = dzwiek;
+  dzwiek.onended = () => {
+    if (gra === dzwiek) zagrajNastepny();
+  };
+  // Przeglądarka może odmówić dźwięku (np. bez wcześniejszego dotknięcia strony); trening idzie dalej.
+  dzwiek.play().catch((e: unknown) => {
+    // Dźwięk urwany, zanim zdążył ruszyć, też tu trafia.
+    if (gra !== dzwiek) return;
+    console.warn('Nie zagrał dźwięk:', e);
+    zagrajNastepny();
+  });
+}
+
+/** Urywa to, co gra, razem z zapowiedzią, która dopiero się wczytuje. */
+export function ucisz() {
+  uciszenia++;
+  kolejka = [];
+  gra?.pause();
+  gra = null;
+}
+
+/** Mówi teksty po kolei, po tym, co już gra. Tekst bez nagrania pomija. */
+export async function powiedz(teksty: readonly string[]) {
+  const przedtem = uciszenia;
+  try {
+    const { NAGRANIA } = await import('./nagrania');
+    if (przedtem !== uciszenia) return;
+    kolejka.push(...teksty.flatMap((tekst) => NAGRANIA[nazwaPliku(tekst)] ?? []));
+    if (!gra) zagrajNastepny();
+  } catch (e) {
+    console.warn('Nie wczytały się nagrania:', e);
+  }
+}
 
 /** Dźwięk i wibracja na koniec każdego odliczania: przerwy, przygotowania i serii na czas. */
 export function sygnal() {
-  const dzwiek = new Audio(ksylofon);
-  // Przeglądarka może odmówić dźwięku (np. bez wcześniejszego dotknięcia strony); trening idzie dalej.
-  dzwiek.play().catch((e: unknown) => console.warn('Nie zagrał sygnał:', e));
+  ucisz();
+  kolejka = [ksylofon];
+  zagrajNastepny();
   // iPhone nie ma wibracji w przeglądarce.
   (navigator as Partial<Navigator>).vibrate?.([200, 100, 200]);
 }

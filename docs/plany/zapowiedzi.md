@@ -12,9 +12,9 @@ Telefon mówi, co teraz ćwiczyć, np. „Deska, seria druga”. Ustalone w wypy
 ## Kroki
 
 1. **Wybór głosu.** (zrobione 2026-12-30) „mc_speech”.
-2. **Komplet nagrań** (zrobione 2026-12-30) w `src/zasoby/glos/`: 82 nazwy ćwiczeń i ruchów oraz „seria pierwsza” do „seria dziesiąta”, razem 617 KB. `src/glos.test.ts` pilnuje, żeby żadnego nie brakowało i żaden nie był zbędny. Nagrania wczytuje `src/nagrania.ts`, a nazwy plików i teksty daje `src/glos.ts`; aplikacja jeszcze ich nie używa.
-3. **Głos w treningu i rozgrzewce.** Najpierw testy. Zapowiedź to dwa nagrania po kolei: nazwa i numer serii. Nagrania w treści aplikacji, jak ksylofon, ale w osobnej części wczytywanej później, żeby start nie zwolnił (`import('./nagrania')`, ok. 0,8 MB w treści aplikacji). Ksylofon z zapowiedzią trwa 2–3 s, mieści się w 5 s „Przygotuj się”.
-4. **Przegląd, pełne sprawdzenie i praca bez internetu** w `podglad-gotowej`.
+2. **Komplet nagrań** (zrobione 2026-12-30) w `src/zasoby/glos/`: 82 nazwy ćwiczeń i ruchów oraz „seria pierwsza” do „seria dziesiąta”, razem 617 KB. `src/glos.test.ts` pilnuje, żeby żadnego nie brakowało i żaden nie był zbędny. Nagrania wczytuje `src/nagrania.ts`, a nazwy plików i teksty daje `src/glos.ts`.
+3. **Głos w treningu i rozgrzewce** (zrobione 2026-12-30). Zapowiedź to dwa nagrania po kolei: nazwa i numer serii. Nagrania w treści aplikacji, jak ksylofon, ale w osobnej części wczytywanej później, żeby start nie zwolnił (`import('./nagrania')`, ok. 0,8 MB w treści aplikacji). Ksylofon z zapowiedzią trwa 2–3 s, mieści się w 5 s „Przygotuj się”.
+4. **Przegląd, pełne sprawdzenie i praca bez internetu** w `podglad-gotowej` (zrobione 2026-12-30). Na telefonie zostały: wymowa nazw, głośność i głos przy zgaszonym ekranie.
 
 Podagenci: żaden, kroki zależą od siebie.
 

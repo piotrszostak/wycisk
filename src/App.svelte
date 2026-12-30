@@ -1,5 +1,6 @@
 <script lang="ts">
   import Biblioteka from './Biblioteka.svelte';
+  import { zapowiedzSerii } from './glos';
   import Historia from './Historia.svelte';
   import Kreator from './Kreator.svelte';
   import { nazwaKopii, trescKopii, zKopii } from './kopia';
@@ -45,7 +46,7 @@
   } from './sciezki';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
-  import { chronDane, pobierzPlik, wysylaPliki, wyslijPlik } from './telefon';
+  import { chronDane, pobierzPlik, powiedz, ucisz, wysylaPliki, wyslijPlik } from './telefon';
   import { liczbaSlowo, postep, SERIE, TRENINGI_ODMIANA } from './teksty';
   import { szacowaneMinuty, type Trening, type WlasneCwiczenie } from './treningi';
   import TrybTreningu from './TrybTreningu.svelte';
@@ -240,11 +241,15 @@
     if (r || !trening) return;
     // Ostatni ruch kończy się też pod otwartym oknem, a wtedy nie ma już czego przerywać.
     pytanie = false;
-    pokaz(rozpocznij(trening, zapis.sesje, Date.now()));
+    const p = rozpocznij(trening, zapis.sesje, Date.now());
+    pokaz(p);
+    const pierwsze = trening.cwiczenia[p.cwiczenie];
+    if (zapis.dzwiek && pierwsze) void powiedz(zapowiedzSerii(pierwsze.nazwa, p.seria));
   }
 
   function wyjdzZRozgrzewki() {
     const id = rozgrzewka?.trening.id;
+    ucisz();
     rozgrzewka = null;
     pytanie = false;
     if (!id) return;
@@ -278,6 +283,7 @@
 
   function przelaczDzwiek() {
     utrwal('wyłącznika dźwięku', () => zmienZapis(localStorage, { dzwiek: !zapis.dzwiek }));
+    if (!zapis.dzwiek) ucisz();
   }
 
   function zapiszWToku() {
@@ -300,6 +306,7 @@
   }
 
   function opusc(dokad: '#start' | '#historia') {
+    ucisz();
     przebieg = null;
     pytanie = false;
     bladZapisu = null;
@@ -544,7 +551,11 @@
       <button
         class="przycisk"
         onclick={() => {
-          if (przebieg) zmianaPrzebiegu(pominCwiczenie(przebieg, doPominiecia, Date.now()));
+          if (przebieg) {
+            const po = pominCwiczenie(przebieg, doPominiecia, Date.now());
+            if (po !== przebieg) ucisz();
+            zmianaPrzebiegu(po);
+          }
           pytanie = false;
         }}
       >
@@ -555,6 +566,7 @@
       <button
         class="przycisk"
         onclick={() => {
+          ucisz();
           if (przebieg) przebieg = zakoncz(przebieg, Date.now());
           zapiszWToku();
           pytanie = false;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { zapowiedzSerii } from './glos';
   import Ikona from './Ikona.svelte';
   import { KOMENTARZE } from './komentarze';
   import { element } from './lista';
@@ -30,7 +31,7 @@
   import Scena from './Scena.svelte';
   import { wyglad } from './sciezki';
   import Sterowanie from './Sterowanie.svelte';
-  import { nieGasEkranu, sygnal } from './telefon';
+  import { nieGasEkranu, powiedz, sygnal, ucisz } from './telefon';
   import { ciezar, czas, dawka, guma, NAZWY_GUM } from './teksty';
   import { OPORY, type Cwiczenie } from './treningi';
   import type { Sesja } from './zapis';
@@ -58,7 +59,15 @@
       odswiezZegar();
       const nowy = uplynelo(p, teraz);
       if (nowy === p) return;
-      if (dzwiek) sygnal();
+      if (dzwiek) {
+        sygnal();
+        const nowaSeria =
+          p.faza !== 'przygotowanie' && (nowy.faza === 'przygotowanie' || nowy.faza === 'seria');
+        if (nowaSeria) {
+          const { nazwa } = element(nowy.trening.cwiczenia, nowy.cwiczenie);
+          void powiedz(zapowiedzSerii(nazwa, nowy.seria));
+        }
+      }
       onzmiana(nowy);
     }, 200);
     return () => clearInterval(zegar);
@@ -114,14 +123,20 @@
     }),
   );
 
+  /** Zmiana po stuknięciu; nowa faza albo ćwiczenie urywa zapowiedź poprzedniego. */
+  function stuknieto(nowy: Przebieg) {
+    if (nowy.fazaOd !== p.fazaOd) ucisz();
+    onzmiana(nowy);
+  }
+
   function srodkowy() {
     odswiezZegar();
-    onzmiana(odliczanie ? przelaczPauze(p, teraz) : zakonczSerie(p, teraz));
+    stuknieto(odliczanie ? przelaczPauze(p, teraz) : zakonczSerie(p, teraz));
   }
 
   function dalej() {
     teraz = Date.now();
-    onzmiana(p.faza === 'seria' ? zakonczSerie(p, teraz) : pomin(p, teraz));
+    stuknieto(p.faza === 'seria' ? zakonczSerie(p, teraz) : pomin(p, teraz));
   }
 </script>
 
@@ -132,7 +147,7 @@
   numer={p.cwiczenie}
   onprzejdz={(numer) => {
     teraz = Date.now();
-    onzmiana(przejdzDo(p, numer, teraz));
+    stuknieto(przejdzDo(p, numer, teraz));
   }}
   wyjscie="Zakończ trening"
   {dzwiek}

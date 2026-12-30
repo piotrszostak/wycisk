@@ -16,7 +16,7 @@
   import Scena from './Scena.svelte';
   import { wyglad } from './sciezki';
   import Sterowanie from './Sterowanie.svelte';
-  import { nieGasEkranu, sygnal } from './telefon';
+  import { nieGasEkranu, powiedz, sygnal, ucisz } from './telefon';
   import { czas, dawka } from './teksty';
 
   type Props = {
@@ -35,7 +35,10 @@
       teraz = Date.now();
       const nowa = poCzasie(r, teraz);
       if (nowa === r) return;
-      if (dzwiek) sygnal();
+      if (dzwiek) {
+        sygnal();
+        if (nowa) zapowiedz(nowa);
+      }
       onzmiana(nowa);
     }, 200);
     return () => clearInterval(zegar);
@@ -59,9 +62,16 @@
     };
   });
 
+  function zapowiedz(nowa: Rozgrzewka) {
+    void powiedz([element(RUCHY, nowa.ruch).nazwa]);
+  }
+
   function stuknieto(zmiana: typeof nastepnyRuch) {
     teraz = Date.now();
-    onzmiana(zmiana(r, teraz));
+    const nowa = zmiana(r, teraz);
+    if (nowa?.fazaOd !== r.fazaOd) ucisz();
+    if (dzwiek && nowa?.ruszyla && !r.ruszyla) zapowiedz(nowa);
+    onzmiana(nowa);
   }
 </script>
 
