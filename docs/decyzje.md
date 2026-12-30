@@ -496,3 +496,14 @@ Przyczyny zmierzone na telefonie: Brave zamraża ukrytą kartę po 60 s, a Andro
 - **Zatrzymany odtwarzacz znika od razu.** Powód: gdy zostawał, muzyka traciła powiadomienie i Android wyciszał ją po zgaszeniu ekranu.
 - **Przy wyłączonym dźwięku nic nie rusza**, a ponowne włączenie dźwięku w treningu zatrzyma muzykę jeszcze raz (założenie agenta).
 - **Znane ograniczenie:** gdy muzyka skończy się w trakcie treningu albo odtwarzacz zatrzyma rozmowa, długa przerwa przy zgaszonym ekranie kończy się w ciszy. Pomaga wyłączenie i włączenie dźwięku.
+
+## 2026-12-30 – Uwagi po pierwszych wrażeniach
+
+Zmiany, o które poprosił użytkownik; kroki i otwarte pytania są w [planie](plany/pierwsze-wrazenia.md). Jeszcze niezbudowane.
+
+- **Przerwę zatrzymuje stuknięcie w zegar, a „Pomiń przerwę” jest na środku.** Zmienia „Przerwa” z „Krok 2: pierwszy trening” (środkowy przycisk zatrzymywał).
+- **Mryga zatrzymany zegar, a nie kreska następnej serii.** Zmienia „Kreska nadchodzącej serii pulsuje”.
+- **Rozgrzewka rusza od razu.** Zmienia start po ▶ z „Rozgrzewka bez karty”.
+- **Pominięte ćwiczenia nie wracają same na końcu:** aplikacja pokazuje, co zostało, i pyta. Pasek pokazuje też częściowo zrobione. Zmienia „ominięte wracają na końcu”.
+- **Ćwiczenia na powtórzenia mają zegar z szacowanym czasem**, a „Zrobione” zostaje.
+- **Objaśnienia na ekranie treningu zamiast w oknie**, z miejscami podświetlanymi na ludziku; zegar wtedy stoi. Zmienia „odliczanie idzie pod oknem dalej” z „Komentarze do ćwiczeń”.
