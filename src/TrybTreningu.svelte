@@ -10,21 +10,26 @@
   import PasekPostepu from './PasekPostepu.svelte';
   import {
     ciezaryDla,
+    coZostalo,
     ostatnioWSerii,
     polowaMiedzy,
+    podwojneStukniecie,
     pomin,
     poSerii,
     PRZYGOTOWANIE,
     przejdzDo,
     przelaczPauze,
+    stanCwiczen,
     trwanie,
     uplynelo,
+    zakoncz,
     zakonczSerie,
     zmienCiezar,
     zmienGume,
     zmienPowtorzenia,
     zostalo,
-    zrobioneCwiczenie,
+    zrobioneSerie,
+    zrobWszystkie,
     type Przebieg,
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
@@ -32,9 +37,21 @@
   import { wyglad } from './sciezki';
   import Sterowanie from './Sterowanie.svelte';
   import { nieGasEkranu, powiedz, sygnal, ucisz } from './telefon';
-  import { ciezar, czas, dawka, guma, NAZWY_GUM } from './teksty';
+  import {
+    ciezar,
+    CWICZENIA,
+    czas,
+    dawka,
+    guma,
+    liczbaSlowo,
+    NAZWY_GUM,
+    odmien,
+    opisReszty,
+    ZOSTALO,
+  } from './teksty';
   import { czasSerii, OPORY, type Cwiczenie } from './treningi';
   import type { Sesja } from './zapis';
+  import Zostalo from './Zostalo.svelte';
 
   type Props = {
     przebieg: Przebieg;
@@ -77,6 +94,8 @@
 
   const cwiczenia = $derived(p.trening.cwiczenia);
   const cwiczenie = $derived(element(cwiczenia, p.cwiczenie));
+  const naEkranieZostalo = $derived(p.faza === 'zostalo');
+  const zostale = $derived(coZostalo(p));
   const przerwa = $derived(p.faza === 'przerwa');
   const pauza = $derived(p.pauza !== null);
   const naPowtorzenia = $derived(p.faza === 'seria' && cwiczenie.rodzaj === 'powtorzenia');
@@ -95,6 +114,7 @@
             nazwa: 'serię',
           }
         : { calosc: p.ile, podpis: `z ${czas(p.ile * 1000)}`, nazwa: 'serię' },
+      zostalo: { calosc: 1, podpis: '', nazwa: '' },
       koniec: { calosc: 1, podpis: '', nazwa: '' },
     }[p.faza],
   );
@@ -116,16 +136,23 @@
   });
   const potem = $derived.by(() => {
     const nastepna = poSerii(p);
-    if (!nastepna) return null;
+    if (!nastepna || 'zostalo' in nastepna) return nastepna;
     const { seria } = nastepna;
     const c = element(cwiczenia, nastepna.cwiczenie);
     const opis = seria > 0 ? `seria ${seria + 1} z ${c.serie}` : `${c.serie} × ${dawka(c)}`;
     return { ...c, opis };
   });
   const czesci = $derived(
-    cwiczenia.map((c, i) => {
-      const zrobiona = zrobioneCwiczenie(p, i);
-      return { nazwa: c.nazwa, zrobiona, zamknieta: zrobiona };
+    stanCwiczen(p).map(({ stan, czesc }, i) => {
+      const { nazwa, serie } = element(cwiczenia, i);
+      const niedokonczone = stan === 'czesciowe' || stan === 'pominiete';
+      return {
+        nazwa,
+        wypelnienie: czesc,
+        pominieta: stan === 'pominiete',
+        zamknieta: stan === 'zrobione',
+        ...(niedokonczone && { opis: opisReszty(element(p.wykonane, i).length, serie) }),
+      };
     }),
   );
 
@@ -133,6 +160,19 @@
   function stuknieto(nowy: Przebieg) {
     if (nowy.fazaOd !== p.fazaOd) ucisz();
     onzmiana(nowy);
+  }
+
+  function przejdz(numer: number) {
+    teraz = Date.now();
+    stuknieto(przejdzDo(p, numer, teraz));
+  }
+
+  function pominReszte() {
+    teraz = Date.now();
+    if (podwojneStukniecie(p, teraz)) return;
+    // Bez żadnej zrobionej serii nie ma czego zapisać, więc zostaje pytanie jak po X.
+    if (zrobioneSerie(p) === 0) onzakoncz();
+    else stuknieto(zakoncz(p, teraz));
   }
 
   function stuknietoZegar() {
@@ -147,14 +187,13 @@
 </script>
 
 <NaglowekTreningu
-  gdzie="Ćwiczenie {p.cwiczenie + 1} z {cwiczenia.length}"
+  gdzie={naEkranieZostalo
+    ? `${odmien(zostale.length, ZOSTALO)} ${liczbaSlowo(zostale.length, CWICZENIA)}`
+    : `Ćwiczenie ${p.cwiczenie + 1} z ${cwiczenia.length}`}
   nazwa={p.trening.nazwa}
   {czesci}
-  numer={p.cwiczenie}
-  onprzejdz={(numer) => {
-    teraz = Date.now();
-    stuknieto(przejdzDo(p, numer, teraz));
-  }}
+  numer={naEkranieZostalo ? null : p.cwiczenie}
+  onprzejdz={przejdz}
   wyjscie="Zakończ trening"
   {dzwiek}
   {ondzwiek}
@@ -165,107 +204,132 @@
   </div>
 </NaglowekTreningu>
 
-<Scena id={wyglad(cwiczenie)} nazwa={cwiczenie.nazwa}>
-  {#if kg !== null}
-    <button
-      class="ciezar"
-      aria-label="Ciężar: {ciezar(cwiczenie.hantle, [kg])}, zmień"
-      onclick={() => (zmianaCiezaru = true)}
-    >
-      <span>{ciezar(cwiczenie.hantle, [kg])}</span>
-    </button>
-  {/if}
-  {#if opor !== null}
-    <button class="ciezar" aria-label="{guma([opor])}, zmień" onclick={() => (zmianaGumy = true)}>
-      <span>{guma([opor])}</span>
-    </button>
-  {/if}
-  {#if KOMENTARZE[wyglad(cwiczenie)]}
-    <button
-      class="wskazowka przygaszony"
-      aria-label="Jak zrobić: {cwiczenie.nazwa}"
-      aria-haspopup="dialog"
-      aria-describedby="wskazowka"
-      onclick={() => (otwarte = cwiczenie)}
-    >
-      <span id="wskazowka">{cwiczenie.wskazowka}</span>
-      <Ikona nazwa="dalej" rozmiar={16} />
-    </button>
-  {:else}
-    <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
-  {/if}
-</Scena>
-
 <p class="tylko-czytnik" role="status">
-  {pauza ? 'Zatrzymane. ' : ''}{przerwa
-    ? 'Przerwa. '
-    : p.faza === 'przygotowanie'
-      ? 'Przygotuj się. '
-      : ''}{napisSerii}{dopisek === null ? '' : `, ${dopisek}`}
+  {#if naEkranieZostalo}
+    Zostało do zrobienia
+  {:else}
+    {pauza ? 'Zatrzymane. ' : ''}{przerwa
+      ? 'Przerwa. '
+      : p.faza === 'przygotowanie'
+        ? 'Przygotuj się. '
+        : ''}{napisSerii}{dopisek === null ? '' : `, ${dopisek}`}
+  {/if}
 </p>
 
-<div class="seria" aria-hidden="true">
-  <div class="numer">
-    {napisSerii}
-    {#if dopisek !== null}<span class="ostatnio przygaszony">· {dopisek}</span>{/if}
-  </div>
-  <div class="serie">
-    <PasekPostepu
-      zrobione={Array.from({ length: cwiczenie.serie }, (_, i) => i < p.seria)}
-      numer={p.seria}
-    />
-  </div>
-</div>
-
-<div class="licznik">
-  {#if naPowtorzenia}
-    <button
-      class="przycisk-kolo zmiana"
-      aria-label="Odejmij powtórzenie"
-      onclick={() => onzmiana(zmienPowtorzenia(p, -1))}
-    >
-      <Ikona nazwa="minus" rozmiar={24} />
-    </button>
-  {/if}
-  <Odliczanie
-    {reszta}
-    calosc={okno.calosc * 1000}
-    podpis={okno.podpis}
-    {pauza}
-    nazwa={okno.nazwa}
-    powtorzenia={naPowtorzenia ? p.ile : undefined}
-    onclick={stuknietoZegar}
-  />
-  {#if naPowtorzenia}
-    <button
-      class="przycisk-kolo zmiana"
-      aria-label="Dodaj powtórzenie"
-      onclick={() => onzmiana(zmienPowtorzenia(p, 1))}
-    >
-      <Ikona nazwa="plus" rozmiar={24} />
-    </button>
-  {/if}
-</div>
-
-<Sterowanie
-  ikona={naPowtorzenia ? 'zrobione' : 'nastepny'}
-  napis={naPowtorzenia ? 'Zrobione' : `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}`}
-  onclick={dalej}
-/>
-
-{#if potem}
-  <Nastepne
-    id={wyglad(potem)}
-    podpis={przerwa
-      ? 'Po tej serii'
-      : p.trening.przerwa === 0
-        ? 'Następne, bez przerwy'
-        : `Następne: przerwa ${czas(p.trening.przerwa * 1000)}, potem`}
-    nazwa={potem.nazwa}
-    opis={potem.opis}
+{#if naEkranieZostalo}
+  <Zostalo
+    cwiczenia={zostale.map((numer) => ({
+      numer,
+      cwiczenie: element(cwiczenia, numer),
+      zrobione: element(p.wykonane, numer).length,
+    }))}
+    onwybierz={przejdz}
+    onwszystkie={() => {
+      teraz = Date.now();
+      stuknieto(zrobWszystkie(p, teraz));
+    }}
+    onzakoncz={pominReszte}
   />
 {:else}
-  <Nastepne podpis="Ostatnia seria" nazwa="Potem podsumowanie" />
+  <Scena id={wyglad(cwiczenie)} nazwa={cwiczenie.nazwa}>
+    {#if kg !== null}
+      <button
+        class="ciezar"
+        aria-label="Ciężar: {ciezar(cwiczenie.hantle, [kg])}, zmień"
+        onclick={() => (zmianaCiezaru = true)}
+      >
+        <span>{ciezar(cwiczenie.hantle, [kg])}</span>
+      </button>
+    {/if}
+    {#if opor !== null}
+      <button class="ciezar" aria-label="{guma([opor])}, zmień" onclick={() => (zmianaGumy = true)}>
+        <span>{guma([opor])}</span>
+      </button>
+    {/if}
+    {#if KOMENTARZE[wyglad(cwiczenie)]}
+      <button
+        class="wskazowka przygaszony"
+        aria-label="Jak zrobić: {cwiczenie.nazwa}"
+        aria-haspopup="dialog"
+        aria-describedby="wskazowka"
+        onclick={() => (otwarte = cwiczenie)}
+      >
+        <span id="wskazowka">{cwiczenie.wskazowka}</span>
+        <Ikona nazwa="dalej" rozmiar={16} />
+      </button>
+    {:else}
+      <p class="wskazowka przygaszony">{cwiczenie.wskazowka}</p>
+    {/if}
+  </Scena>
+
+  <div class="seria" aria-hidden="true">
+    <div class="numer">
+      {napisSerii}
+      {#if dopisek !== null}<span class="ostatnio przygaszony">· {dopisek}</span>{/if}
+    </div>
+    <div class="serie">
+      <PasekPostepu
+        zrobione={Array.from({ length: cwiczenie.serie }, (_, i) => i < p.seria)}
+        numer={p.seria}
+      />
+    </div>
+  </div>
+
+  <div class="licznik">
+    {#if naPowtorzenia}
+      <button
+        class="przycisk-kolo zmiana"
+        aria-label="Odejmij powtórzenie"
+        onclick={() => onzmiana(zmienPowtorzenia(p, -1))}
+      >
+        <Ikona nazwa="minus" rozmiar={24} />
+      </button>
+    {/if}
+    <Odliczanie
+      {reszta}
+      calosc={okno.calosc * 1000}
+      podpis={okno.podpis}
+      {pauza}
+      nazwa={okno.nazwa}
+      powtorzenia={naPowtorzenia ? p.ile : undefined}
+      onclick={stuknietoZegar}
+    />
+    {#if naPowtorzenia}
+      <button
+        class="przycisk-kolo zmiana"
+        aria-label="Dodaj powtórzenie"
+        onclick={() => onzmiana(zmienPowtorzenia(p, 1))}
+      >
+        <Ikona nazwa="plus" rozmiar={24} />
+      </button>
+    {/if}
+  </div>
+
+  <Sterowanie
+    ikona={naPowtorzenia ? 'zrobione' : 'nastepny'}
+    napis={naPowtorzenia ? 'Zrobione' : `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}`}
+    onclick={dalej}
+  />
+
+  {#if potem && 'zostalo' in potem}
+    <Nastepne
+      podpis="Po tej serii"
+      nazwa="Zostało do zrobienia: {liczbaSlowo(potem.zostalo, CWICZENIA)}"
+    />
+  {:else if potem}
+    <Nastepne
+      id={wyglad(potem)}
+      podpis={przerwa
+        ? 'Po tej serii'
+        : p.trening.przerwa === 0
+          ? 'Następne, bez przerwy'
+          : `Następne: przerwa ${czas(p.trening.przerwa * 1000)}, potem`}
+      nazwa={potem.nazwa}
+      opis={potem.opis}
+    />
+  {:else}
+    <Nastepne podpis="Ostatnia seria" nazwa="Potem podsumowanie" />
+  {/if}
 {/if}
 
 {#if otwarte}

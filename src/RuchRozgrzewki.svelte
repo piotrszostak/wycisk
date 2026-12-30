@@ -77,7 +77,7 @@
 <NaglowekTreningu
   gdzie="Ruch {numer + 1} z {RUCHY.length}"
   nazwa="Rozgrzewka"
-  czesci={RUCHY.map(({ nazwa }, i) => ({ nazwa, zrobiona: i < numer }))}
+  czesci={RUCHY.map(({ nazwa }, i) => ({ nazwa, wypelnienie: i < numer ? 1 : 0 }))}
   {numer}
   onprzejdz={(i) => stuknieto((r, teraz) => przejdzDoRuchu(r, i, teraz))}
   wyjscie="Przerwij rozgrzewkę"

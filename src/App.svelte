@@ -311,10 +311,11 @@
       p.wykonane !== przebieg?.wykonane ||
       p.pominiete !== przebieg.pominiete ||
       p.ciezary !== przebieg.ciezary ||
-      p.gumy !== przebieg.gumy;
+      p.gumy !== przebieg.gumy ||
+      (p.faza === 'koniec' && przebieg.faza !== 'koniec');
     przebieg = p;
     // Ostatnia seria na czas kończy się też pod otwartym oknem; „Odrzuć” weszłoby pod palec zamiast „Zakończ i zapisz”.
-    if (p.faza === 'koniec') pytanie = false;
+    if (p.faza === 'koniec' || p.faza === 'zostalo') pytanie = false;
     if (doUtrwalenia) zapiszWToku();
   }
 

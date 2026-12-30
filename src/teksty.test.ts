@@ -8,6 +8,7 @@ import {
   liczbaSlowo,
   MINUTY,
   minutySesji,
+  opisReszty,
   SERIE,
   sprzetCwiczenia,
   sprzetStopnia,
@@ -160,4 +161,9 @@ test('wynik serii na powtórzenia i na czas', () => {
   ];
   expect(wynikSerii({ rodzaj: 'powtorzenia', serie })).toBe('30 · 22');
   expect(wynikSerii({ rodzaj: 'czas', serie })).toBe('30 · 22 s');
+});
+
+test('niedokończone ćwiczenie: pominięte albo ile serii jest zrobionych', () => {
+  expect(opisReszty(0, 3)).toBe('pominięte');
+  expect(opisReszty(1, 3)).toBe('1 z 3 serii');
 });

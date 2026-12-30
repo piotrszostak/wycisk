@@ -1,8 +1,16 @@
 <script lang="ts">
   type Props = {
-    czesci: readonly { nazwa: string; zrobiona: boolean; zamknieta?: boolean }[];
-    /** Numer trwającej części, od zera. */
-    numer: number;
+    czesci: readonly {
+      nazwa: string;
+      /** Jaka część jest zrobiona, 0–1. */
+      wypelnienie: number;
+      pominieta?: boolean;
+      zamknieta?: boolean;
+      /** Dopisek dla czytnika ekranu. */
+      opis?: string;
+    }[];
+    /** Numer trwającej części, od zera; null, gdy żadna nie trwa. */
+    numer: number | null;
     onprzejdz: (numer: number) => void;
   };
   let { czesci, numer, onprzejdz }: Props = $props();
@@ -11,14 +19,19 @@
 <nav aria-label="Ćwiczenia">
   {#each czesci as c, i (i)}
     <button
-      aria-label={i === numer ? `Teraz: ${c.nazwa}` : `Przejdź do: ${c.nazwa}`}
+      aria-label={i === numer
+        ? `Teraz: ${c.nazwa}`
+        : `Przejdź do: ${c.nazwa}${c.opis ? `, ${c.opis}` : ''}`}
       aria-current={i === numer ? 'step' : undefined}
       disabled={c.zamknieta}
       onclick={() => {
         if (i !== numer) onprzejdz(i);
       }}
     >
-      <span class={['kreska', { zrobiona: c.zrobiona, trwa: i === numer }]}></span>
+      <span
+        class={['kreska', { trwa: i === numer, pominieta: c.pominieta }]}
+        style:--wypelnienie="{c.wypelnienie * 100}%"
+      ></span>
     </button>
   {/each}
 </nav>
@@ -59,16 +72,21 @@
     display: block;
     height: 4px;
     border-radius: var(--rog-kolo);
-    background: var(--kolor-pusty);
+    --reszta: var(--kolor-pusty);
+    background: linear-gradient(
+      to right,
+      var(--kolor-akcent) var(--wypelnienie),
+      var(--reszta) var(--wypelnienie)
+    );
   }
 
-  .zrobiona,
   .trwa {
-    background: var(--kolor-akcent);
+    --reszta: color-mix(in srgb, var(--kolor-akcent) 45%, transparent);
   }
 
-  .trwa {
-    opacity: 0.45;
+  .pominieta {
+    border: 1px solid var(--kolor-przygaszony);
+    background: none;
   }
 
   button:active .kreska {

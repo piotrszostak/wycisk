@@ -721,19 +721,78 @@ test('kreski na górze przenoszą między ruchami rozgrzewki, też wstecz', asyn
   expect(document.querySelector('[role=status]')?.textContent).toBe('Zatrzymane. Pięty w przód');
 });
 
-test('kreski na górze przenoszą między ćwiczeniami, a ominięte wraca na końcu', async () => {
-  await doTreningu({ treningi: [Z_MOSTEM] });
+const NA_EKRANIE_ZOSTALO = (n: string) => /^(Deska|M Most|Zrób|Pomiń)/.test(n);
+
+test('kreski na górze przenoszą między ćwiczeniami, a na końcu jest ekran z ominiętymi', async () => {
+  const przysiad = { ...MOST, id: 'przysiad-probny', nazwa: 'Przysiad próbny' };
+  await doTreningu({ treningi: [{ ...Z_MOSTEM, cwiczenia: [...Z_MOSTEM.cwiczenia, przysiad] }] });
   await calaSeria();
-  await kliknij('Przejdź do: Most');
-  expect(naEkranie()).toContain('Ćwiczenie 2 z 2');
+  await kliknij('Przejdź do: Przysiad próbny');
+  expect(naEkranie()).toContain('Ćwiczenie 3 z 3');
   expect(naEkranie()).toContain('Następna: seria 1 z 1');
-  expect(naEkranie()).toContain('Deska na kolanach · seria 2 z 2');
+  expect(naEkranie()).toContain('Po tej serii Zostało do zrobienia: 2 ćwiczenia');
+  expect(przyciski().map(nazwa)).toContain('Przejdź do: Deska na kolanach, 1 z 2 serii');
+  expect(przyciski().map(nazwa)).toContain('Przejdź do: Most, pominięte');
   await mija(30.2);
   await kliknij('Zrobione');
-  expect(naEkranie()).toContain('Ćwiczenie 1 z 2');
-  expect(naEkranie()).toContain('Następna: seria 2 z 2');
-  const most = przyciski().find((p) => nazwa(p) === 'Przejdź do: Most');
-  expect(most?.disabled).toBe(true);
+
+  expect(status()).toBe('Zostało do zrobienia');
+  expect(naEkranie()).toContain('Zostały 2 ćwiczenia');
+  expect(przyciski().map(nazwa).filter(NA_EKRANIE_ZOSTALO)).toEqual([
+    'Deska na kolanach 1 z 2 serii 1×20 s',
+    'M Most pominięte 1×12',
+    'Zrób wszystkie',
+    'Pomiń i zakończ',
+  ]);
+  // Drugie szybkie stuknięcie „Zrobione” trafia w przyciski, które właśnie się pokazały.
+  await kliknij('Pomiń i zakończ');
+  await kliknij('Zrób wszystkie');
+  await kliknij('M Most pominięte 1×12');
+  expect(status()).toBe('Zostało do zrobienia');
+
+  await mija(1);
+  await kliknij('Zakończ trening');
+  expect(przyciski().map(nazwa)).toEqual(['Wróć do treningu', 'Zakończ i zapisz', 'Odrzuć']);
+  await kliknij('Wróć do treningu');
+
+  await kliknij('M Most pominięte 1×12');
+  expect(naEkranie()).toContain('Ćwiczenie 2 z 3');
+  await mija(1);
+  await kliknij('Zrobione');
+  expect(naEkranie()).toContain('Zostało 1 ćwiczenie');
+  expect(przyciski().map(nazwa)).toContain('Zrób teraz');
+  await mija(1);
+  await kliknij('Pomiń i zakończ');
+  expect(naEkranie()).toContain('Trening zakończony');
+  expect(naTelefonie().wToku?.zakonczony).toBe(true);
+  await kliknij('Zapisz sesję');
+  expect(naTelefonie().sesje[0]?.cwiczenia.map((c) => c.serie.length)).toEqual([1, 1, 1]);
+});
+
+test('„Pomiń i zakończ” bez żadnej zrobionej serii pyta tak jak X', async () => {
+  await doTreningu({ treningi: [Z_MOSTEM] });
+  await kliknij('Przejdź do: Most');
+  await kliknij('Zakończ trening');
+  await kliknij('Pomiń tylko to ćwiczenie');
+  expect(status()).toBe('Zostało do zrobienia');
+  await mija(1);
+  await kliknij('Pomiń i zakończ');
+  expect(tytulOkna()).toBe('Zakończyć trening?');
+  expect(przyciski().map(nazwa)).toEqual(['Wróć do treningu', 'Odrzuć']);
+});
+
+test('po ostatniej serii na czas gra ksylofon, a głos nie zapowiada niczego z listy', async () => {
+  await doTreningu({ treningi: [{ ...Z_MOSTEM, cwiczenia: [MOST, ...PROBNY.cwiczenia] }] });
+  await kliknij('Przejdź do: Deska na kolanach');
+  await calaSeria();
+  await mija(30.2);
+  await mija(5.2);
+  await kliknij('Zakończ trening');
+  slychac = [];
+  await mija(45.2);
+  expect(okno()).toBeNull();
+  expect(status()).toBe('Zostało do zrobienia');
+  expect(slychac).toEqual(['ksylofon']);
 });
 
 test('„wstecz” w trakcie ruchu pyta, a „Wyjdź” wraca do Szczegółów', async () => {

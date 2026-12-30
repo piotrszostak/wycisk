@@ -165,11 +165,4 @@
   .lista {
     padding: var(--odstep-xs) var(--odstep-l);
   }
-
-  .dawka {
-    white-space: nowrap;
-    font-size: 15px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
 </style>

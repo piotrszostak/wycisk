@@ -6,8 +6,9 @@ import type { Seria, Sesja, WToku } from './zapis';
 /** Trening w toku. Czasy to milisekundy z zegara (Date.now()), więc odliczanie działa też w tle. */
 export type Przebieg = {
   trening: Trening;
-  /** Przygotowanie to chwila na ustawienie się przed serią na czas. */
-  faza: 'przygotowanie' | 'seria' | 'przerwa' | 'koniec';
+  /** Przygotowanie to chwila na ustawienie się przed serią na czas, a „zostalo” to ekran
+      „Zostało do zrobienia” po ostatnim ćwiczeniu. */
+  faza: 'przygotowanie' | 'seria' | 'przerwa' | 'zostalo' | 'koniec';
   /** Numery od zera. W czasie przerwy wskazują już następną serię. */
   cwiczenie: number;
   seria: number;
@@ -23,6 +24,8 @@ export type Przebieg = {
   pierwsze: boolean[];
   /** Czy użytkownik pominął resztę ćwiczenia, osobno dla każdego. */
   pominiete: boolean[];
+  /** Co zrobić z ekranu „Zostało do zrobienia”; puste, dopóki trening na niego nie wszedł. Poza zapisem. */
+  dogrywka: 'jedno' | 'wszystkie' | null;
   poczatek: number;
   koniec: number | null;
   /** Od kiedy liczy się czas treningu po ostatnim otwarciu i ile uzbierało się wcześniej. */
@@ -30,7 +33,7 @@ export type Przebieg = {
   wczesniej: number;
   fazaOd: number;
   /** Koniec odliczania; w serii na powtórzenia szacowany, więc może już być w przeszłości.
-      Puste po końcu treningu i gdy odliczanie jest zatrzymane. */
+      Puste po końcu treningu, na ekranie „Zostało do zrobienia” i gdy odliczanie jest zatrzymane. */
   doKiedy: number | null;
   /** Ile milisekund zostało w chwili zatrzymania; puste, gdy nic nie jest zatrzymane. */
   pauza: number | null;
@@ -75,6 +78,7 @@ export function rozpocznij(trening: Trening, sesje: readonly Sesja[], teraz: num
       wykonane: trening.cwiczenia.map(() => []),
       pierwsze: pierwsze(trening, sesje, teraz),
       pominiete: trening.cwiczenia.map(() => false),
+      dogrywka: null,
       poczatek: teraz,
       koniec: null,
       od: teraz,
@@ -121,21 +125,20 @@ export function zrobioneCwiczenie({ trening, wykonane }: Postep, numer: number):
   return element(wykonane, numer).length >= element(trening.cwiczenia, numer).serie;
 }
 
-/** Numer najbliższego ćwiczenia, w którym jest jeszcze coś do zrobienia, licząc od podanego do końca,
-    a potem od początku; -1, gdy takiego nie ma. */
-function niegotowe(w: Postep, od = 0): number {
-  const ile = w.trening.cwiczenia.length;
-  for (let k = 0; k < ile; k++) {
-    const i = (od + k) % ile;
-    if (!w.pominiete?.[i] && !zrobioneCwiczenie(w, i)) return i;
-  }
-  return -1;
+/** Numery ćwiczeń, w których jest jeszcze coś do zrobienia, bez pominiętych przez użytkownika. */
+export function coZostalo(w: Postep): number[] {
+  return [...w.trening.cwiczenia.keys()].filter(
+    (i) => !w.pominiete?.[i] && !zrobioneCwiczenie(w, i),
+  );
 }
 
-/** Wskazuje najbliższą niezrobioną serię, zaczynając od trwającego ćwiczenia; gdy takiej nie ma, zwraca null. */
+/** Wskazuje najbliższą niezrobioną serię od trwającego ćwiczenia do końca, a przy ćwiczeniu wybranym
+    z „Zostało do zrobienia” tylko w nim; gdy takiej nie ma, zwraca null. */
 function nastepnaSeria(p: Przebieg): Przebieg | null {
-  const cwiczenie = niegotowe(p, p.cwiczenie);
-  if (cwiczenie === -1) return null;
+  const cwiczenie = coZostalo(p).find((i) =>
+    p.dogrywka === 'jedno' ? i === p.cwiczenie : i >= p.cwiczenie,
+  );
+  if (cwiczenie === undefined) return null;
   return {
     ...p,
     cwiczenie,
@@ -154,7 +157,12 @@ function ileWSerii(c: Cwiczenie, pierwszy: boolean): number {
 
 function ustawSerie(p: Przebieg, teraz: number): Przebieg {
   const nastepna = nastepnaSeria(p);
-  return nastepna ? poPrzerwie(nastepna, teraz) : zakoncz(p, teraz);
+  return nastepna ? poPrzerwie(nastepna, teraz) : poOstatniej(p, teraz);
+}
+
+/** Dalej nie ma już serii: zostaje pytanie o niedokończone ćwiczenia albo koniec. */
+function poOstatniej(p: Przebieg, teraz: number): Przebieg {
+  return coZostalo(p).length > 0 ? odliczaj(p, 'zostalo', null, teraz) : zakoncz(p, teraz);
 }
 
 function naCzas(p: Przebieg): boolean {
@@ -202,19 +210,31 @@ function zSeria(p: Przebieg, seria: Seria): Przebieg {
   return { ...p, wykonane };
 }
 
-/** Co przyjdzie po bieżącej serii (w przerwie: po tej, która zaraz się zacznie); null, gdy to ostatnia. */
-export function poSerii(p: Przebieg): Pick<Przebieg, 'cwiczenie' | 'seria'> | null {
-  const nastepna = nastepnaSeria(zSeria(p, { ile: p.ile, kg: null }));
-  return nastepna && { cwiczenie: nastepna.cwiczenie, seria: nastepna.seria };
+/** Co przyjdzie po bieżącej serii (w przerwie: po tej, która zaraz się zacznie): następna seria albo ekran
+    „Zostało do zrobienia” z tyloma ćwiczeniami; null, gdy potem jest podsumowanie. */
+export function poSerii(
+  p: Przebieg,
+): Pick<Przebieg, 'cwiczenie' | 'seria'> | { zostalo: number } | null {
+  const po = zSeria(p, { ile: p.ile, kg: null });
+  const nastepna = nastepnaSeria(po);
+  if (nastepna) return { cwiczenie: nastepna.cwiczenie, seria: nastepna.seria };
+  const zostalo = coZostalo(po).length;
+  return zostalo > 0 ? { zostalo } : null;
 }
 
 function zapiszSerie(p: Przebieg, ile: number, teraz: number): Przebieg {
   const opor = element(p.gumy, p.cwiczenie);
   const po = zSeria(p, { ile, kg: element(p.ciezary, p.cwiczenie), ...(opor && { opor }) });
   const nastepna = nastepnaSeria(po);
-  if (!nastepna) return zakoncz(po, teraz);
-  if (p.trening.przerwa === 0) return poPrzerwie(nastepna, teraz);
-  return odliczaj(nastepna, 'przerwa', p.trening.przerwa * 1000, teraz);
+  if (!nastepna) return poOstatniej(po, teraz);
+  return zPrzerwa(nastepna, teraz);
+}
+
+function zPrzerwa(nastepna: Przebieg, teraz: number): Przebieg {
+  const { przerwa } = nastepna.trening;
+  return przerwa === 0
+    ? poPrzerwie(nastepna, teraz)
+    : odliczaj(nastepna, 'przerwa', przerwa * 1000, teraz);
 }
 
 /** Podmienia zrobione serie jednego ćwiczenia, zanim trening trafi do Historii. */
@@ -273,7 +293,8 @@ function bezReszty(p: Przebieg): Przebieg {
 
 /** Bez żadnej zrobionej serii ostatnie ćwiczenie zostaje: po nim nie byłoby czego zapisać. */
 export function moznaPominac(p: Przebieg): boolean {
-  return p.faza !== 'koniec' && (zrobioneSerie(p) > 0 || nastepnaSeria(bezReszty(p)) !== null);
+  if (p.faza === 'koniec' || p.faza === 'zostalo') return false;
+  return zrobioneSerie(p) > 0 || coZostalo(bezReszty(p)).length > 0;
 }
 
 /** Pomija resztę ćwiczenia o podanym numerze. Gdy skończyło się, zanim użytkownik
@@ -282,7 +303,7 @@ export function pominCwiczenie(p: Przebieg, numer: number, teraz: number): Przeb
   if (p.cwiczenie !== numer || !moznaPominac(p)) return p;
   const bez = bezReszty(p);
   const nastepna = nastepnaSeria(bez);
-  return nastepna ? zmienCwiczenie(nastepna, teraz) : zakoncz(bez, teraz);
+  return nastepna ? zmienCwiczenie(nastepna, teraz) : poOstatniej(bez, teraz);
 }
 
 /** Trwająca przerwa biegnie dalej, a poza nią wskazana seria zaczyna się od razu. */
@@ -290,14 +311,45 @@ function zmienCwiczenie(nastepna: Przebieg, teraz: number): Przebieg {
   return nastepna.faza === 'przerwa' ? { ...nastepna, fazaOd: teraz } : poPrzerwie(nastepna, teraz);
 }
 
-/** Skok do ćwiczenia wybranego na pasku. Niedokończona seria przepada, a pominięte ćwiczenie wraca do planu. */
+/** Skok do ćwiczenia wybranego na pasku albo z „Zostało do zrobienia”. Niedokończona seria przepada,
+    a pominięte ćwiczenie wraca do planu. */
 export function przejdzDo(przed: Przebieg, numer: number, teraz: number): Przebieg {
   // Seria, której czas minął tuż przed stuknięciem, jest zrobiona i nie może przepaść.
   const p = uplynelo(przed, teraz);
-  if (p.faza === 'koniec' || numer === p.cwiczenie || zrobioneCwiczenie(p, numer)) return p;
+  if (p.faza === 'koniec' || zrobioneCwiczenie(p, numer)) return p;
+  const zEkranu = przed.faza === 'zostalo';
+  if (zEkranu ? podwojneStukniecie(p, teraz) : numer === p.cwiczenie) return p;
   const pominiete = p.pominiete.map((b, i) => b && i !== numer);
-  const nastepna = nastepnaSeria({ ...p, cwiczenie: numer, pominiete });
-  return nastepna ? zmienCwiczenie(nastepna, teraz) : p;
+  const dogrywka = zEkranu || p.dogrywka ? 'jedno' : null;
+  const nastepna = nastepnaSeria({ ...p, cwiczenie: numer, pominiete, dogrywka });
+  if (!nastepna) return p;
+  // Ekran pojawiłby się dopiero teraz: skok go wyprzedził, więc jest zwykła przerwa po tamtej serii.
+  if (!zEkranu && p.faza === 'zostalo') return zPrzerwa(nastepna, teraz);
+  return zmienCwiczenie(nastepna, teraz);
+}
+
+/** Z ekranu „Zostało do zrobienia”: wszystko po kolei, już bez wracania na niego. */
+export function zrobWszystkie(p: Przebieg, teraz: number): Przebieg {
+  if (p.faza !== 'zostalo' || podwojneStukniecie(p, teraz)) return p;
+  return ustawSerie({ ...p, cwiczenie: 0, dogrywka: 'wszystkie' }, teraz);
+}
+
+export type StanCwiczenia = 'zrobione' | 'czesciowe' | 'pominiete' | 'trwa' | 'przed';
+
+/** Stan każdego ćwiczenia na górnym pasku i jaka część jego serii jest zrobiona (0–1). */
+export function stanCwiczen(p: Przebieg): { stan: StanCwiczenia; czesc: number }[] {
+  // Od pierwszego wejścia na „Zostało do zrobienia” ominięte jest każde niezaczęte, nie tylko sprzed bieżącego.
+  const poKolejce = p.faza === 'zostalo' || p.dogrywka !== null;
+  return p.trening.cwiczenia.map((c, i) => {
+    const czesc = Math.min(1, element(p.wykonane, i).length / c.serie);
+    const stan = (): StanCwiczenia => {
+      if (zrobioneCwiczenie(p, i)) return 'zrobione';
+      if (i === p.cwiczenie && p.faza !== 'zostalo') return 'trwa';
+      if (czesc > 0) return 'czesciowe';
+      return p.pominiete[i] || i < p.cwiczenie || poKolejce ? 'pominiete' : 'przed';
+    };
+    return { stan: stan(), czesc };
+  });
 }
 
 export function zakoncz(p: Przebieg, teraz: number): Przebieg {
@@ -329,7 +381,7 @@ export function doZapisu(p: Przebieg, teraz: number): WToku {
 
 /** Czy trening czeka już tylko na zapisanie: zakończony przez użytkownika albo zrobiony do końca. */
 export function czekaNaZapis(w: WToku): boolean {
-  return w.zakonczony === true || niegotowe(w) === -1;
+  return w.zakonczony === true || coZostalo(w).length === 0;
 }
 
 export function wznow(w: WToku, teraz: number, sesje: readonly Sesja[] = []): Przebieg {

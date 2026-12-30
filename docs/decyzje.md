@@ -499,7 +499,7 @@ Przyczyny zmierzone na telefonie: Brave zamraża ukrytą kartę po 60 s, a Andro
 
 ## 2026-12-30 – Uwagi po pierwszych wrażeniach
 
-Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Zbudowane są kroki 1 (przerwa i rozgrzewka) i 2 (zegar w ćwiczeniach na powtórzenia), reszta jeszcze nie.
+Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Zbudowane są kroki 1 (przerwa i rozgrzewka), 2 (zegar w ćwiczeniach na powtórzenia) i 3 (pominięte ćwiczenia), reszta jeszcze nie.
 
 - **Stuknięcie w zegar to pauza wszędzie (przerwa, serie, rozgrzewka), a środkowy przycisk zawsze idzie dalej**, w przerwie jako „Pomiń przerwę”. Powód: jedna zasada na każdym ekranie. _Odrzucone:_ tylko w przerwie. Zmienia „Przerwa” z „Krok 2: pierwszy trening” (środkowy przycisk zatrzymywał).
 - **Mryga zatrzymany zegar, a nie kreska następnej serii.** Zmienia „Kreska nadchodzącej serii pulsuje”.
@@ -524,3 +524,17 @@ Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wraz
 - **Własne ćwiczenie pokazuje tylko wskazówkę użytkownika**, bez podświetlania. Powód: zamiast ludzika ma literę, a zapis danych zostaje bez zmian. _Odrzucone:_ dodatkowe pola w formularzu.
 - **Założenia agenta z kroku 1:** znak ⏸ (po zatrzymaniu ▶) stoi w zegarze pod podpisem, bez przesuwania czasu; prawy boczny przycisk zniknął, a „Pomiń rozgrzewkę” stoi w jednej linii z „Pomiń ruch”; przy ograniczeniu ruchu zatrzymany zegar jest tylko przygaszony.
 - **Założenia agenta z kroku 2:** czas liczy się z planu, więc −/+ go nie zmienia; w pauzie mryga kółko i czas, a liczba świeci dalej; na 0:00 znika znak ⏸, bo nie ma czego zatrzymać. Zwykłe powtórzenie to 3 s, wersje „3 s w dół”, „2 s na dole”, „2 s na górze” i „3 s zatrzymania” 5 s, „4 s w dół” 6 s, „5 s zatrzymania” 7 s; z tych samych liczb są minuty treningu.
+- **Ekran „Zostało do zrobienia” to lista tylko z tym, co zostało**, wyglądem jak w Szczegółach. Powód: zrobione widać na górnym pasku. _Odrzucone:_ cały trening ze zrobionymi przygaszonymi; jedno ćwiczenie naraz.
+
+  ```
+  ━━━━ ━━── ▭▭▭▭ ━━━━ ━━━━
+  Zostało do zrobienia
+  │ Wykroki w tył     2×10 › │
+  │ 1 z 3 serii              │
+  │ Deska           3×30 s › │
+  │ pominięte                │
+  (      Zrób wszystkie      )
+  (      Pomiń i zakończ     )
+  ```
+
+- **Założenia agenta z kroku 3:** po ćwiczeniu wybranym z listy ekran wraca, a „Zrób wszystkie” idzie do końca bez pytania; ćwiczenie z listy rusza od razu, bez przerwy; przy jednym ćwiczeniu przycisk to „Zrób teraz”; po pierwszym wejściu na ten ekran każde niezaczęte ćwiczenie ma na pasku ramkę „pominięte”; ćwiczenie pominięte ręcznie da się przywrócić stuknięciem w kreskę.

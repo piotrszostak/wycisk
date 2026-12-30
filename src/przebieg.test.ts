@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import {
   ciezaryDla,
+  coZostalo,
   czekaNaZapis,
   doZapisu,
   moznaPominac,
   ostatnioWSerii,
   polowaMiedzy,
   poSerii,
+  stanCwiczen,
   przejdzDo,
   wznow,
   zmienCiezar,
@@ -18,8 +20,10 @@ import {
   zostalo,
   rozpocznij,
   sesjaZPrzebiegu,
+  trwanie,
   zakoncz,
   zakonczSerie,
+  zrobWszystkie,
   zmienPowtorzenia,
   type Przebieg,
 } from './przebieg';
@@ -658,18 +662,21 @@ test('skok w przerwie nie skraca jej ani nie wydłuża, także zatrzymanej', () 
   });
 });
 
-test('po skoku idą dalsze ćwiczenia, a ominięte serie wracają na końcu', () => {
+test('po skoku idą dalsze ćwiczenia, a na końcu ekran z ominiętymi seriami', () => {
   let p = zakonczSerie(rozpocznij(TRZY, [], START), poSekundach(20));
   p = pomin(przejdzDo(p, 1, poSekundach(25)), poSekundach(30));
   expect(poSerii(p)).toEqual({ cwiczenie: 2, seria: 0 });
   p = zakonczSerie(p, poSekundach(60));
   expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 2, seria: 0 });
-  expect(poSerii(p)).toEqual({ cwiczenie: 0, seria: 1 });
+  expect(poSerii(p)).toEqual({ zostalo: 1 });
   p = pomin(pomin(p, poSekundach(70)), poSekundach(75));
   p = uplynelo(p, poSekundach(200));
-  expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 0, seria: 1, ile: 10 });
+  expect(p).toMatchObject({ faza: 'zostalo', doKiedy: null, pauza: null, koniec: null });
+  expect(coZostalo(p)).toEqual([0]);
+  p = przejdzDo(p, 0, poSekundach(210));
+  expect(p).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1, ile: 10 });
   expect(poSerii(p)).toBeNull();
-  p = zakonczSerie(pomin(p, poSekundach(210)), poSekundach(230));
+  p = zakonczSerie(p, poSekundach(230));
   expect(p.faza).toBe('koniec');
   expect(p.wykonane.map((s) => s.length)).toEqual([2, 1, 1]);
 });
@@ -823,5 +830,186 @@ describe('zmiana strony w połowie serii', () => {
     const p = przelaczPauze(pauza, poSekundach(40));
     expect(miedzy(p, 40, 44.8)).toBe(false);
     expect(miedzy(p, 44.8, 45)).toBe(true);
+  });
+});
+
+describe('ekran „Zostało do zrobienia”', () => {
+  const cwiczenie = (id: string, serie: number, rodzaj: Cwiczenie['rodzaj'] = 'powtorzenia') => ({
+    id,
+    nazwa: id,
+    wskazowka: '',
+    rodzaj,
+    serie,
+    ile: 10,
+    hantle: 0 as const,
+  });
+  const CZTERY: Trening = {
+    ...PROBNY,
+    cwiczenia: [cwiczenie('a', 3), cwiczenie('b', 2), cwiczenie('c', 1, 'czas'), cwiczenie('d', 1)],
+  };
+  const liczbySerii = (p: Przebieg) => p.wykonane.map((s) => s.length);
+
+  /** Jedna seria pierwszego ćwiczenia, skok do czwartego i jego koniec w 60. sekundzie. */
+  function naEkranie(trening = CZTERY): Przebieg {
+    let p = zakonczSerie(rozpocznij(trening, [], START), poSekundach(20));
+    p = przejdzDo(p, 3, poSekundach(25));
+    if (p.faza === 'przerwa') p = pomin(p, poSekundach(30));
+    return zakonczSerie(p, poSekundach(60));
+  }
+
+  test('po skoku do ostatniego zostają ominięte ćwiczenia, a częściowe pamięta serie', () => {
+    const p = naEkranie();
+    expect(p).toMatchObject({ faza: 'zostalo', doKiedy: null, fazaOd: poSekundach(60) });
+    expect(coZostalo(p)).toEqual([0, 1, 2]);
+    expect(liczbySerii(p)).toEqual([1, 0, 0, 1]);
+  });
+
+  test('przy przerwie 0 s ekran też przychodzi zamiast następnej serii', () => {
+    expect(naEkranie({ ...CZTERY, przerwa: 0 }).faza).toBe('zostalo');
+  });
+
+  test('wybrane ćwiczenie rusza bez przerwy, a po jego seriach wraca ekran', () => {
+    let p = przejdzDo(naEkranie(), 1, poSekundach(70));
+    expect(p).toMatchObject({ faza: 'seria', cwiczenie: 1, seria: 0 });
+    expect(poSerii(p)).toEqual({ cwiczenie: 1, seria: 1 });
+    p = zakonczSerie(p, poSekundach(90));
+    expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 1, seria: 1 });
+    expect(poSerii(p)).toEqual({ zostalo: 2 });
+    p = zakonczSerie(pomin(p, poSekundach(100)), poSekundach(120));
+    expect(p.faza).toBe('zostalo');
+    expect(coZostalo(p)).toEqual([0, 2]);
+  });
+
+  test('wybrane ćwiczenie na czas zaczyna się od „Przygotuj się”', () => {
+    expect(przejdzDo(naEkranie(), 2, poSekundach(70))).toMatchObject({
+      faza: 'przygotowanie',
+      cwiczenie: 2,
+      doKiedy: poSekundach(75),
+    });
+  });
+
+  test('„Zrób wszystkie” idzie po kolei z przerwami aż do końca', () => {
+    let p = zrobWszystkie(naEkranie(), poSekundach(70));
+    expect(p).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1 });
+    const kolejne: number[] = [];
+    let s = 70;
+    while (p.faza !== 'koniec' && kolejne.length < 10) {
+      kolejne.push(p.cwiczenie);
+      p = zakonczSerie(p, poSekundach((s += 5)));
+      if (p.faza === 'koniec') break;
+      expect(p.faza).toBe('przerwa');
+      p = pomin(p, poSekundach((s += 5)));
+      if (p.faza === 'przygotowanie') p = pomin(p, poSekundach((s += 5)));
+    }
+    expect(kolejne).toEqual([0, 0, 1, 1, 2]);
+    expect(liczbySerii(p)).toEqual([3, 2, 1, 1]);
+  });
+
+  test('skok na pasku w trakcie „Zrób wszystkie” działa jak wybór z listy', () => {
+    let p = przejdzDo(zrobWszystkie(naEkranie(), poSekundach(70)), 1, poSekundach(80));
+    p = zakonczSerie(p, poSekundach(90));
+    p = zakonczSerie(pomin(p, poSekundach(100)), poSekundach(120));
+    expect(p.faza).toBe('zostalo');
+    expect(coZostalo(p)).toEqual([0, 2]);
+  });
+
+  test('ręcznie pominiętego nie ma na liście, a gdy zostało tylko ono, jest koniec', () => {
+    let p = pominCwiczenie(rozpocznij(CZTERY, [], START), 0, poSekundach(5));
+    p = zakonczSerie(przejdzDo(p, 3, poSekundach(10)), poSekundach(40));
+    expect(p.faza).toBe('zostalo');
+    expect(coZostalo(p)).toEqual([1, 2]);
+
+    const samoPominiete = pominCwiczenie(poJednejSerii(), 0, poSekundach(25));
+    expect(zakonczSerie(pomin(samoPominiete, poSekundach(30)), poSekundach(60)).faza).toBe(
+      'koniec',
+    );
+  });
+
+  test('pominięcie ostatniego ćwiczenia prowadzi na ekran, także bez żadnej zrobionej serii', () => {
+    const d = przejdzDo(rozpocznij(CZTERY, [], START), 3, poSekundach(5));
+    expect(moznaPominac(d)).toBe(true);
+    const p = pominCwiczenie(d, 3, poSekundach(10));
+    expect(p.faza).toBe('zostalo');
+    expect(coZostalo(p)).toEqual([0, 1, 2]);
+    expect(moznaPominac(p)).toBe(false);
+    expect(pominCwiczenie(p, 3, poSekundach(20))).toBe(p);
+    // Pasek dalej pozwala wrócić do pominiętego.
+    expect(przejdzDo(p, 3, poSekundach(20))).toMatchObject({ faza: 'seria', cwiczenie: 3 });
+  });
+
+  test('pominięcie ćwiczenia wybranego z listy wraca na ekran', () => {
+    const p = pominCwiczenie(przejdzDo(naEkranie(), 1, poSekundach(70)), 1, poSekundach(80));
+    expect(p.faza).toBe('zostalo');
+    expect(coZostalo(p)).toEqual([0, 2]);
+  });
+
+  test('skok wstecz w zwykłym treningu idzie dalej naprzód, a zrobione omija', () => {
+    let p = zakonczSerie(
+      przejdzDo(rozpocznij(CZTERY, [], START), 2, poSekundach(5)),
+      poSekundach(6),
+    );
+    p = pomin(p, poSekundach(7));
+    p = zakonczSerie(p, poSekundach(17));
+    expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 3 });
+    p = pomin(przejdzDo(p, 1, poSekundach(20)), poSekundach(25));
+    p = pomin(zakonczSerie(p, poSekundach(40)), poSekundach(45));
+    p = zakonczSerie(p, poSekundach(60));
+    expect(p).toMatchObject({ faza: 'przerwa', cwiczenie: 3 });
+    p = zakonczSerie(pomin(p, poSekundach(70)), poSekundach(90));
+    expect(p.faza).toBe('zostalo');
+    expect(coZostalo(p)).toEqual([0]);
+  });
+
+  test('podwójne stuknięcie tuż po wejściu niczego nie uruchamia', () => {
+    const p = naEkranie();
+    expect(przejdzDo(p, 1, poSekundach(60.3))).toBe(p);
+    expect(zrobWszystkie(p, poSekundach(60.3))).toBe(p);
+    expect(zrobWszystkie(p, poSekundach(60.7)).faza).toBe('seria');
+  });
+
+  test('zegar, pauza, „Pomiń” i „Zrobione” nic tu nie robią, a czas treningu biegnie', () => {
+    const p = naEkranie();
+    for (const nic of [przelaczPauze, uplynelo, pomin, zakonczSerie]) {
+      expect(nic(p, poSekundach(100))).toBe(p);
+    }
+    expect(trwanie(p, poSekundach(100))).toBe(100_000);
+  });
+
+  test('po zamknięciu na tym ekranie trening wraca do pierwszego niedokończonego', () => {
+    const zapis = doZapisu(naEkranie(), poSekundach(70));
+    expect(czekaNaZapis(zapis)).toBe(false);
+    expect(Object.keys(zapis).sort()).toEqual([
+      'ciezary',
+      'gumy',
+      'poczatek',
+      'sekundy',
+      'trening',
+      'wykonane',
+      'zapisano',
+    ]);
+    const po = poZamknieciu(naEkranie(), poSekundach(70), poSekundach(4000));
+    expect(po).toMatchObject({ faza: 'seria', cwiczenie: 0, seria: 1 });
+  });
+
+  test('pasek: zrobione, częściowe, pominięte, trwające i te przed nami', () => {
+    const stany = (p: Przebieg) => stanCwiczen(p).map((c) => c.stan);
+    const start = rozpocznij(CZTERY, [], START);
+    expect(stany(start)).toEqual(['trwa', 'przed', 'przed', 'przed']);
+
+    const c = przejdzDo(zakonczSerie(start, poSekundach(20)), 2, poSekundach(25));
+    expect(stany(c)).toEqual(['czesciowe', 'pominiete', 'trwa', 'przed']);
+    expect(stanCwiczen(c)[0]?.czesc).toBeCloseTo(1 / 3);
+
+    expect(stany(naEkranie())).toEqual(['czesciowe', 'pominiete', 'pominiete', 'zrobione']);
+    const b = przejdzDo(naEkranie(), 1, poSekundach(70));
+    expect(stany(b)).toEqual(['czesciowe', 'trwa', 'pominiete', 'zrobione']);
+    expect(stanCwiczen(zakonczSerie(b, poSekundach(90)))[1]).toEqual({ stan: 'trwa', czesc: 0.5 });
+  });
+
+  test('pasek: „Pomiń tylko to ćwiczenie” z zerem serii to pominięte, a z jedną częściowe', () => {
+    const zero = pominCwiczenie(rozpocznij(CZTERY, [], START), 0, poSekundach(5));
+    expect(stanCwiczen(zero)[0]).toEqual({ stan: 'pominiete', czesc: 0 });
+    const jedna = zakonczSerie(rozpocznij(CZTERY, [], START), poSekundach(20));
+    expect(stanCwiczen(pominCwiczenie(jedna, 0, poSekundach(25)))[0]?.stan).toBe('czesciowe');
   });
 });

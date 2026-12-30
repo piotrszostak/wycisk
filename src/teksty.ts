@@ -9,6 +9,7 @@ type Odmiana = readonly [jeden: string, kilka: string, wiele: string];
 
 export const SERIE: Odmiana = ['seria', 'serie', 'serii'];
 export const CWICZENIA: Odmiana = ['ćwiczenie', 'ćwiczenia', 'ćwiczeń'];
+export const ZOSTALO: Odmiana = ['Zostało', 'Zostały', 'Zostało'];
 export const MINUTY: Odmiana = ['minuta', 'minuty', 'minut'];
 export const TYGODNIE: Odmiana = ['tydzień', 'tygodnie', 'tygodni'];
 export const TRENINGI_ODMIANA: Odmiana = ['trening', 'treningi', 'treningów'];
@@ -28,6 +29,11 @@ export function liczbaSlowo(n: number, odmiana: Odmiana): string {
 export function postep(w: Pick<WToku, 'trening' | 'wykonane'>): string {
   const wszystkie = liczbaSerii(w.trening);
   return `${zrobioneSerie(w)} z ${wszystkie} ${odmien(wszystkie, SERIE)}`;
+}
+
+/** Niedokończone ćwiczenie, np. „1 z 3 serii”, a bez żadnej serii „pominięte”. */
+export function opisReszty(zrobione: number, serie: number): string {
+  return zrobione === 0 ? 'pominięte' : `${zrobione} z ${serie} serii`;
 }
 
 /** Milisekundy jako „13:56”. */

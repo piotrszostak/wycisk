@@ -27,6 +27,8 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 3. Pominięte i częściowo zrobione (najpierw `/szkic` paska i ekranu; Opus, niski)
 
+(zrobione 2026-12-30, lista tylko z tym, co zostało; na telefonie jeszcze bez próby)
+
 - Po skoku na górnym pasku niedokończone ćwiczenia sprzed wybranego są oznaczone: „pominięte” (zero serii) albo „częściowo” (choć jedna).
 - Pasek odróżnia: zrobione, częściowo zrobione, pominięte, trwające, jeszcze przed nami. Częściowe: kreska wypełniona w takiej części, ile serii zrobiono. (drugie zdanie: założenie)
 - Po ostatnim ćwiczeniu pominięte nie wracają już same. Pokazuje się ekran „Zostało do zrobienia” z listą, np. „Wykroki w tył · 1 z 3 serii”, „Deska · pominięte”:
@@ -65,7 +67,6 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ## Dla agenta, który buduje
 
-- Pominięte wracają same, bo `niegotowe()` szuka od bieżącego ćwiczenia do końca, a potem od początku. Korzysta z tego też `poSerii()` (kafelek „Następne”).
 - `zmianaAdresu()` w `src/App.svelte` każdy adres inny niż `#trening` traktuje jak próbę wyjścia. Objaśnienia zamykane przez „wstecz” potrzebują tam wyjątku.
 - Cichy odtwarzacz (`czuwa` w `App.svelte`) rusza teraz razem ze „Startem treningu” i głosem, a nie po ▶: sprawdź dźwięk na telefonie.
 - Miejsca na ludziku podawaj nazwami części (kolana, biodra, dłonie), a położenie bierz ze `szkielet()`, żeby znak ruszał się razem z ciałem.
