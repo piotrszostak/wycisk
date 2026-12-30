@@ -538,3 +538,15 @@ Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wraz
   ```
 
 - **Założenia agenta z kroku 3:** po ćwiczeniu wybranym z listy ekran wraca, a „Zrób wszystkie” idzie do końca bez pytania; ćwiczenie z listy rusza od razu, bez przerwy; przy jednym ćwiczeniu przycisk to „Zrób teraz”; po pierwszym wejściu na ten ekran każde niezaczęte ćwiczenie ma na pasku ramkę „pominięte”; ćwiczenie pominięte ręcznie da się przywrócić stuknięciem w kreskę.
+
+## 2026-12-30 – Mapa ciała
+
+Jeszcze niezbudowana; kroki są w [planie](plany/mapa-ciala.md). Wzorem były dwa zdjęcia użytkownika.
+
+- **Mapa zastępuje „Partię” w filtrach ćwiczeń i jest zwijana.** Powód: dokładniejszy filtr, a lista zostaje blisko góry ekranu. _Odrzucone:_ mapa zawsze widoczna (pół ekranu); mapa obok partii (dwa filtry o tym samym). Zmienia filtr „Partia” ćwiczeń z „Krok 5: Biblioteka”; treningi go zachowują.
+- **Około 12 grup mięśni** (w planie 13). _Odrzucone:_ ponad 20 (małe pola, puste listy); 6 dużych.
+- **Filtr pokazuje też ćwiczenia, w których mięsień pomaga**, niżej i z dopiskiem „pomocniczo”. _Odrzucone:_ tylko główne.
+- **Mapa także w objaśnieniach ćwiczenia, Szczegółach treningu i Historii.**
+- **Historia: „Serie na mięśnie”, 7 dni albo średnia z 4 tygodni.** Powód: 7 dni wstecz działa też w poniedziałek rano. _Odrzucone:_ samo 7 dni; osobny ekran jak na zdjęciu.
+- **Własne ćwiczenie dostaje nieobowiązkowe mięśnie**, czyli jedno nowe pole w zapisie; stare dane i kopie wczytują się bez zmian. _Odrzucone:_ sama partia.
+- **Rysunek: ecorche 1.0.0** (Luca Wahlen, Niemcy, MIT także na rysunek, wydanie z 2026-12-24). Powód: styl z pierwszego zdjęcia i osobno wszystkie potrzebne mięśnie. Ryzyko znane użytkownikowi: projekt jest nowy i nie podaje pochodzenia rysunku. _Odrzucone:_ react-body-highlighter (rysunek z drugiego zdjęcia, które pokazuje aplikację Kalimory; MIT, mniej osobnych pól na plecach); Humanome muscle-map (rysunek CC BY-SA 4.0, obowiązkowy podpis). _Odrzucone przez agenta:_ Open-Muscle-Map (rysunek z AI); react-native-body-highlighter (pytania o prawa do rysunku bez odpowiedzi). Na domenie publicznej nic nie znaleziono.
