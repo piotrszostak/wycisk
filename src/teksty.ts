@@ -27,8 +27,7 @@ export function liczbaSlowo(n: number, odmiana: Odmiana): string {
 
 /** Ile serii przerwanego treningu jest za nami, np. „7 z 15 serii”. */
 export function postep(w: Pick<WToku, 'trening' | 'wykonane'>): string {
-  const wszystkie = liczbaSerii(w.trening);
-  return `${zrobioneSerie(w)} z ${wszystkie} ${odmien(wszystkie, SERIE)}`;
+  return `${zrobioneSerie(w)} z ${liczbaSerii(w.trening)} serii`;
 }
 
 /** Niedokończone ćwiczenie, np. „1 z 3 serii”, a bez żadnej serii „pominięte”. */

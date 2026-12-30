@@ -9,6 +9,7 @@ import {
   MINUTY,
   minutySesji,
   opisReszty,
+  postep,
   SERIE,
   sprzetCwiczenia,
   sprzetStopnia,
@@ -166,4 +167,10 @@ test('wynik serii na powtórzenia i na czas', () => {
 test('niedokończone ćwiczenie: pominięte albo ile serii jest zrobionych', () => {
   expect(opisReszty(0, 3)).toBe('pominięte');
   expect(opisReszty(1, 3)).toBe('1 z 3 serii');
+});
+
+test('postęp przerwanego treningu ma „serii” także po 2–4', () => {
+  const cwiczenia = CALE_CIALO_15.cwiczenia.slice(0, 1);
+  const trening = { ...CALE_CIALO_15, cwiczenia };
+  expect(postep({ trening, wykonane: [[{ ile: 10, kg: null }]] })).toBe('1 z 3 serii');
 });
