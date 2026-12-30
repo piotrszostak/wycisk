@@ -7,7 +7,7 @@ Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć,
 1. Otwórz <https://piotrszostak.github.io/wycisk/>.
 2. Menu ⋮ → „Dodaj do ekranu głównego” → „Zainstaluj”.
 
-Kopia danych: Historia → „Zapisz kopię”. Plik trafia do pobranych, więc prześlij go też poza telefon.
+Kopia danych: Historia → „Wyślij kopię” otwiera menu udostępniania i plik od razu trafia poza telefon. „Zapisz kopię” zostawia go w pobranych, więc prześlij go potem dalej.
 
 ## Dla programistów
 

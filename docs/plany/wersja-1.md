@@ -4,6 +4,12 @@ Ustalone w wypytaniu 2026-12-27 i potwierdzone przez użytkownika. Własne zało
 
 Makieta: artefakt „wycisk” (8 ekranów), <https://claude.ai/artifact/6Q8yY9MTpgdvCB3w8N3J4R>. Gdy makieta mówi co innego niż ten plan, wygrywa plan.
 
+## Stan (2026-12-30)
+
+- **Zrobione:** wersja 1 (kroki 1–8 niżej), [postęp od początkującego do zaawansowanego](postep.md) i [poprawki progresji](progresja.md).
+- **Teraz:** próba opublikowanej wersji `ea5b1b6` na telefonie. Czeka na użytkownika, który 2026-12-30 ją odłożył. W przeglądarce w rozmiarze telefonu sprawdzona.
+- **Później, tylko po decyzji użytkownika:** „Później albo nie” w [postep.md](postep.md) i „Poza wersją 1” na końcu tego planu.
+
 ## Cel
 
 Aplikacja prowadzi przez trening w domu: mówi, co teraz ćwiczyć, odlicza przerwy i zapisuje, co zostało zrobione. Tylko dla jednej osoby, bez kont i serwera. Używana głównie na telefonie.

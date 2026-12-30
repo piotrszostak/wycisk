@@ -1,6 +1,6 @@
 # Plan: poprawki progresji po porównaniu z wytycznymi
 
-**Zbudowane 2026-12-29**, wszystkie sześć punktów; otwarte zostaje tylko „Zostaje otwarte” na końcu.
+**Zbudowane 2026-12-29**, wszystkie sześć punktów. Nic nie czeka na decyzję.
 
 Przegląd treningów z 2026-12-29. Użytkownik przyjął wszystkie sześć punktów i poprosił o pracę równoległą, gdzie się da. Powody i źródła: `docs/decyzje.md`, „Progresja po porównaniu z wytycznymi”.
 
@@ -57,7 +57,9 @@ Reszta ścieżek bez zmian.
 
 _Czego nie ruszać:_ format zapisu, stopnie bez sprzętu i z gumą, treningi zmienione w Kreatorze.
 
-## Zostaje otwarte
+## Znane ograniczenia
+
+Talerze po 1 kg nie wracają jako pytanie (`docs/decyzje.md`, „Drobne założenia sprawdzone z użytkownikiem”).
 
 - Unoszenie bokiem: zatrzymanie na 2 s niewiele zmniejsza skok z 2 na 6 kg. Lepiej pomogłyby 4 talerze po 1 kg (hantel 4 kg) albo unoszenie z łokciami zgiętymi pod kątem prostym.
 - Wyprost ramion: skok 6 → 10 kg jest według tego samego szacunku o około 35% trudniejszy.
