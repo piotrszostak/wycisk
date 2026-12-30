@@ -499,11 +499,13 @@ Przyczyny zmierzone na telefonie: Brave zamraża ukrytą kartę po 60 s, a Andro
 
 ## 2026-12-30 – Uwagi po pierwszych wrażeniach
 
-Zmiany, o które poprosił użytkownik; kroki i otwarte pytania są w [planie](plany/pierwsze-wrazenia.md). Jeszcze niezbudowane.
+Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Jeszcze niezbudowane.
 
-- **Przerwę zatrzymuje stuknięcie w zegar, a „Pomiń przerwę” jest na środku.** Zmienia „Przerwa” z „Krok 2: pierwszy trening” (środkowy przycisk zatrzymywał).
+- **Stuknięcie w zegar to pauza wszędzie (przerwa, serie, rozgrzewka), a środkowy przycisk zawsze idzie dalej**, w przerwie jako „Pomiń przerwę”. Powód: jedna zasada na każdym ekranie. _Odrzucone:_ tylko w przerwie. Zmienia „Przerwa” z „Krok 2: pierwszy trening” (środkowy przycisk zatrzymywał).
 - **Mryga zatrzymany zegar, a nie kreska następnej serii.** Zmienia „Kreska nadchodzącej serii pulsuje”.
 - **Rozgrzewka rusza od razu.** Zmienia start po ▶ z „Rozgrzewka bez karty”.
 - **Pominięte ćwiczenia nie wracają same na końcu:** aplikacja pokazuje, co zostało, i pyta. Pasek pokazuje też częściowo zrobione. Zmienia „ominięte wracają na końcu”.
-- **Ćwiczenia na powtórzenia mają zegar z szacowanym czasem**, a „Zrobione” zostaje.
-- **Objaśnienia na ekranie treningu zamiast w oknie**, z miejscami podświetlanymi na ludziku; zegar wtedy stoi. Zmienia „odliczanie idzie pod oknem dalej” z „Komentarze do ćwiczeń”.
+- **Ćwiczenia na powtórzenia mają zegar z szacowanym czasem**, a „Zrobione” zostaje. Po dojściu do zera zegar czeka na „Zrobione”. Powód: aplikacja nie wie, ile powtórzeń wyszło. _Odrzucone:_ seria kończy się sama z liczbą z planu.
+- **Objaśnienia na całym ekranie zamiast w oknie, wszędzie:** w treningu, rozgrzewce, Bibliotece i Szczegółach; w treningu i rozgrzewce zegar wtedy stoi. _Odrzucone:_ okno zostaje w Bibliotece i Szczegółach. Zmienia „odliczanie idzie pod oknem dalej” z „Komentarze do ćwiczeń”.
+- **Miejsca na ludziku podświetla każdy z trzech kroków „Jak zrobić” osobno.** Powód: jeden mówi o stopach, a inny o biodrach. _Odrzucone:_ cała grupa naraz.
+- **Własne ćwiczenie pokazuje tylko wskazówkę użytkownika**, bez podświetlania. Powód: zamiast ludzika ma literę, a zapis danych zostaje bez zmian. _Odrzucone:_ dodatkowe pola w formularzu.
