@@ -7,7 +7,7 @@
 Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć, odlicza przerwy i zapisuje, co zrobione. Dla jednej osoby, bez kont i serwera, działa bez internetu (PWA – strona dodawana do ekranu telefonu).
 
 - Plan i kolejność kroków: `docs/plany/wersja-1.md`. Gdy makieta mówi co innego niż plan, wygrywa plan.
-- Komendy (kontener Podmana, bez sieci): podgląd `./zbuduj podglad` (w panelu: wpis `podglad`), jeden plik testów `./zbuduj testuj App`, wszystko `./zbuduj sprawdz` (to samo robi bramka), formatowanie `./zbuduj formatuj`, gotowa aplikacja `./zbuduj buduj`, a jej podgląd `./zbuduj podglad-gotowej` (wpis `podglad-gotowej`); działanie bez internetu widać tylko w nim.
+- Komendy (kontener Podmana, bez sieci): podgląd `./zbuduj podglad` (w panelu: wpis `podglad`), jeden plik testów `./zbuduj testuj App`, wszystko `./zbuduj sprawdz` (to samo robi bramka), formatowanie `./zbuduj formatuj`, gotowa aplikacja `./zbuduj buduj`, a jej podgląd `./zbuduj podglad-gotowej` (wpis `podglad-gotowej`); działanie bez internetu widać tylko w nim. Zapowiedzi głosem: `./zbuduj nagraj GŁOS FOLDER "tekst"…`.
 - Publikacja: po `git push` gałęzi `main` stronę buduje GitHub (`.github/workflows/strona.yml`). Repozytorium jest publiczne.
 - Nowa biblioteka po karcie: `./zbuduj pobierz-nowe nazwa@wersja` (dokładna wersja). TypeScript zostaje poniżej 6.1, dopóki typescript-eslint nie obsłuży nowszego.
 - Mapa: `src/` – aplikacja w Svelte i testy obok plików (`*.test.ts`), a klikanie po całych ekranach w `src/klikanie.test.ts` (happy-dom, bez wyglądu); `src/sw.js` – działanie bez internetu; `public/` – manifest i ikony (rysuje je `narzedzia/ikona.mjs`); `src/app.css` – kolory i odstępy jako zmienne, wartości z makiety; `narzedzia/` i `zbuduj` – kontener; `docs/` – plan i decyzje.
@@ -19,6 +19,7 @@ Aplikacja na telefon, która prowadzi przez trening w domu: mówi, co ćwiczyć,
 - `./zbuduj …` uruchamiasz jako osobną komendę: połączone z inną działa w sandboxie i pada na „Failed to obtain podman configuration”.
 - Próbne dane w `localStorage` podmieniasz w podglądzie na ekranie Start, nie w trakcie treningu: przy odświeżeniu trening zapisuje się sam i nadpisuje podmianę.
 - Własne zdarzenie w teście klikania wymaga `bubbles: true`; bez tego nie dociera do aplikacji, a test nie zgłasza błędu.
+- Raport połączeń po budowie obrazu obejmuje tylko ostatni krok przepisu z siecią: każdy `RUN` nadpisuje zapis poprzedniego.
 - `podglad-gotowej` pokazuje ostatnio zbudowaną wersję: najpierw `./zbuduj buduj`.
 - Na opublikowanej stronie panel podglądu nie włącza pracy bez internetu („An unknown error occurred when fetching the script”); na cudzych stronach tak samo, więc to nie błąd aplikacji. Pracę bez internetu sprawdzasz w `podglad-gotowej`: po wczytaniu strony zatrzymujesz serwer i odświeżasz.
 - Próba na telefonie po kablu: `adb` jako osobna komenda (z potokiem trafia do sandboxa i nie widzi telefonu), potoki wewnątrz `adb shell "…"`, a port na telefonie własny, np. `adb reverse tcp:47311 tcp:4173`; pod `localhost:4173` telefon ma zapamiętaną inną aplikację użytkownika.
