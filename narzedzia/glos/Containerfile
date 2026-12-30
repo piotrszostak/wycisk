@@ -1,0 +1,20 @@
+# Zapowiedzi głosem: Piper (tekst na mowę) z polskim głosem „mc_speech” i ffmpeg do zapisu MP3.
+# Buduje go `./zbuduj nagraj`, pierwszy raz i po każdej zmianie tego pliku. Osobny od
+# narzędzi projektu, bo potrzebny tylko przy nowych nagraniach.
+FROM docker.io/library/python:3.13-slim-trixie
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir --only-binary=:all: \
+    piper-tts==1.9.3 onnxruntime==1.32.0 pathvalidate==3.3.1 numpy==2.6.0
+
+# Stała wersja głosu z sumami kontrolnymi: plik podmieniony na serwerze zatrzyma budowę.
+RUN mkdir /glos && cd /glos && python3 -c "import urllib.request as u; \
+a='https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/pl/pl_PL/'; \
+[u.urlretrieve(f'{a}mc_speech/medium/pl_PL-mc_speech-medium.{k}', f'mc_speech.{k}') for k in ('onnx', 'onnx.json')]" \
+    && printf '%s  %s\n' \
+        4c926111b26753c1b0804bebc239ab490e9d5a16d1b1f5b6aed291cd884e370a mc_speech.onnx \
+        1271c137539ca544acb94d66cea23430b54be8011ce3fba41cff5c8dbed82a16 mc_speech.onnx.json \
+    | sha256sum -c

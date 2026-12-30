@@ -7,7 +7,8 @@ Makieta: artefakt „wycisk” (8 ekranów), <https://claude.ai/artifact/6Q8yY9M
 ## Stan (2026-12-30)
 
 - **Zrobione:** wersja 1 (kroki 1–8 niżej), [postęp od początkującego do zaawansowanego](postep.md) i [poprawki progresji](progresja.md).
-- **Teraz:** próba opublikowanej wersji `ea5b1b6` na telefonie. Czeka na użytkownika, który 2026-12-30 ją odłożył. W przeglądarce w rozmiarze telefonu sprawdzona: cały trening, Start, Plan, Biblioteka, Kreator, Historia i kopia danych. Jedyny znaleziony błąd (napis dotykał pierścienia odliczania) jest poprawiony, ale jeszcze nieopublikowany.
+- **Teraz:** [zapowiedzi głosem](zapowiedzi.md), wybór głosu.
+- **Czeka na telefon:** próba opublikowanej wersji `ea5b1b6` na telefonie. Czeka na użytkownika, który 2026-12-30 ją odłożył. W przeglądarce w rozmiarze telefonu sprawdzona: cały trening, Start, Plan, Biblioteka, Kreator, Historia i kopia danych. Jedyny znaleziony błąd (napis dotykał pierścienia odliczania) jest poprawiony, ale jeszcze nieopublikowany.
 - **Później, tylko po decyzji użytkownika:** „Później albo nie” w [postep.md](postep.md) i „Poza wersją 1” na końcu tego planu.
 
 ## Cel

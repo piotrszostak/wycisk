@@ -473,3 +473,15 @@ Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
 ## 2026-12-30 – Napis w pierścieniu odliczania
 
 - **Napis pod liczbą maleje razem z pierścieniem:** 11 px na najniższym ekranie, 13 px od wysokości około 765 px. Powód: na 360×640 „przygotuj się” dotykało pierścienia; teraz ma prawie 7 px odstępu. _Odrzucone:_ krótszy napis (inne brzmienie bez potrzeby); większy pierścień (Tryb treningu nie ma tam wolnej wysokości). (założenie agenta)
+
+## 2026-12-30 – Zapowiedzi głosem
+
+Zmienia „Odłożone: zapowiedzi głosem”. Budowane bez próby na telefonie, na prośbę użytkownika.
+
+- **Gotowe nagrania z Pipera, wbudowane w aplikację.** Powód: grają tak samo jak ksylofon, więc działają bez internetu i prawie wszystko da się sprawdzić bez telefonu. To przyjęty przez użytkownika wyjątek od „dźwięków nie generujesz”, tylko dla zapowiedzi. _Odrzucone:_ głos z telefonu (niesprawdzony po polsku bez internetu i przy zgaszonym ekranie); własne nagrania użytkownika (ok. 110 nazw do przeczytania).
+- **Piper 1.9.3** (GPL-3.0, Open Home Foundation, Szwajcaria, wydanie z 2026-12-28). Działa tylko na komputerze, w osobnym kontenerze bez sieci; do aplikacji trafiają same nagrania.
+- **Głos jeszcze niewybrany.** Użytkownik po odsłuchu: „mc_speech” (CC0) wymawia wszystko poprawnie, ale barwa mu nie leży; chce porównać go z dwoma innymi. Kandydaci i ich licencje są w [planie](plany/zapowiedzi.md). _Odrzucone po odsłuchu:_ „darkman”, „gosia”. _Odrzucone bez odsłuchu (agent):_ głosy WitoldG (uczone na bazie zbioru Lessac o niepotwierdzonych warunkach); „slyszeglosy” (tylko użytek niekomercyjny); Pocket TTS po polsku (kopiuje głos prawdziwego lektora, a autorzy proszą o zgodę takiej osoby); ZONOS3-Mini (bez polskiego głosu, 1,8 GB).
+- **Liczebniki odmienione:** „Deska, seria druga”. _Odrzucone:_ „seria 2”, bo głos czytał „seria dwa”.
+- **Kiedy mówi:** „Deska, seria pierwsza” na starcie treningu i „Deska, seria druga”, gdy przerwa sama dobiegnie końca, po ksylofonie. W rozgrzewce nazwa każdego ruchu. _Odrzucone:_ zapowiedź także na początku przerwy; tylko przy zmianie ćwiczenia; przed każdą serią, także po stuknięciu.
+- **Kiedy milczy:** po stuknięciu („Pomiń”, skok na pasku), po powrocie do przerwanego treningu i w połowie serii na dwie strony.
+- **Ten sam głośnik wycisza ksylofon i głos**, a wyciszenie urywa trwającą zapowiedź. Powód: bez nowego przycisku i bez zmiany zapisu danych. _Odrzucone:_ osobny wyłącznik głosu.

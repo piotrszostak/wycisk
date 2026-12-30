@@ -38,6 +38,7 @@ main() {
         konsola)              bez_sieci bash ;;
         pobierz)              z_siecia npm ci ;;
         pobierz-nowe)         pobierz_nowe "${@:2}" ;;
+        nagraj)               nagraj "${@:2}" ;;
         odbuduj-narzedzia)    zbuduj_obraz ;;
         aktualizuj-narzedzia) zbuduj_obraz --pull --no-cache ;;
         usun-narzedzia)       usun_narzedzia ;;
@@ -53,6 +54,7 @@ Bez sieci:
 ./zbuduj formatuj          poprawia formatowanie kodu
 ./zbuduj buduj             gotowa aplikacja w folderze dist/
 ./zbuduj konsola           terminal w kontenerze z narzędziami
+./zbuduj nagraj GŁOS FOLDER TEKST... zapowiedzi głosem do plików MP3 (pierwszy raz pobiera Pipera z internetu)
 
 Bez wyjścia do internetu:
 ./zbuduj podglad           podgląd aplikacji, widoczny tylko na tym komputerze (port z PORT, inaczej 5173)
@@ -84,6 +86,19 @@ pobierz_nowe() {
         exit 1
     fi
     z_siecia npm install --save-dev --save-exact "$@"
+}
+
+# Osobny obraz z Piperem; samo nagrywanie działa bez sieci.
+nagraj() {
+    if [[ $# -lt 3 ]]; then
+        echo 'Podaj głos, folder i teksty, np. ./zbuduj nagraj mc_speech src/zasoby/glos "Deska" "seria druga"' >&2
+        exit 1
+    fi
+    # Suma przepisu w nazwie: po jego zmianie obraz dobuduje się sam.
+    OBRAZ="$PROJEKT-glos:$(sha256sum narzedzia/glos/Containerfile | cut -c1-12)"
+    podman_projektu image exists "$OBRAZ" \
+        || z_zapisem_ruchu podman_projektu build --network="pasta:--pcap,$PLIK_RUCHU" -t "$OBRAZ" narzedzia/glos
+    w_kontenerze --network=none -- python3 narzedzia/glos/nagraj.py "$@"
 }
 
 bez_sieci() {
