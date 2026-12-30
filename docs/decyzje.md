@@ -469,3 +469,7 @@ Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
 - **Długa nazwa własnego treningu** zostaje w Trybie treningu ucięta wielokropkiem. Powód: gotowe się mieszczą, a pełną widać przed startem. _Odrzucone:_ mniejsze litery dla wszystkich nazw.
 - **Przed wersją na Androida dwa treningi z openGym.** Powód: ma już część tego, po co byłaby ta wersja, np. przerwę w powiadomieniach, więc może nie być potrzebna.
 - **Talerze po 1 kg** nie wracają jako pytanie: rozstrzygnięte wcześniej stopniami pośrednimi, bez kupowania.
+
+## 2026-12-30 – Napis w pierścieniu odliczania
+
+- **Napis pod liczbą maleje razem z pierścieniem:** 11 px na najniższym ekranie, 13 px od wysokości około 765 px. Powód: na 360×640 „przygotuj się” dotykało pierścienia; teraz ma prawie 7 px odstępu. _Odrzucone:_ krótszy napis (inne brzmienie bez potrzeby); większy pierścień (Tryb treningu nie ma tam wolnej wysokości). (założenie agenta)

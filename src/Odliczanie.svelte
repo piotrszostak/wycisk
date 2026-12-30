@@ -53,6 +53,7 @@
 
   .podpis {
     margin-top: var(--odstep-xs);
-    font-size: 13px;
+    /* Maleje z kołem: „przygotuj się” na niskim ekranie dotykałoby pierścienia. */
+    font-size: clamp(11px, 1.7dvh, 13px);
   }
 </style>
