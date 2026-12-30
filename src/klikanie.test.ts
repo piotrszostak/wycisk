@@ -853,6 +853,81 @@ async function wBibliotece(cwiczenie: string) {
   expect(tytulObjasnien()).toBe(cwiczenie);
 }
 
+/** Kroki „Jak zrobić” i błąd, które da się stuknąć, w kolejności z ekranu. */
+const czesci = () => [...(okno()?.querySelectorAll<HTMLElement>('button[aria-pressed]') ?? [])];
+const wcisniete = () => czesci().map((p) => p.getAttribute('aria-pressed') === 'true');
+/** Znaki na ludziku w objaśnieniach: ile linii i czy to błąd; null, gdy nic nie świeci. */
+const znaki = () => {
+  const grupa = okno()?.querySelector('.znaki');
+  if (!grupa) return null;
+  return {
+    linie: grupa.querySelectorAll('polyline').length,
+    blad: grupa.classList.contains('znaki-bledu'),
+  };
+};
+
+async function stuknijCzesc(numer: number) {
+  czesci()[numer]?.click();
+  await odswiez();
+}
+
+async function wskaznik(rodzaj: string, numer: number, pointerType: string) {
+  czesci()[numer]?.dispatchEvent(new PointerEvent(rodzaj, { pointerType }));
+  await odswiez();
+}
+
+test('stuknięty krok objaśnień świeci na ludziku, drugie stuknięcie gasi, a inne przełącza', async () => {
+  await wBibliotece('Przysiad');
+  expect(czesci().map((p) => p.textContent.trim().slice(0, 8))).toEqual([
+    '1.Stań t',
+    '2.Z wdec',
+    '3.Z wyde',
+    'Pięty si',
+  ]);
+  expect(wcisniete()).toEqual([false, false, false, false]);
+  expect(znaki()).toBeNull();
+
+  // Dwie stopy i brzuch.
+  await stuknijCzesc(0);
+  expect(znaki()).toEqual({ linie: 3, blad: false });
+  expect(wcisniete()).toEqual([true, false, false, false]);
+  await stuknijCzesc(0);
+  expect(znaki()).toBeNull();
+  expect(wcisniete()).toEqual([false, false, false, false]);
+
+  // Dwie stopy, biodra i klatka, a potem błąd: dwie pięty i dwa kolana.
+  await stuknijCzesc(2);
+  expect(znaki()).toEqual({ linie: 4, blad: false });
+  await stuknijCzesc(3);
+  expect(znaki()).toEqual({ linie: 4, blad: true });
+  expect(wcisniete()).toEqual([false, false, false, true]);
+});
+
+test('ćwiczenie bez miejsc ma w objaśnieniach zwykły tekst, bez przycisków', async () => {
+  await wBibliotece('Deska');
+  expect(okno()?.textContent).toContain('Jak zrobić');
+  expect(czesci()).toEqual([]);
+  expect(przyciski().map(nazwa)).toEqual(['Zamknij objaśnienia', 'Zamknij']);
+});
+
+test('najechanie myszą pokazuje miejsca i oddaje wybrane, a palec niczego nie najeżdża', async () => {
+  await wBibliotece('Przysiad');
+  await wskaznik('pointerenter', 3, 'touch');
+  expect(znaki()).toBeNull();
+
+  await wskaznik('pointerenter', 3, 'mouse');
+  expect(znaki()).toEqual({ linie: 4, blad: true });
+  expect(wcisniete()).toEqual([false, false, false, false]);
+  await wskaznik('pointerleave', 3, 'mouse');
+  expect(znaki()).toBeNull();
+
+  await stuknijCzesc(0);
+  await wskaznik('pointerenter', 3, 'mouse');
+  expect(znaki()).toEqual({ linie: 4, blad: true });
+  await wskaznik('pointerleave', 3, 'mouse');
+  expect(znaki()).toEqual({ linie: 3, blad: false });
+});
+
 test('Biblioteka zostaje pod objaśnieniami, a „wstecz” wraca do niej', async () => {
   await wBibliotece('Przysiad');
   await wstecz();

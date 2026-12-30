@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { LUDZIKI, szkielet, type Punkt } from './ludziki';
+import { linieMiejsc, LUDZIKI, szkielet, type Miejsce, type Punkt } from './ludziki';
 import { SCIEZKI } from './sciezki';
 import { TRENINGI } from './treningi';
 
@@ -298,5 +298,213 @@ describe('ruch zgadza się z opisem ćwiczenia', () => {
     const y = ruch.map((u) => u.tulow[1][1]);
     expect(Math.max(...x) - Math.min(...x)).toBeGreaterThan(10);
     expect(Math.max(...y) - Math.min(...y)).toBeGreaterThan(8);
+  });
+});
+
+describe('miejsca na ciele', () => {
+  /** Punkty zaokrąglone do 0,1, linia po linii. */
+  const linie = (id: string, faza: number, ...miejsca: Miejsce[]) =>
+    linieMiejsc(ulozenie(id, faza), miejsca).map((l) =>
+      l.map((p) => p.map((n) => Math.round(n * 10) / 10)),
+    );
+
+  test.each<[Miejsce, number[][][]]>([
+    [
+      'biodra',
+      [
+        [
+          [72, 146],
+          [72, 146],
+        ],
+      ],
+    ],
+    [
+      'tulow',
+      [
+        [
+          [72, 146],
+          [100, 102],
+        ],
+      ],
+    ],
+    [
+      'brzuch',
+      [
+        [
+          [79, 135],
+          [86, 124],
+        ],
+      ],
+    ],
+    [
+      'dol-plecow',
+      [
+        [
+          [72, 146],
+          [83.2, 128.4],
+        ],
+      ],
+    ],
+    [
+      'klatka',
+      [
+        [
+          [90.2, 117.4],
+          [98.6, 104.2],
+        ],
+      ],
+    ],
+    [
+      'stopy',
+      [
+        [
+          [100, 180],
+          [110, 180],
+        ],
+        [
+          [100, 180],
+          [110, 180],
+        ],
+      ],
+    ],
+    [
+      'piety',
+      [
+        [
+          [100, 180],
+          [100, 180],
+        ],
+        [
+          [100, 180],
+          [100, 180],
+        ],
+      ],
+    ],
+    [
+      'dlonie',
+      [
+        [
+          [152, 104],
+          [152, 104],
+        ],
+        [
+          [152, 104],
+          [152, 104],
+        ],
+      ],
+    ],
+  ])('przysiad na dole: %s', (miejsce, oczekiwane) => {
+    expect(linie('przysiad', 1, miejsce)).toEqual(oczekiwane);
+  });
+
+  test('kilka miejsc naraz daje linie po kolei, a brak miejsc żadnej', () => {
+    expect(linie('przysiad', 1, 'biodra', 'tulow')).toEqual([
+      [
+        [72, 146],
+        [72, 146],
+      ],
+      [
+        [72, 146],
+        [100, 102],
+      ],
+    ]);
+    expect(linie('przysiad', 1)).toEqual([]);
+  });
+
+  test('kolana, uda, łokcie i ręce leżą na stawach obu stron', () => {
+    // Pompki na kolanach mają kolana podane wprost.
+    expect(linie('pompki-na-kolanach', 0, 'kolana')).toEqual([
+      [
+        [60, 176],
+        [60, 176],
+      ],
+      [
+        [60, 176],
+        [60, 176],
+      ],
+    ]);
+    expect(linie('pompki-na-kolanach', 0, 'uda')).toEqual([
+      [
+        [99, 169],
+        [60, 176],
+      ],
+      [
+        [99, 169],
+        [60, 176],
+      ],
+    ]);
+    // Wyciskanie nad głowę ma podane łokcie i jest pomniejszone do 0,85.
+    expect(linie('wyciskanie-nad-glowe', 0, 'lokcie')).toEqual([
+      [
+        [120.4, 83.7],
+        [120.4, 83.7],
+      ],
+      [
+        [79.6, 83.7],
+        [79.6, 83.7],
+      ],
+    ]);
+    const rece = linie('wyciskanie-nad-glowe', 0, 'rece');
+    expect(rece.map((r) => r.slice(1))).toEqual([
+      [
+        [120.4, 83.7],
+        [130.6, 63.3],
+      ],
+      [
+        [79.6, 83.7],
+        [69.4, 63.3],
+      ],
+    ]);
+  });
+
+  test('znak rusza się razem z ciałem', () => {
+    expect(linie('przysiad', 0, 'biodra')[0]?.[0]).toEqual([100, 102]);
+    expect(linie('przysiad', 0.5, 'biodra')[0]?.[0]).toEqual([86, 124]);
+  });
+
+  test.each([1, 3])(
+    'wykrok, faza %d: przednia noga i tylne kolano także po zmianie strony',
+    (f) => {
+      expect(linie('wykroki-naprzemienne', f, 'przednia-stopa')).toEqual([
+        [
+          [128, 180],
+          [138, 180],
+        ],
+      ]);
+      expect(linie('wykroki-naprzemienne', f, 'przednia-pieta')).toEqual([
+        [
+          [128, 180],
+          [128, 180],
+        ],
+      ]);
+      expect(linie('wykroki-naprzemienne', f, 'tylne-kolano')).toEqual([
+        [
+          [85, 171],
+          [85, 171],
+        ],
+      ]);
+      const [noga] = linie('wykroki-naprzemienne', f, 'przednia-noga');
+      expect(noga).toHaveLength(4);
+      expect(noga?.[0]).toEqual([86, 131]);
+      expect(noga?.slice(2)).toEqual([
+        [128, 180],
+        [138, 180],
+      ]);
+    },
+  );
+
+  test.each([1, 3])('martwy robak, faza %d: prostowana noga i opuszczana ręka', (f) => {
+    const [noga, reka, ...reszta] = linie('martwy-robak', f, 'prostowana-noga', 'opuszczana-reka');
+    expect(reszta).toEqual([]);
+    expect(noga).toHaveLength(3);
+    expect([noga?.[0], noga?.[2]]).toEqual([
+      [112, 168],
+      [189, 160],
+    ]);
+    expect(reka).toHaveLength(3);
+    expect([reka?.[0], reka?.[2]]).toEqual([
+      [60, 168],
+      [9, 150],
+    ]);
   });
 });

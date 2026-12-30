@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { KOMENTARZE } from './komentarze';
 import { RUCHY } from './rozgrzewka';
 import { SCIEZKI } from './sciezki';
-import { TRENINGI } from './treningi';
+import { CALE_CIALO_15, TRENINGI } from './treningi';
 
 const STOPNIE = Object.values(SCIEZKI).flatMap((s) => s?.stopnie ?? []);
 const CWICZENIA = [...TRENINGI.flatMap((t) => t.cwiczenia), ...STOPNIE];
@@ -22,4 +22,15 @@ test.each(Object.entries(KOMENTARZE))('%s: trzy kroki i pełne, krótkie zdania'
     expect(zdanie).toMatch(/^\p{Lu}.*\.$/u);
     expect(zdanie.length, zdanie).toBeLessThanOrEqual(130);
   }
+});
+
+const Z_MIEJSCAMI = CALE_CIALO_15.cwiczenia.flatMap(({ id }) => [
+  id,
+  ...(SCIEZKI[id]?.stopnie ?? []).map((s) => s.id),
+]);
+
+test.each([...new Set(Z_MIEJSCAMI)])('%s: każdy krok i błąd ma miejsca na ludziku', (id) => {
+  const miejsca = KOMENTARZE[id]?.miejsca;
+  expect(miejsca?.jak).toHaveLength(3);
+  for (const lista of [...(miejsca?.jak ?? []), miejsca?.blad]) expect(lista).not.toHaveLength(0);
 });

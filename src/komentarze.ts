@@ -1,12 +1,18 @@
 // Komentarze leżą tu, a nie w ćwiczeniach, bo treść treningu trafia do zapisu na telefonie.
 // Napisane własnymi słowami; źródła techniki są w docs/decyzje.md (2026-12-29).
 
+import type { Miejsce } from './ludziki';
+
+type Miejsca = readonly [Miejsce, ...Miejsce[]];
+
 export type Komentarz = {
   jak: readonly [string, string, string];
   /** Najczęstszy błąd i jak go poprawić. */
   blad: string;
   latwiej: string;
   trudniej: string;
+  /** Co podświetlić na ludziku przy każdym kroku i przy błędzie. */
+  miejsca?: { jak: readonly [Miejsca, Miejsca, Miejsca]; blad: Miejsca };
 };
 
 export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
@@ -19,6 +25,14 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Pięty się odrywają, a kolana uciekają do środka. Zejdź płycej i kieruj kolana tam, gdzie palce stóp.',
     latwiej: 'Siadaj na krześle i wstawaj z niego bez pomocy rąk.',
     trudniej: 'Schodź przez 3 sekundy i zatrzymaj się na chwilę na dole.',
+    miejsca: {
+      jak: [
+        ['stopy', 'brzuch'],
+        ['biodra', 'uda'],
+        ['stopy', 'biodra', 'klatka'],
+      ],
+      blad: ['piety', 'kolana'],
+    },
   },
   'przysiad-na-krzeslo': {
     jak: [
@@ -29,6 +43,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Opadanie na krzesło. Schodź równo i tylko dotknij siedziska, a krzesło dosuń do ściany, żeby nie odjechało.',
     latwiej: 'Połóż na krześle twardą poduszkę, żeby siadać wyżej.',
     trudniej: 'Dotknij krzesła i od razu wstań, bez siadania.',
+    miejsca: {
+      jak: [['stopy', 'brzuch'], ['biodra', 'dlonie'], ['stopy']],
+      blad: ['biodra'],
+    },
   },
   'przysiad-wolny': {
     jak: [
@@ -39,6 +57,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Początek jest wolny, a końcówka to spadanie. Licz równo i nie odrywaj pięt.',
     latwiej: 'Gdy zabraknie sił, dokończ serię w zwykłym tempie.',
     trudniej: 'Zatrzymaj się na 2 sekundy na dole.',
+    miejsca: {
+      jak: [['stopy', 'brzuch'], ['biodra', 'uda'], ['stopy']],
+      blad: ['biodra', 'piety'],
+    },
   },
   'pompki-na-kolanach': {
     jak: [
@@ -49,6 +71,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Biodra zostają z tyłu albo opadają. Od kolan do głowy ma być jedna prosta linia.',
     latwiej: 'Oprzyj dłonie o ścianę albo stabilny blat.',
     trudniej: 'Opuszczaj się przez 3 sekundy, a potem spróbuj zwykłych pompek.',
+    miejsca: {
+      jak: [['kolana', 'dlonie', 'brzuch'], ['klatka', 'lokcie'], ['rece']],
+      blad: ['biodra'],
+    },
   },
   'wykroki-naprzemienne': {
     jak: [
@@ -59,6 +85,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Stopy stoją w jednej linii i ciało się chwieje. Zostaw między nimi odstęp na szerokość bioder.',
     latwiej: 'Schodź płycej i trzymaj się ściany albo oparcia krzesła.',
     trudniej: 'Zatrzymaj się na 2 sekundy na dole każdego kroku.',
+    miejsca: {
+      jak: [['przednia-stopa'], ['biodra', 'tylne-kolano', 'przednia-pieta'], ['przednia-noga']],
+      blad: ['stopy'],
+    },
   },
   'wykroki-plytkie': {
     jak: [
@@ -69,6 +99,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Tułów leci w przód, bo krok jest za krótki. Zrób go dłuższy i schodź prosto w dół.',
     latwiej: 'Zrób płytszy ruch i oprzyj się mocniej.',
     trudniej: 'Schodź niżej, a ściany tylko dotykaj palcami.',
+    miejsca: {
+      jak: [['dlonie', 'przednia-stopa'], ['biodra', 'przednia-pieta'], ['przednia-noga']],
+      blad: ['tulow'],
+    },
   },
   'wykroki-wolne': {
     jak: [
@@ -79,6 +113,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Tylne kolano opiera się o podłogę i nogi odpoczywają. Zatrzymaj je tuż nad nią i oddychaj.',
     latwiej: 'Gdy zabraknie sił, dokończ serię bez zatrzymywania.',
     trudniej: 'Schodź przez 3 sekundy, a dopiero potem się zatrzymaj.',
+    miejsca: {
+      jak: [['przednia-stopa'], ['biodra', 'tylne-kolano'], ['przednia-noga']],
+      blad: ['tylne-kolano'],
+    },
   },
   'most-biodrowy': {
     jak: [
@@ -89,6 +127,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Plecy wyginają się w łuk, bo biodra idą za wysoko. Zatrzymaj się na prostej linii i napnij brzuch.',
     latwiej: 'Unoś biodra tylko do połowy.',
     trudniej: 'Na górze wyprostuj jedną nogę, raz lewą, raz prawą.',
+    miejsca: {
+      jak: [['kolana', 'stopy'], ['biodra', 'piety'], ['biodra']],
+      blad: ['dol-plecow'],
+    },
   },
   'most-biodrowy-niski': {
     jak: [
@@ -99,6 +141,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Pracują plecy zamiast pośladków. Najpierw spnij pośladki, dopiero potem unoś biodra.',
     latwiej: 'Unieś biodra tylko trochę i od razu opuść.',
     trudniej: 'Unoś wyżej, aż kolana, biodra i barki będą w linii.',
+    miejsca: {
+      jak: [['kolana', 'stopy'], ['biodra', 'piety'], ['biodra']],
+      blad: ['dol-plecow'],
+    },
   },
   'most-na-jednej-nodze': {
     jak: [
@@ -109,6 +155,14 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Biodro opada po stronie wyprostowanej nogi. Napnij brzuch i mocniej wciśnij drugą piętę.',
     latwiej: 'Oderwij stopę tylko trochę, bez prostowania nogi.',
     trudniej: 'Trzymaj wyprostowaną nogę przez 3 sekundy.',
+    miejsca: {
+      jak: [
+        ['stopy', 'biodra'],
+        ['prostowana-noga', 'biodra'],
+        ['biodra', 'stopy'],
+      ],
+      blad: ['biodra'],
+    },
   },
   'martwy-robak': {
     jak: [
@@ -119,6 +173,14 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Dół pleców odrywa się od podłogi. Opuszczaj rękę i nogę tylko tak nisko, jak plecy leżą.',
     latwiej: 'Ruszaj samą nogą albo samą ręką.',
     trudniej: 'Zatrzymaj wyprostowaną rękę i nogę na 3 sekundy.',
+    miejsca: {
+      jak: [
+        ['rece', 'kolana', 'dol-plecow'],
+        ['opuszczana-reka', 'prostowana-noga'],
+        ['dlonie', 'kolana'],
+      ],
+      blad: ['dol-plecow'],
+    },
   },
   'martwy-robak-nogi': {
     jak: [
@@ -129,6 +191,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Dół pleców odrywa się od podłogi. Prostuj nogę wyżej, tylko tak nisko, jak plecy leżą.',
     latwiej: 'Nie prostuj nogi, tylko dotknij piętą podłogi.',
     trudniej: 'Opuszczaj razem z nogą przeciwną rękę.',
+    miejsca: {
+      jak: [['rece', 'kolana', 'dol-plecow'], ['prostowana-noga'], ['kolana']],
+      blad: ['dol-plecow'],
+    },
   },
   'martwy-robak-wolny': {
     jak: [
@@ -139,6 +205,14 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Wstrzymany oddech przy zatrzymaniu. Wypuszczaj powietrze powoli przez całe 3 sekundy.',
     latwiej: 'Zatrzymuj się tylko na sekundę.',
     trudniej: 'Zatrzymaj wyprostowaną rękę i nogę na 5 sekund.',
+    miejsca: {
+      jak: [
+        ['rece', 'kolana', 'dol-plecow'],
+        ['opuszczana-reka', 'prostowana-noga'],
+        ['dlonie', 'kolana'],
+      ],
+      blad: ['klatka'],
+    },
   },
   'przysiad-z-hantlami': {
     jak: [
@@ -409,6 +483,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Biodra opadają albo wystają w górę. Od pięt do głowy ma być jedna prosta linia.',
     latwiej: 'Oprzyj dłonie o stabilny blat albo zrób pompki na kolanach.',
     trudniej: 'Opuszczaj się przez 3 sekundy i zatrzymaj tuż nad podłogą.',
+    miejsca: {
+      jak: [['dlonie', 'brzuch', 'uda'], ['klatka', 'lokcie'], ['rece']],
+      blad: ['biodra'],
+    },
   },
   'pompki-przy-blacie': {
     jak: [
@@ -419,6 +497,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Biodra opadają albo zostają z tyłu. Napnij brzuch i pośladki, a blat sprawdź, zanim się oprzesz.',
     latwiej: 'Oprzyj dłonie o ścianę albo podejdź stopami bliżej blatu.',
     trudniej: 'Opuszczaj się przez 3 sekundy albo cofnij stopy.',
+    miejsca: {
+      jak: [['dlonie', 'stopy'], ['klatka', 'lokcie'], ['rece']],
+      blad: ['biodra'],
+    },
   },
   'pompki-wolne': {
     jak: [
@@ -429,6 +511,10 @@ export const KOMENTARZE: Readonly<Record<string, Komentarz>> = {
     blad: 'Pierwsza połowa jest wolna, a druga to spadanie. Licz równo i zatrzymaj się tuż nad podłogą.',
     latwiej: 'Gdy zabraknie sił, dokończ serię pompkami na kolanach, też wolno.',
     trudniej: 'Postaw stopy wyżej, na stabilnym stopniu.',
+    miejsca: {
+      jak: [['dlonie', 'brzuch', 'uda'], ['klatka'], ['rece']],
+      blad: ['klatka'],
+    },
   },
   'wyciskanie-nad-glowe': {
     jak: [

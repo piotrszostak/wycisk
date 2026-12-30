@@ -1,6 +1,6 @@
 <script lang="ts">
   import { element } from './lista';
-  import { kadr, LUDZIKI, szkielet, type Punkt } from './ludziki';
+  import { kadr, linieMiejsc, LUDZIKI, szkielet, type Miejsce, type Punkt } from './ludziki';
 
   /** Ćwiczenie bez ludzika (własne) pokazuje pierwszą literę nazwy. */
   type Props = {
@@ -10,8 +10,12 @@
     /** Chwila z performance.now(), wspólna dla dwóch ludzików w tym samym ruchu; bez niej własna. */
     startRuchu?: number | undefined;
     opis?: string;
+    /** Podświetlone części ciała. */
+    miejsca?: readonly Miejsce[] | undefined;
+    /** Czy podświetlenie pokazuje błąd, a nie krok ćwiczenia. */
+    blad?: boolean;
   };
-  let { id, nazwa, ruch = false, startRuchu, opis }: Props = $props();
+  let { id, nazwa, ruch = false, startRuchu, opis, miejsca, blad = false }: Props = $props();
 
   const MS_NA_POZE = 1200;
   // Druga poza najlepiej pokazuje ćwiczenie, więc od niej zaczyna się ruch i jej używa miniatura.
@@ -73,6 +77,13 @@
         stroke-width={ruch ? 4 : grubosc / 2}
       />
     {/if}
+    {#if miejsca}
+      <g class={['znaki', { 'znaki-bledu': blad }]}>
+        {#each linieMiejsc(cialo, miejsca) as znak, i (i)}
+          <polyline points={linia(znak)} />
+        {/each}
+      </g>
+    {/if}
     {#each [1, 0] as strona (strona)}
       {const noga = $derived(element(cialo.nogi, strona))}
       {const stopa = $derived(noga[2])}
@@ -116,6 +127,11 @@
     height: 100%;
   }
 
+  /* Poświata przy dłoni wyciągniętej do brzegu rysunku wystaje poza niego. */
+  svg:has(.znaki) {
+    overflow: visible;
+  }
+
   text {
     fill: var(--kolor-akcent);
     font-size: 150px;
@@ -134,5 +150,30 @@
 
   .dalsza {
     stroke: var(--kolor-przygaszony);
+  }
+
+  .znaki {
+    stroke: var(--kolor-akcent);
+    stroke-width: 26;
+  }
+
+  .znaki-bledu {
+    stroke: var(--kolor-blad);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .znaki-bledu {
+      animation: mryganie 1s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes mryganie {
+    from {
+      opacity: 0.5;
+    }
+
+    to {
+      opacity: 1;
+    }
   }
 </style>

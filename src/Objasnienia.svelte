@@ -27,6 +27,21 @@
   const sciezka = $derived(SCIEZKI[c.id]);
   const komentarz = $derived(KOMENTARZE[wyglad(c)]);
 
+  /** Krok „Jak zrobić” albo błąd: część, która pokazuje swoje miejsca na ludziku. */
+  type Czesc = 0 | 1 | 2 | 'blad';
+  let wybrana = $state<Czesc | null>(null);
+  let najechana = $state<Czesc | null>(null);
+  const swieci = $derived(najechana ?? wybrana);
+  const miejsca = $derived.by(() => {
+    if (swieci === null) return undefined;
+    return swieci === 'blad' ? komentarz?.miejsca?.blad : komentarz?.miejsca?.jak[swieci];
+  });
+
+  // Palec też wysyła te zdarzenia, a po stuknięciu zostawiłby część najechaną.
+  function najedz(e: PointerEvent, czesc: Czesc | null) {
+    if (e.pointerType === 'mouse') najechana = czesc;
+  }
+
   let okno: HTMLDialogElement;
   let tlo: HTMLElement;
   let iks: HTMLElement;
@@ -131,6 +146,23 @@
   }}
 />
 
+{#snippet numer(i: number)}
+  <span class="numer przygaszony" aria-hidden="true">{i + 1}.</span>
+{/snippet}
+
+{#snippet przycisk(czesc: Czesc, tekst: string)}
+  <button
+    type="button"
+    class={['czesc', { swieci: swieci === czesc }]}
+    aria-pressed={wybrana === czesc}
+    onclick={() => (wybrana = wybrana === czesc ? null : czesc)}
+    onpointerenter={(e) => najedz(e, czesc)}
+    onpointerleave={(e) => najedz(e, null)}
+  >
+    {#if czesc !== 'blad'}{@render numer(czesc)}{/if}{tekst}
+  </button>
+{/snippet}
+
 <!-- Zdarzenie close bez naszego zamknij(): przeglądarka zamknęła okno sama, np. gestem „wstecz”. -->
 <dialog
   bind:this={okno}
@@ -167,7 +199,15 @@
     </div>
 
     <div class="karta scena" bind:this={ludzik}>
-      <Ludzik id={wyglad(c)} nazwa={c.nazwa} ruch {startRuchu} opis="Animacja: {c.nazwa}" />
+      <Ludzik
+        id={wyglad(c)}
+        nazwa={c.nazwa}
+        ruch
+        {startRuchu}
+        opis="Animacja: {c.nazwa}"
+        {miejsca}
+        blad={swieci === 'blad'}
+      />
     </div>
 
     <div class="pod" bind:this={pod}>
@@ -176,14 +216,22 @@
         {#if komentarz}
           <h3 class="nadtytul">Jak zrobić</h3>
           <ol>
-            {#each komentarz.jak as krok, i (i)}
+            {#each [0, 1, 2] as const as i (i)}
               <li>
-                <span class="numer przygaszony" aria-hidden="true">{i + 1}.</span>{krok}
+                {#if komentarz.miejsca}
+                  {@render przycisk(i, komentarz.jak[i])}
+                {:else}
+                  {@render numer(i)}{komentarz.jak[i]}
+                {/if}
               </li>
             {/each}
           </ol>
           <h3 class="nadtytul">Najczęstszy błąd</h3>
-          <p>{komentarz.blad}</p>
+          {#if komentarz.miejsca}
+            {@render przycisk('blad', komentarz.blad)}
+          {:else}
+            <p>{komentarz.blad}</p>
+          {/if}
           <h3 class="nadtytul">Łatwiej</h3>
           <p>{komentarz.latwiej}</p>
           <h3 class="nadtytul">Trudniej</h3>
@@ -311,9 +359,36 @@
   }
 
   li,
-  p {
+  p,
+  .czesc {
     font-size: 15px;
     line-height: 1.4;
+  }
+
+  /* Tło wystaje na boki, a tekst zostaje w linii z resztą. Siatka, bo krótki tekst ma być w środku
+     wysokości, a numer przy pierwszym wierszu. */
+  .czesc {
+    flex-shrink: 0;
+    width: calc(100% + 2 * var(--odstep-s));
+    min-height: 44px;
+    margin-inline: calc(-1 * var(--odstep-s));
+    padding: var(--odstep-s);
+    display: grid;
+    grid-auto-flow: column;
+    align-content: center;
+    justify-content: start;
+    gap: var(--odstep-s);
+    border-radius: var(--rog-pole);
+    background: none;
+    text-align: left;
+  }
+
+  .czesc.swieci {
+    background: var(--kolor-karta);
+  }
+
+  .czesc:active {
+    opacity: 0.75;
   }
 
   .numer {

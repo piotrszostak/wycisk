@@ -1189,6 +1189,68 @@ export function szkielet({ pozy, przodem, guma, skala = 1 }: Ludzik, faza: numbe
   };
 }
 
+/** Część ciała do podświetlenia w objaśnieniach. */
+export type Miejsce =
+  | 'stopy'
+  | 'piety'
+  | 'kolana'
+  | 'uda'
+  | 'biodra'
+  | 'brzuch'
+  | 'dol-plecow'
+  | 'klatka'
+  | 'tulow'
+  | 'rece'
+  | 'lokcie'
+  | 'dlonie'
+  | 'przednia-stopa'
+  | 'przednia-pieta'
+  | 'przednia-noga'
+  | 'tylne-kolano'
+  | 'prostowana-noga'
+  | 'opuszczana-reka';
+
+/** Linie, które zaznaczają miejsca na ciele; miejsce punktowe to linia z dwoma takimi samymi punktami. */
+export function linieMiejsc(s: Szkielet, miejsca: readonly Miejsce[]): (readonly Punkt[])[] {
+  const { nogi, rece, palce } = s;
+  const [biodro, bark] = s.tulow;
+  const punkt = (p: Punkt) => [p, p];
+  const odcinek = (od: number, dokad: number) => [
+    miedzy(biodro, bark, od),
+    miedzy(biodro, bark, dokad),
+  ];
+  const stopa = (i: 0 | 1) => [nogi[i][2], palce[i]];
+  const zBiodra = (i: 0 | 1) => Math.hypot(nogi[i][2][0] - biodro[0], nogi[i][2][1] - biodro[1]);
+
+  // Postacie z boku patrzą w prawo, więc przednia noga ma stopę dalej w prawo.
+  const przednia = nogi[1][2][0] > nogi[0][2][0] ? 1 : 0;
+  const tylna = przednia === 0 ? 1 : 0;
+  const prostowana = zBiodra(1) > zBiodra(0) ? 1 : 0;
+  const opuszczana = rece[1][2][1] > rece[0][2][1] ? 1 : 0;
+
+  const linie: Record<Miejsce, () => (readonly Punkt[])[]> = {
+    stopy: () => [stopa(0), stopa(1)],
+    piety: () => nogi.map((n) => punkt(n[2])),
+    kolana: () => nogi.map((n) => punkt(n[1])),
+    uda: () => nogi.map((n) => [n[0], n[1]]),
+    biodra: () => [punkt(biodro)],
+    brzuch: () => [odcinek(0.25, 0.5)],
+    'dol-plecow': () => [odcinek(0, 0.4)],
+    klatka: () => [odcinek(0.65, 0.95)],
+    tulow: () => [s.tulow],
+    rece: () => [...rece],
+    lokcie: () => rece.map((r) => punkt(r[1])),
+    dlonie: () => rece.map((r) => punkt(r[2])),
+    'przednia-stopa': () => [stopa(przednia)],
+    'przednia-pieta': () => [punkt(nogi[przednia][2])],
+    'przednia-noga': () => [[...nogi[przednia], palce[przednia]]],
+    'tylne-kolano': () => [punkt(nogi[tylna][1])],
+    'prostowana-noga': () => [nogi[prostowana]],
+    'opuszczana-reka': () => [rece[opuszczana]],
+  };
+  return miejsca.flatMap((m) => linie[m]());
+}
+
 /** Najmniejszy kwadrat z całym ciałem (x, y, bok), żeby leżący ludzik był na miniaturze czytelny. */
 export function kadr(s: Szkielet): readonly [x: number, y: number, bok: number] {
   const punkty = [s.glowa, ...s.rece.flat(), ...s.nogi.flat()];
