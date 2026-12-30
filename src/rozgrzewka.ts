@@ -44,18 +44,16 @@ export type Rozgrzewka = {
   trening: Trening;
   /** Numer ruchu od zera. */
   ruch: number;
-  /** Czy użytkownik już ją puścił; przedtem wychodzi się z niej bez pytania. */
-  ruszyla: boolean;
   /** Te same pola co w Przebiegu. */
   fazaOd: number;
   doKiedy: number | null;
   pauza: number | null;
 };
 
-/** Pierwszy ruch czeka zatrzymany, aż użytkownik się ustawi. */
+/** Pierwszy ruch odlicza od razu. */
 export function przedTreningiem(trening: Trening, teraz: number): Rozgrzewka {
-  const pauza = element(RUCHY, 0).sekundy * 1000;
-  return { trening, ruch: 0, ruszyla: false, fazaOd: teraz, doKiedy: null, pauza };
+  const doKiedy = teraz + element(RUCHY, 0).sekundy * 1000;
+  return { trening, ruch: 0, fazaOd: teraz, doKiedy, pauza: null };
 }
 
 /** Zaczyna ruch od początku; zatrzymana rozgrzewka zostaje zatrzymana. */
@@ -91,9 +89,7 @@ export function nastepnyRuch(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
 
 export function przelaczPauzeRuchu(r: Rozgrzewka, teraz: number): Rozgrzewka | null {
   if (podwojneStukniecie(r, teraz)) return r;
-  if (r.pauza !== null) {
-    return { ...r, ruszyla: true, doKiedy: teraz + r.pauza, pauza: null };
-  }
+  if (r.pauza !== null) return { ...r, doKiedy: teraz + r.pauza, pauza: null };
   if (r.doKiedy === null) return r;
   if (teraz >= r.doKiedy) return kolejny(r, teraz);
   return { ...r, doKiedy: null, pauza: zostalo(r, teraz) };

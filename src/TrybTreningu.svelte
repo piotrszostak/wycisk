@@ -129,9 +129,9 @@
     onzmiana(nowy);
   }
 
-  function srodkowy() {
+  function stuknietoZegar() {
     odswiezZegar();
-    stuknieto(odliczanie ? przelaczPauze(p, teraz) : zakonczSerie(p, teraz));
+    stuknieto(przelaczPauze(p, teraz));
   }
 
   function dalej() {
@@ -207,14 +207,20 @@
     <PasekPostepu
       zrobione={Array.from({ length: cwiczenie.serie }, (_, i) => i < p.seria)}
       numer={p.seria}
-      pulsuje={p.faza !== 'seria'}
     />
   </div>
 </div>
 
 <div class="licznik">
   {#if odliczanie}
-    <Odliczanie {reszta} calosc={okno.calosc * 1000} podpis={pauza ? 'pauza' : okno.podpis} />
+    <Odliczanie
+      {reszta}
+      calosc={okno.calosc * 1000}
+      podpis={okno.podpis}
+      {pauza}
+      nazwa={okno.nazwa}
+      onclick={stuknietoZegar}
+    />
   {:else}
     <button
       class="przycisk-kolo zmiana"
@@ -240,17 +246,9 @@
 </div>
 
 <Sterowanie
-  ikona={odliczanie ? (pauza ? 'graj' : 'pauza') : 'zrobione'}
-  etykieta={odliczanie ? `${pauza ? 'Wznów' : 'Zatrzymaj'} ${okno.nazwa}` : undefined}
-  napis={odliczanie ? undefined : 'Zrobione'}
-  onclick={srodkowy}
-  prawy={odliczanie
-    ? {
-        ikona: 'nastepny',
-        napis: `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}`,
-        onclick: dalej,
-      }
-    : undefined}
+  ikona={odliczanie ? 'nastepny' : 'zrobione'}
+  napis={odliczanie ? `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}` : 'Zrobione'}
+  onclick={dalej}
 />
 
 {#if potem}

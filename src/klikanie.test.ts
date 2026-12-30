@@ -158,10 +158,20 @@ async function doRozgrzewki(zapis?: Partial<Zapis>) {
   await mija(1);
 }
 
+/** Zeruje `slychac`, żeby zapowiedź rozgrzewki nie mieszała się z zapowiedzią serii. */
 async function doTreningu(zapis?: Partial<Zapis>) {
   await doRozgrzewki(zapis);
+  slychac = [];
   await kliknij('Pomiń rozgrzewkę');
 }
+
+const zegar = () => document.querySelector('[role=timer]')?.textContent;
+const status = () => document.querySelector('[role=status]')?.textContent;
+/** Przyciski sterowania pod zegarem i sam zegar, bez nagłówka i ćwiczenia. */
+const sterowanie = () =>
+  przyciski()
+    .map(nazwa)
+    .filter((n) => /^(Zatrzymaj|Wznów|Pomiń|Zakończ serię|Zrobione)/.test(n));
 
 async function otworzPonownieTrening() {
   location.hash = '#szczegoly/probny';
@@ -313,6 +323,23 @@ test('deska bokiem: sygnał w połowie serii każe zmienić stronę', async () =
   expect(sygnaly).toHaveBeenCalledTimes(2);
 });
 
+test('deska bokiem: pauza stuknięta równo w połowie serii nie gubi sygnału', async () => {
+  const cwiczenia = PROBNY.cwiczenia.map((c) => ({ ...c, id: 'deska-bokiem' }));
+  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia }] });
+  await mija(5.2);
+  // Pauza 1,1 s przesuwa połowę serii między dwa odświeżenia zegara (co 0,2 s).
+  await mija(5.1);
+  await kliknij('Zatrzymaj serię');
+  await mija(1.1);
+  await kliknij('Wznów serię');
+  await mija(9.7);
+  expect(sygnaly).toHaveBeenCalledTimes(1);
+  await kliknij('Zatrzymaj serię');
+  expect(sygnaly).toHaveBeenCalledTimes(2);
+  await mija(5);
+  expect(sygnaly).toHaveBeenCalledTimes(2);
+});
+
 test('przy wyłączonym dźwięku seria zaczyna się bez sygnału', async () => {
   await doTreningu();
   await kliknij('Dźwięk i wibracja');
@@ -370,10 +397,9 @@ test('głośnik wycisza głos także w trakcie zapowiedzi', async () => {
   expect(slychac).toEqual([DESKA]);
 });
 
-test('w rozgrzewce głos mówi nazwę ruchu po ▶ i po każdej zmianie z zegara', async () => {
-  await doRozgrzewki();
-  expect(slychac).toEqual([]);
-  await kliknij('Wznów ruch');
+test('w rozgrzewce głos mówi nazwę ruchu od razu po starcie i po każdej zmianie z zegara', async () => {
+  await otworz('#szczegoly/probny');
+  await kliknij('Start treningu');
   expect(slychac).toEqual(['marsz-w-miejscu']);
   await mija(1);
   await kliknij('Zatrzymaj ruch');
@@ -390,11 +416,15 @@ test('w rozgrzewce głos mówi nazwę ruchu po ▶ i po każdej zmianie z zegara
   expect(slychac).toEqual([]);
 });
 
+test('przy wyłączonym dźwięku rozgrzewka rusza bez głosu', async () => {
+  await doRozgrzewki({ dzwiek: false });
+  expect(zegar()).toBe('2:59');
+  expect(slychac).toEqual([]);
+});
+
 test('po rozgrzewce dokończonej przez zegar start zapowiada się po ksylofonie i go nie urywa', async () => {
   await doRozgrzewki();
   await kliknij('Przejdź do: Płytkie ugięcia');
-  await mija(1);
-  await kliknij('Wznów ruch');
   slychac = [];
   const przedtem = przerwane;
   await mija(30.2);
@@ -403,10 +433,10 @@ test('po rozgrzewce dokończonej przez zegar start zapowiada się po ksylofonie 
   expect(przerwane).toBe(przedtem);
 });
 
-test('czuwanie przy zgaszonym ekranie rusza raz: od ▶ w rozgrzewce do Podsumowania', async () => {
-  await doRozgrzewki();
+test('czuwanie przy zgaszonym ekranie rusza raz: od „Start treningu” do Podsumowania', async () => {
+  await otworz('#szczegoly/probny');
   expect(czuwania).toBe(0);
-  await kliknij('Wznów ruch');
+  await kliknij('Start treningu');
   expect(czuwania).toBe(1);
   await mija(1);
   // Drugi start zatrzymałby muzykę, którą użytkownik włączył już z powrotem.
@@ -451,20 +481,77 @@ test('przy wyłączonym dźwięku głos milczy na starcie i po przerwie', async 
 test('stuknięcie, które zmienia fazę, urywa zapowiedź, a pauza nie', async () => {
   krotkie = false;
   await doTreningu();
+  const przedtem = przerwane;
   await mija(1);
   await kliknij('Zatrzymaj odliczanie');
-  expect(przerwane).toBe(0);
+  expect(przerwane).toBe(przedtem);
   await kliknij('Wznów odliczanie');
   await kliknij('Pomiń odliczanie');
   expect(naEkranie()).toContain('Zakończ serię');
-  expect(przerwane).toBe(1);
+  expect(przerwane).toBe(przedtem + 1);
   expect(slychac).toEqual([DESKA]);
+});
+
+test('stuknięcie w zegar zatrzymuje przerwę i oddaje resztę czasu', async () => {
+  await doTreningu();
+  await calaSeria();
+  await mija(10);
+  expect(sterowanie()).toEqual(['Zatrzymaj przerwę', 'Pomiń przerwę']);
+  expect([...document.querySelectorAll('.kolo button')].map(nazwa)).toEqual(['Zatrzymaj przerwę']);
+  await kliknij('Zatrzymaj przerwę');
+  const stoi = zegar();
+  expect(stoi).toMatch(/^0:(19|20)$/);
+  await mija(100);
+  expect(zegar()).toBe(stoi);
+  expect(document.querySelector('.kolo .podpis')?.textContent).toBe('pauza');
+  expect(status()).toMatch(/^Zatrzymane\. Przerwa\. /);
+  expect(sterowanie()).toEqual(['Wznów przerwę', 'Pomiń przerwę']);
+
+  await kliknij('Wznów przerwę');
+  expect(zegar()).toBe(stoi);
+  expect(document.querySelector('.kolo .podpis')?.textContent).toBe('przerwa');
+  expect(status()).toMatch(/^Przerwa\. /);
+  await mija(18);
+  expect(sterowanie()).toEqual(['Zatrzymaj przerwę', 'Pomiń przerwę']);
+  await mija(2.4);
+  expect(sterowanie()).toEqual(['Zatrzymaj odliczanie', 'Pomiń odliczanie']);
+});
+
+test('zatrzymaną przerwę da się pominąć, a następne odliczanie idzie od razu', async () => {
+  await doTreningu();
+  await calaSeria();
+  await mija(1);
+  await kliknij('Zatrzymaj przerwę');
+  await kliknij('Pomiń przerwę');
+  expect(sterowanie()).toEqual(['Zatrzymaj odliczanie', 'Pomiń odliczanie']);
+  await mija(5.2);
+  expect(sterowanie()).toEqual(['Zatrzymaj serię', 'Zakończ serię']);
+});
+
+test('serię na czas da się zatrzymać, wznowić i zakończyć z pauzy z krótszym czasem', async () => {
+  await doTreningu();
+  await mija(5.2);
+  await mija(10);
+  await kliknij('Zatrzymaj serię');
+  await mija(60);
+  await kliknij('Wznów serię');
+  await mija(10);
+  await kliknij('Zatrzymaj serię');
+  await mija(60);
+  await kliknij('Zakończ serię');
+  expect(naTelefonie().wToku?.wykonane[0]).toEqual([{ ile: 20, kg: null }]);
+  expect(sterowanie()).toEqual(['Zatrzymaj przerwę', 'Pomiń przerwę']);
+});
+
+test('seria na powtórzenia nie ma zegara do stuknięcia, tylko „Zrobione”', async () => {
+  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia: [MOST] }] });
+  expect(zegar()).toBeUndefined();
+  expect(sterowanie()).toEqual(['Zrobione']);
 });
 
 test('„Pomiń tylko to ćwiczenie” i wyjście z rozgrzewki urywają zapowiedź', async () => {
   krotkie = false;
   await doRozgrzewki({ treningi: [Z_MOSTEM] });
-  await kliknij('Wznów ruch');
   await kliknij('Przerwij rozgrzewkę');
   await kliknij('Wyjdź');
   expect(przerwane).toBe(1);
@@ -472,19 +559,21 @@ test('„Pomiń tylko to ćwiczenie” i wyjście z rozgrzewki urywają zapowied
   await kliknij('Start treningu');
   await mija(1);
   await kliknij('Pomiń rozgrzewkę');
+  expect(przerwane).toBe(2);
   await kliknij('Zakończ trening');
   await kliknij('Pomiń tylko to ćwiczenie');
   expect(naEkranie()).toContain('Ćwiczenie 2 z 2');
-  expect(przerwane).toBe(2);
+  expect(przerwane).toBe(3);
 });
 
 test('„Odrzuć” urywa zapowiedź', async () => {
   krotkie = false;
   await doTreningu();
+  const przedtem = przerwane;
   await kliknij('Zakończ trening');
-  expect(przerwane).toBe(0);
+  expect(przerwane).toBe(przedtem);
   await kliknij('Odrzuć');
-  expect(przerwane).toBe(1);
+  expect(przerwane).toBe(przedtem + 1);
 });
 
 test('„Zakończ i zapisz” urywa zapowiedź', async () => {
@@ -532,41 +621,61 @@ test('sesję z Historii da się otworzyć, zostawić i usunąć', async () => {
   expect(naTelefonie().sesje.map((s) => s.nazwa)).toEqual(['Starsza']);
 });
 
-test('rozgrzewka czeka na pauzie, a po ▶ prowadzi przez wszystkie ruchy do pierwszej serii', async () => {
-  await doRozgrzewki();
-  await mija(200);
-  expect(document.querySelector('[role=status]')?.textContent).toBe('Zatrzymane. Marsz w miejscu');
-  expect(document.querySelector('[role=timer]')?.textContent).toBe('3:00');
-  await kliknij('Wznów ruch');
+test('rozgrzewka rusza sama i bez stukania prowadzi przez wszystkie ruchy do pierwszej serii', async () => {
+  await otworz('#szczegoly/probny');
+  await kliknij('Start treningu');
+  expect(zegar()).toBe('3:00');
+  expect(sterowanie()).toEqual(['Zatrzymaj ruch', 'Pomiń rozgrzewkę', 'Pomiń ruch']);
   for (const [i, ruch] of RUCHY.entries()) {
-    expect(document.querySelector('[role=status]')?.textContent).toBe(ruch.nazwa);
+    expect(status()).toBe(ruch.nazwa);
     expect(naEkranie()).toContain(`Ruch ${i + 1} z ${RUCHY.length}`);
-    // Pierwszy ruch pomija palec, resztę kończy zegar.
-    if (i === 0) {
-      await mija(1);
-      await kliknij('Pomiń ruch');
-      expect(sygnaly).not.toHaveBeenCalled();
-    } else await mija(ruch.sekundy + 0.2);
+    await mija(ruch.sekundy + 0.2);
   }
-  expect(sygnaly).toHaveBeenCalledTimes(RUCHY.length - 1);
+  expect(sygnaly).toHaveBeenCalledTimes(RUCHY.length);
   expect(naEkranie()).toContain('Ćwiczenie 1 z 1');
   expect(naEkranie()).toContain('Seria 1 z 2');
 });
 
-test('zanim rozgrzewka ruszy, „wstecz” i X od razu wracają do Szczegółów', async () => {
+test('„Pomiń ruch” przechodzi dalej bez sygnału, a zatrzymany ruch stoi do wznowienia', async () => {
   await doRozgrzewki();
-  await wstecz();
-  expect(okno()).toBeNull();
-  expect(location.hash).toBe('#szczegoly/probny');
+  await kliknij('Pomiń ruch');
+  expect(status()).toBe('Pięty w przód');
+  expect(sygnaly).not.toHaveBeenCalled();
+  await mija(1);
+  await kliknij('Zatrzymaj ruch');
+  await mija(200);
+  expect(status()).toBe('Zatrzymane. Pięty w przód');
+  expect(zegar()).toBe('0:59');
+  await kliknij('Wznów ruch');
+  await mija(59.2);
+  expect(status()).toBe('Unoszenie kolan');
+});
+
+test('drugie szybkie stuknięcie „Start treningu” nic nie zatrzymuje ani nie pomija', async () => {
+  await otworz('#szczegoly/probny');
+  await kliknij('Start treningu');
+  await kliknij('Zatrzymaj ruch');
+  await kliknij('Pomiń ruch');
+  await kliknij('Pomiń rozgrzewkę');
+  expect(status()).toBe('Marsz w miejscu');
+  await mija(1);
+  expect(zegar()).toBe('2:59');
+});
+
+test('X i „wstecz” tuż po starcie rozgrzewki pytają, czy ją przerwać', async () => {
+  await otworz('#szczegoly/probny');
   await kliknij('Start treningu');
   await kliknij('Przerwij rozgrzewkę');
-  expect(okno()).toBeNull();
-  expect(location.hash).toBe('#szczegoly/probny');
-  expect(naEkranie()).toContain('Start treningu');
+  expect(tytulOkna()).toBe('Przerwać rozgrzewkę?');
+  await kliknij('Wróć do rozgrzewki');
+  await wstecz();
+  expect(tytulOkna()).toBe('Przerwać rozgrzewkę?');
+  expect(location.hash).toBe('#trening');
 });
 
 test('kreski na górze przenoszą między ruchami rozgrzewki, też wstecz', async () => {
   await doRozgrzewki();
+  await kliknij('Zatrzymaj ruch');
   await kliknij('Przejdź do: Krążenia barków');
   expect(naEkranie()).toContain('Ruch 4 z 5');
   await kliknij('Przejdź do: Pięty w przód');
@@ -591,7 +700,6 @@ test('kreski na górze przenoszą między ćwiczeniami, a ominięte wraca na ko�
 
 test('„wstecz” w trakcie ruchu pyta, a „Wyjdź” wraca do Szczegółów', async () => {
   await doRozgrzewki();
-  await kliknij('Wznów ruch');
   await wstecz();
   expect(tytulOkna()).toBe('Przerwać rozgrzewkę?');
   expect(location.hash).toBe('#trening');

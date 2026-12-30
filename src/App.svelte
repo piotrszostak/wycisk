@@ -16,6 +16,7 @@
     zmieniony,
     zTreningiem,
   } from './kreator';
+  import { element } from './lista';
   import Pasek from './Pasek.svelte';
   import Plan from './Plan.svelte';
   import { bezTreninguWPlanie, jestWPlanie } from './plan';
@@ -33,7 +34,7 @@
     type Przebieg,
   } from './przebieg';
   import Pytanie from './Pytanie.svelte';
-  import { przedTreningiem, type Rozgrzewka } from './rozgrzewka';
+  import { przedTreningiem, RUCHY, type Rozgrzewka } from './rozgrzewka';
   import RuchRozgrzewki from './RuchRozgrzewki.svelte';
   import {
     naStopniach,
@@ -144,7 +145,7 @@
   });
 
   // Wspólne dla rozgrzewki i treningu: każdy nowy start zatrzymuje muzykę z innej karty.
-  const czuwa = $derived(zapis.dzwiek && (rozgrzewka?.ruszyla === true || ekran === 'trening'));
+  const czuwa = $derived(zapis.dzwiek && (rozgrzewka !== null || ekran === 'trening'));
   $effect(() => {
     if (czuwa) return czuwaj();
   });
@@ -153,12 +154,9 @@
     nowy = null;
     doWczytania = null;
     bladKopii = null;
-    if (location.hash !== '#trening') {
-      if (rozgrzewka && !rozgrzewka.ruszyla) rozgrzewka = null;
-      if (przebieg || rozgrzewka) {
-        location.hash = 'trening';
-        zapytaj();
-      }
+    if (location.hash !== '#trening' && (przebieg || rozgrzewka)) {
+      location.hash = 'trening';
+      zapytaj();
     }
     if (szkic && !location.hash.startsWith(KREATOR)) {
       if (rozne(szkic.trening, szkic.poczatkowy)) {
@@ -246,6 +244,7 @@
     else {
       rozgrzewka = przedTreningiem(naStopniach(trening, zapis, teraz), Date.now());
       location.hash = 'trening';
+      if (zapis.dzwiek) void powiedz([element(RUCHY, rozgrzewka.ruch).nazwa]);
     }
   }
 
@@ -504,10 +503,7 @@
       dzwiek={zapis.dzwiek}
       onzmiana={zmianaRozgrzewki}
       ondzwiek={przelaczDzwiek}
-      onwyjdz={() => {
-        if (rozgrzewka?.ruszyla) pytanie = true;
-        else wyjdzZRozgrzewki();
-      }}
+      onwyjdz={() => (pytanie = true)}
     />
   {:else if przebieg && ekran === 'trening'}
     <TrybTreningu

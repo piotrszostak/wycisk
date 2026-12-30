@@ -8,6 +8,8 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 1. Przerwa i rozgrzewka (Opus, niski)
 
+(zrobione 2026-12-30; dźwięk na telefonie przy starcie od razu jeszcze bez próby)
+
 - Stuknięcie w zegar zatrzymuje i wznawia wszędzie, gdzie jest zegar: w przerwie, „Przygotuj się”, serii na czas i rozgrzewce. Środkowy duży przycisk zawsze idzie dalej: „Pomiń przerwę”, „Pomiń odliczanie”, „Zakończ serię”, „Pomiń ruch”. Prawy boczny przycisk znika (założenie).
 - Zatrzymany zegar lekko mryga. Kreska następnej serii już nie mryga, świeci stałym, przygaszonym kolorem.
 - Przy ograniczeniu ruchu w telefonie zatrzymany zegar jest tylko przygaszony. (założenie)
@@ -64,7 +66,7 @@ Każdy krok: testy, podgląd 360×640, commit.
 - `uplynelo()` w `src/przebieg.ts` sam zapisuje serię, gdy minie `doKiedy`, a `TrybTreningu.svelte` po `doKiedy` poznaje, czy środkowy przycisk to pauza, czy „Zrobione”. Zegar serii na powtórzenia wymaga rozdzielenia obu rzeczy.
 - Pominięte wracają same, bo `niegotowe()` szuka od bieżącego ćwiczenia do końca, a potem od początku. Korzysta z tego też `poSerii()` (kafelek „Następne”).
 - `zmianaAdresu()` w `src/App.svelte` każdy adres inny niż `#trening` traktuje jak próbę wyjścia. Objaśnienia zamykane przez „wstecz” potrzebują tam wyjątku.
-- Po usunięciu ▶ z rozgrzewki pole `ruszyla` traci sens. Zależy od niego cichy odtwarzacz (`czuwa` w `App.svelte`): po zmianie sprawdź dźwięk na telefonie.
+- Cichy odtwarzacz (`czuwa` w `App.svelte`) rusza teraz razem ze „Startem treningu” i głosem, a nie po ▶: sprawdź dźwięk na telefonie.
 - Miejsca na ludziku podawaj nazwami części (kolana, biodra, dłonie), a położenie bierz ze `szkielet()`, żeby znak ruszał się razem z ciałem.
 - Akcent aplikacji jest pomarańczowy (`#ff6b2c`), więc czerwień błędu musi się od niego wyraźnie różnić: nowa zmienna w `src/app.css`.
 - Tryb treningu nie ma wolnej wysokości na ekranie 360×640.

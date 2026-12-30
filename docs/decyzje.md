@@ -499,7 +499,7 @@ Przyczyny zmierzone na telefonie: Brave zamraża ukrytą kartę po 60 s, a Andro
 
 ## 2026-12-30 – Uwagi po pierwszych wrażeniach
 
-Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Jeszcze niezbudowane.
+Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Zbudowany jest krok 1 (przerwa i rozgrzewka), reszta jeszcze nie.
 
 - **Stuknięcie w zegar to pauza wszędzie (przerwa, serie, rozgrzewka), a środkowy przycisk zawsze idzie dalej**, w przerwie jako „Pomiń przerwę”. Powód: jedna zasada na każdym ekranie. _Odrzucone:_ tylko w przerwie. Zmienia „Przerwa” z „Krok 2: pierwszy trening” (środkowy przycisk zatrzymywał).
 - **Mryga zatrzymany zegar, a nie kreska następnej serii.** Zmienia „Kreska nadchodzącej serii pulsuje”.
@@ -509,3 +509,4 @@ Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wraz
 - **Objaśnienia na całym ekranie zamiast w oknie, wszędzie:** w treningu, rozgrzewce, Bibliotece i Szczegółach; w treningu i rozgrzewce zegar wtedy stoi. _Odrzucone:_ okno zostaje w Bibliotece i Szczegółach. Zmienia „odliczanie idzie pod oknem dalej” z „Komentarze do ćwiczeń”.
 - **Miejsca na ludziku podświetla każdy z trzech kroków „Jak zrobić” osobno.** Powód: jeden mówi o stopach, a inny o biodrach. _Odrzucone:_ cała grupa naraz.
 - **Własne ćwiczenie pokazuje tylko wskazówkę użytkownika**, bez podświetlania. Powód: zamiast ludzika ma literę, a zapis danych zostaje bez zmian. _Odrzucone:_ dodatkowe pola w formularzu.
+- **Założenia agenta z kroku 1:** znak ⏸ (po zatrzymaniu ▶) stoi w zegarze pod podpisem, bez przesuwania czasu; prawy boczny przycisk zniknął, a „Pomiń rozgrzewkę” stoi w jednej linii z „Pomiń ruch”; przy ograniczeniu ruchu zatrzymany zegar jest tylko przygaszony.

@@ -70,7 +70,6 @@
     teraz = Date.now();
     const nowa = zmiana(r, teraz);
     if (nowa?.fazaOd !== r.fazaOd) ucisz();
-    if (dzwiek && nowa?.ruszyla && !r.ruszyla) zapowiedz(nowa);
     onzmiana(nowa);
   }
 </script>
@@ -94,19 +93,25 @@
 <p class="tylko-czytnik" role="status">{pauza ? 'Zatrzymane. ' : ''}{ruch.nazwa}</p>
 
 <div class="licznik">
-  <Odliczanie reszta={zostalo(r, teraz)} {calosc} podpis={pauza ? 'pauza' : `z ${czas(calosc)}`} />
+  <Odliczanie
+    reszta={zostalo(r, teraz)}
+    {calosc}
+    podpis="z {czas(calosc)}"
+    {pauza}
+    nazwa="ruch"
+    onclick={() => stuknieto(przelaczPauzeRuchu)}
+  />
 </div>
 
 <Sterowanie
-  ikona={pauza ? 'graj' : 'pauza'}
-  etykieta="{pauza ? 'Wznów' : 'Zatrzymaj'} ruch"
-  onclick={() => stuknieto(przelaczPauzeRuchu)}
+  ikona="nastepny"
+  napis="Pomiń ruch"
+  onclick={() => stuknieto(nastepnyRuch)}
   lewy={{
     ikona: 'stop',
     napis: 'Pomiń rozgrzewkę',
     onclick: () => stuknieto(pominRozgrzewke),
   }}
-  prawy={{ ikona: 'nastepny', napis: 'Pomiń ruch', onclick: () => stuknieto(nastepnyRuch) }}
 />
 
 <p class="ostrzezenie przygaszony">Przerwij przy bólu w klatce, zawrotach albo duszności.</p>

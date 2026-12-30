@@ -3,35 +3,23 @@
   import Ikona from './Ikona.svelte';
 
   type Nazwa = ComponentProps<typeof Ikona>['nazwa'];
-  type Boczny = { ikona: Nazwa; napis: string; onclick: () => void };
-  type Props = {
-    ikona: Nazwa;
-    /** Nazwa środkowego przycisku dla czytnika ekranu, gdy nie ma napisu. */
-    etykieta?: string;
-    napis?: string;
-    onclick: () => void;
-    /** Mniejsze przyciski obok środkowego, jak w odtwarzaczu muzyki. */
-    lewy?: Boczny;
-    prawy?: Boczny;
-  };
-  let { ikona, etykieta, napis, onclick, lewy, prawy }: Props = $props();
+  type Przycisk = { ikona: Nazwa; napis: string; onclick: () => void };
+  /** `lewy` to mniejszy przycisk obok środkowego, jak w odtwarzaczu muzyki. */
+  type Props = Przycisk & { lewy?: Przycisk };
+  let { ikona, napis, onclick, lewy }: Props = $props();
 </script>
 
-{#snippet boczny(b: Boczny, strona: string)}
-  <button class={strona} onclick={b.onclick}>
-    <span class="miejsce"><Ikona nazwa={b.ikona} rozmiar={28} /></span>
-    <span class="napis">{b.napis}</span>
-  </button>
-{/snippet}
-
 <div class="sterowanie">
-  {#if lewy}{@render boczny(lewy, 'lewy')}{/if}
-  <button class="srodkowy" aria-label={etykieta} {onclick}>
+  {#if lewy}
+    <button class="lewy" onclick={lewy.onclick}>
+      <span class="miejsce"><Ikona nazwa={lewy.ikona} rozmiar={28} /></span>
+      <span class="napis">{lewy.napis}</span>
+    </button>
+  {/if}
+  <button class="srodkowy" {onclick}>
     <span class="miejsce tarcza"><Ikona nazwa={ikona} rozmiar={32} /></span>
-    <!-- Puste miejsce trzyma środkowy przycisk na tej samej wysokości w serii i w przerwie. -->
     <span class="napis">{napis}</span>
   </button>
-  {#if prawy}{@render boczny(prawy, 'prawy')}{/if}
 </div>
 
 <style>
@@ -63,10 +51,6 @@
     grid-column: 2;
   }
 
-  .prawy {
-    grid-column: 3;
-  }
-
   .miejsce {
     height: var(--tarcza);
     display: grid;
@@ -87,14 +71,7 @@
     white-space: nowrap;
   }
 
-  /* Bliżej swojej ikony, która jest mniejsza od środkowej tarczy. */
-  .lewy .napis,
-  .prawy .napis {
-    align-items: flex-start;
-  }
-
   .lewy:active,
-  .prawy:active,
   .srodkowy:active .tarcza {
     opacity: 0.75;
   }

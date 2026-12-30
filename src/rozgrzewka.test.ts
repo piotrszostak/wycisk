@@ -13,8 +13,7 @@ import {
 import { CALE_CIALO_15 } from './treningi';
 
 const START = Date.UTC(2026, 11, 29, 17, 0, 0);
-const nieruszona = () => przedTreningiem(CALE_CIALO_15, START - 1_000);
-const wRuchu = () => trwa(przelaczPauzeRuchu(nieruszona(), START));
+const wRuchu = () => przedTreningiem(CALE_CIALO_15, START);
 
 function trwa(r: Rozgrzewka | null): Rozgrzewka {
   if (r === null) throw new Error('Rozgrzewka skończyła się za wcześnie');
@@ -27,15 +26,13 @@ test('zestaw trwa 6 minut, a każdy ruch ma ludzika', () => {
   for (const r of RUCHY) expect(LUDZIKI[r.id], r.nazwa).toBeDefined();
 });
 
-test('rozgrzewka czeka zatrzymana na marszu 3:00, a rusza po ▶', () => {
-  const r = nieruszona();
-  expect(r).toMatchObject({ ruch: 0, doKiedy: null, pauza: 180_000, ruszyla: false });
-  expect(poCzasie(r, START + 3_600_000)).toBe(r);
-  expect(wRuchu()).toMatchObject({
+test('rozgrzewka od razu odlicza 3:00 marszu', () => {
+  expect(wRuchu()).toEqual({
+    trening: CALE_CIALO_15,
     ruch: 0,
+    fazaOd: START,
     doKiedy: START + 180_000,
     pauza: null,
-    ruszyla: true,
   });
 });
 
@@ -63,21 +60,26 @@ test('drugie stuknięcie tuż po „Pomiń ruch” nie pomija dwóch ruchów', (
   expect(nastepnyRuch(r, START + 5_300)).toBe(r);
 });
 
-test('drugie stuknięcie „Start treningu” nie rusza ani nie pomija rozgrzewki', () => {
-  const r = przedTreningiem(CALE_CIALO_15, START);
+test('drugie stuknięcie „Start treningu” nie zatrzymuje ani nie pomija rozgrzewki', () => {
+  const r = wRuchu();
   expect(przelaczPauzeRuchu(r, START + 300)).toBe(r);
+  expect(nastepnyRuch(r, START + 300)).toBe(r);
   expect(pominRozgrzewke(r, START + 300)).toBe(r);
   expect(pominRozgrzewke(r, START + 700)).toBeNull();
 });
 
 test('zatrzymana rozgrzewka zostaje zatrzymana po pominięciu ruchu i po skoku', () => {
-  expect(nastepnyRuch(nieruszona(), START)).toMatchObject({
+  const zatrzymana = trwa(przelaczPauzeRuchu(wRuchu(), START + 10_000));
+  expect(nastepnyRuch(zatrzymana, START + 20_000)).toMatchObject({
     ruch: 1,
     doKiedy: null,
     pauza: 60_000,
-    ruszyla: false,
   });
-  expect(przejdzDoRuchu(nieruszona(), 4, START)).toMatchObject({ ruch: 4, pauza: 30_000 });
+  expect(przejdzDoRuchu(zatrzymana, 4, START + 20_000)).toMatchObject({
+    ruch: 4,
+    doKiedy: null,
+    pauza: 30_000,
+  });
 });
 
 test('skok na pasku zaczyna wybrany ruch od początku, w przód i w tył', () => {

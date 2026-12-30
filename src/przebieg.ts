@@ -35,7 +35,7 @@ export type Przebieg = {
   pauza: number | null;
 };
 
-// Ten sam przycisk kończy serię i zatrzymuje przerwę, więc drugie stuknięcie tuż po zmianie to pomyłka.
+// Ten sam przycisk kończy serię i pomija przerwę, więc drugie stuknięcie tuż po zmianie to pomyłka.
 const PODWOJNE_STUKNIECIE = 600;
 export const PRZYGOTOWANIE = 5_000;
 const PIERWSZY_CIEZAR = 2;
