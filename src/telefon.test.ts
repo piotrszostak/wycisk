@@ -1,8 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { nieGasEkranu, powiedz, sygnal, ucisz } from './telefon';
+import { czuwaj, nieGasEkranu, powiedz, sygnal, ucisz } from './telefon';
 
 afterEach(() => {
   ucisz();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -164,4 +165,126 @@ test('bez nagrań zostaje sam ksylofon i wpis w konsoli', async () => {
   zagrane[0]?.onended?.();
   expect(zagrane).toHaveLength(1);
   expect(konsola).toHaveBeenCalledOnce();
+});
+
+/** Głośnik telefonu dla czuwania: cichy odtwarzacz w pętli i ton z Web Audio. */
+function czuwanie(play = () => Promise.resolve()) {
+  vi.useFakeTimers();
+  const pliki: Blob[] = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((plik) => {
+    pliki.push(plik as Blob);
+    return 'blob:ton';
+  });
+  const odtwarzacze: {
+    loop: boolean;
+    gra: boolean;
+    ruszyl: number;
+    pause: () => void;
+    maZrodlo: boolean;
+    onpause: (() => void) | null;
+  }[] = [];
+  vi.stubGlobal(
+    'Audio',
+    class {
+      loop = false;
+      gra = false;
+      ruszyl = 0;
+      maZrodlo = true;
+      onpause: (() => void) | null = null;
+      constructor() {
+        odtwarzacze.push(this);
+      }
+      play() {
+        this.gra = true;
+        this.ruszyl++;
+        return play();
+      }
+      pause() {
+        this.gra = false;
+      }
+      removeAttribute(nazwa: string) {
+        if (nazwa === 'src') this.maZrodlo = false;
+      }
+      load() {}
+    },
+  );
+  const tony: { gra: boolean; glosnosc: number }[] = [];
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      gra = true;
+      glosnosc = 1;
+      constructor() {
+        tony.push(this);
+      }
+      createGain() {
+        const ustaw = (g: number) => (this.glosnosc = g);
+        return {
+          gain: {
+            set value(g: number) {
+              ustaw(g);
+            },
+          },
+          connect() {},
+        };
+      }
+      createOscillator() {
+        return { frequency: { value: 0 }, connect() {}, start() {} };
+      }
+      close() {
+        this.gra = false;
+        return Promise.resolve();
+      }
+    },
+  );
+  return { pliki, odtwarzacze, tony };
+}
+
+test('czuwanie ma odtwarzacz dłuższy niż 5 s i niesłyszalny, ale niezerowy ton', async () => {
+  const { pliki, odtwarzacze, tony } = czuwanie();
+  const przestan = czuwaj();
+  expect(odtwarzacze).toMatchObject([{ loop: true, gra: true }]);
+  // Krótszy przeglądarka bierze za powiadomienie: ścisza muzykę i nie pokazuje odtwarzacza.
+  const wav = new DataView(await (pliki[0] ?? new Blob()).arrayBuffer());
+  expect(wav.getUint32(40, true) / wav.getUint32(28, true)).toBeGreaterThan(5);
+  const probki = new Int16Array(wav.buffer, 44);
+  const najglosniej = Math.max(...probki.map(Math.abs));
+  expect(najglosniej).toBeGreaterThan(0);
+  expect(najglosniej).toBeLessThan(0.01 * 32767);
+  expect(tony).toMatchObject([{ gra: true, glosnosc: 0.001 }]);
+  przestan();
+});
+
+test('czuwanie kończy się dopiero, gdy wybrzmi ksylofon po ostatniej serii', () => {
+  const { odtwarzacze, tony } = czuwanie();
+  czuwaj()();
+  vi.advanceTimersByTime(2000);
+  expect(odtwarzacze[0]?.gra).toBe(true);
+  vi.advanceTimersByTime(2000);
+  expect(odtwarzacze[0]?.gra).toBe(false);
+  expect(tony[0]?.gra).toBe(false);
+});
+
+test('gdy muzyka zatrzyma cichy odtwarzacz, znika on z powiadomień i nie wraca, a ton gra dalej', () => {
+  const { odtwarzacze, tony } = czuwanie();
+  const przestan = czuwaj();
+  const odtwarzacz = odtwarzacze[0];
+  expect(odtwarzacz?.maZrodlo).toBe(true);
+  odtwarzacz?.pause();
+  odtwarzacz?.onpause?.();
+  // Zatrzymany, ale obecny, zabierał muzyce powiadomienie i Android wyciszał ją po zgaszeniu ekranu.
+  expect(odtwarzacz?.maZrodlo).toBe(false);
+  vi.advanceTimersByTime(600_000);
+  expect(odtwarzacz?.ruszyl).toBe(1);
+  expect(tony[0]?.gra).toBe(true);
+  przestan();
+});
+
+test('odmowa cichego odtwarzacza trafia do konsoli i nie przerywa treningu', async () => {
+  const konsola = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  czuwanie(() => Promise.reject(new Error('odmowa')));
+  const przestan = czuwaj();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(konsola).toHaveBeenCalledOnce();
+  przestan();
 });

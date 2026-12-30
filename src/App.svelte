@@ -46,7 +46,15 @@
   } from './sciezki';
   import Start from './Start.svelte';
   import Szczegoly from './Szczegoly.svelte';
-  import { chronDane, pobierzPlik, powiedz, ucisz, wysylaPliki, wyslijPlik } from './telefon';
+  import {
+    chronDane,
+    czuwaj,
+    pobierzPlik,
+    powiedz,
+    ucisz,
+    wysylaPliki,
+    wyslijPlik,
+  } from './telefon';
   import { liczbaSlowo, postep, SERIE, TRENINGI_ODMIANA } from './teksty';
   import { szacowaneMinuty, type Trening, type WlasneCwiczenie } from './treningi';
   import TrybTreningu from './TrybTreningu.svelte';
@@ -133,6 +141,12 @@
 
   $effect(() => {
     if (ekran) window.scrollTo(0, 0);
+  });
+
+  // Wspólne dla rozgrzewki i treningu: każdy nowy start zatrzymuje muzykę z innej karty.
+  const czuwa = $derived(zapis.dzwiek && (rozgrzewka?.ruszyla === true || ekran === 'trening'));
+  $effect(() => {
+    if (czuwa) return czuwaj();
   });
 
   function zmianaAdresu() {

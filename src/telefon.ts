@@ -55,6 +55,84 @@ export function sygnal() {
   (navigator as Partial<Navigator>).vibrate?.([200, 100, 200]);
 }
 
+/** Plik WAV z tonem 30 Hz o głośności 0,3%: nie słychać go, ale przeglądarka nie bierze go za ciszę. */
+function cichyTon(): Blob {
+  const probekNaSekunde = 8000;
+  // Dźwięk do 5 s Brave ma za powiadomienie: ścisza muzykę i nie pokazuje odtwarzacza.
+  const ile = probekNaSekunde * 10;
+  const probki = Int16Array.from({ length: ile }, (_, i) =>
+    Math.round(0.003 * 32767 * Math.sin((2 * Math.PI * 30 * i) / probekNaSekunde)),
+  );
+  const naglowek = new DataView(new ArrayBuffer(44));
+  const napis = (gdzie: number, tekst: string) => {
+    for (let i = 0; i < tekst.length; i++) naglowek.setUint8(gdzie + i, tekst.charCodeAt(i));
+  };
+  napis(0, 'RIFF');
+  naglowek.setUint32(4, 36 + probki.byteLength, true);
+  napis(8, 'WAVEfmt ');
+  naglowek.setUint32(16, 16, true);
+  naglowek.setUint16(20, 1, true);
+  naglowek.setUint16(22, 1, true);
+  naglowek.setUint32(24, probekNaSekunde, true);
+  naglowek.setUint32(28, probekNaSekunde * 2, true);
+  naglowek.setUint16(32, 2, true);
+  naglowek.setUint16(34, 16, true);
+  napis(36, 'data');
+  naglowek.setUint32(40, probki.byteLength, true);
+  return new Blob([naglowek, probki], { type: 'audio/wav' });
+}
+
+/** Ton z Web Audio: trzyma kartę przy życiu i nie zabiera głosu muzyce. Zwraca funkcję, która go kończy. */
+function tonWTle(): () => void {
+  // Brak w starszych przeglądarkach.
+  const { AudioContext: Kontekst } = globalThis as Partial<typeof globalThis>;
+  if (!Kontekst) return () => {};
+  const kontekst = new Kontekst();
+  const glosnosc = kontekst.createGain();
+  glosnosc.gain.value = 0.001;
+  const ton = kontekst.createOscillator();
+  ton.frequency.value = 30;
+  ton.connect(glosnosc);
+  glosnosc.connect(kontekst.destination);
+  ton.start();
+  return () => {
+    kontekst.close().catch((e: unknown) => console.warn('Nie zamknięto cichego tonu:', e));
+  };
+}
+
+/**
+ * Pozwala zagrać sygnałowi przy zgaszonym ekranie; zwraca funkcję, która to kończy.
+ *
+ * Brave zamraża ukrytą kartę po minucie, a Android 17 wycisza przeglądarkę bez odtwarzacza
+ * w powiadomieniach. Na oba sposoby działa cichy odtwarzacz, ale jego start zatrzymuje muzykę
+ * z innej karty. Włączona z powrotem muzyka zatrzymuje jego i sama daje powiadomienie, a kartę
+ * trzyma wtedy ton. Dlatego odtwarzacz rusza raz na trening i nie wznawia się sam.
+ */
+export function czuwaj(): () => void {
+  const adres = URL.createObjectURL(cichyTon());
+  const odtwarzacz = new Audio(adres);
+  odtwarzacz.loop = true;
+  // Zatrzymany, ale obecny, zabiera muzyce powiadomienie, a wtedy Android wycisza i ją.
+  const usunOdtwarzacz = () => {
+    odtwarzacz.removeAttribute('src');
+    odtwarzacz.load();
+  };
+  odtwarzacz.onpause = usunOdtwarzacz;
+  odtwarzacz
+    .play()
+    .catch((e: unknown) => console.warn('Przy zgaszonym ekranie może być cicho:', e));
+  const zakonczTon = tonWTle();
+  return () => {
+    // Ksylofon po ostatniej serii na czas musi jeszcze wybrzmieć.
+    setTimeout(() => {
+      odtwarzacz.pause();
+      usunOdtwarzacz();
+      URL.revokeObjectURL(adres);
+      zakonczTon();
+    }, 3000);
+  };
+}
+
 /** Zapisuje plik w pobranych; o wyniku przeglądarka mówi tylko użytkownikowi. */
 export function pobierzPlik(nazwa: string, tresc: string, typ = 'application/json') {
   const adres = URL.createObjectURL(new Blob([tresc], { type: typ }));

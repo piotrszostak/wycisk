@@ -53,6 +53,8 @@ const sygnaly = vi.fn();
 /** Wszystko, co zagrało, po kolei: „ksylofon” albo nazwa nagrania. */
 let slychac: string[] = [];
 let przerwane = 0;
+/** Ile razy ruszył cichy ton, który trzyma dźwięk przy zgaszonym ekranie. */
+let czuwania = 0;
 /** Czy dźwięk dobiega końca od razu; inaczej gra, aż ktoś go urwie. */
 let krotkie = true;
 const nazwyNagran = new Map(Object.entries(NAGRANIA).map(([nazwa, adres]) => [adres, nazwa]));
@@ -68,8 +70,13 @@ beforeEach(() => {
     'Audio',
     class {
       onended: (() => void) | null = null;
+      loop = false;
       constructor(readonly src: string) {}
       play() {
+        if (this.loop) {
+          czuwania++;
+          return Promise.resolve();
+        }
         const nagranie = nazwyNagran.get(this.src);
         if (!nagranie) sygnaly();
         slychac.push(nagranie ?? 'ksylofon');
@@ -77,8 +84,10 @@ beforeEach(() => {
         return Promise.resolve();
       }
       pause() {
-        przerwane++;
+        if (!this.loop) przerwane++;
       }
+      removeAttribute() {}
+      load() {}
     },
   );
 });
@@ -91,6 +100,7 @@ afterEach(async () => {
   sygnaly.mockClear();
   slychac = [];
   przerwane = 0;
+  czuwania = 0;
   krotkie = true;
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -150,6 +160,14 @@ async function doRozgrzewki(zapis?: Partial<Zapis>) {
 
 async function doTreningu(zapis?: Partial<Zapis>) {
   await doRozgrzewki(zapis);
+  await kliknij('Pomiń rozgrzewkę');
+}
+
+async function otworzPonownieTrening() {
+  location.hash = '#szczegoly/probny';
+  await odswiez();
+  await kliknij('Start treningu');
+  await mija(1);
   await kliknij('Pomiń rozgrzewkę');
 }
 
@@ -383,6 +401,34 @@ test('po rozgrzewce dokończonej przez zegar start zapowiada się po ksylofonie 
   expect(naEkranie()).toContain('Seria 1 z 2');
   expect(slychac).toEqual(['ksylofon', DESKA, 'seria-pierwsza']);
   expect(przerwane).toBe(przedtem);
+});
+
+test('czuwanie przy zgaszonym ekranie rusza raz: od ▶ w rozgrzewce do Podsumowania', async () => {
+  await doRozgrzewki();
+  expect(czuwania).toBe(0);
+  await kliknij('Wznów ruch');
+  expect(czuwania).toBe(1);
+  await mija(1);
+  // Drugi start zatrzymałby muzykę, którą użytkownik włączył już z powrotem.
+  await kliknij('Zatrzymaj ruch');
+  await kliknij('Pomiń rozgrzewkę');
+  await calaSeria();
+  await mija(30.2);
+  await calaSeria();
+  expect(czuwania).toBe(1);
+  expect(naEkranie()).toContain('Odrzuć');
+  await kliknij('Odrzuć');
+  await kliknij('Odrzuć');
+  await otworzPonownieTrening();
+  expect(czuwania).toBe(2);
+});
+
+test('przy wyłączonym dźwięku nic nie czuwa, więc muzyka gra dalej', async () => {
+  await doTreningu({ dzwiek: false });
+  await calaSeria();
+  expect(czuwania).toBe(0);
+  await kliknij('Dźwięk i wibracja');
+  expect(czuwania).toBe(1);
 });
 
 test('w treningu bez przerw głos zapowiada serię od razu po poprzedniej', async () => {

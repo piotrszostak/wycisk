@@ -487,3 +487,12 @@ Zmienia „Odłożone: zapowiedzi głosem”. Budowane bez próby na telefonie, 
 - **Kiedy mówi:** „Deska, seria pierwsza” na starcie treningu i „Deska, seria druga”, gdy przerwa sama dobiegnie końca, po ksylofonie. W rozgrzewce nazwa każdego ruchu. _Odrzucone:_ zapowiedź także na początku przerwy; tylko przy zmianie ćwiczenia; przed każdą serią, także po stuknięciu.
 - **Kiedy milczy:** po stuknięciu („Pomiń”, skok na pasku), po powrocie do przerwanego treningu i w połowie serii na dwie strony.
 - **Ten sam głośnik wycisza ksylofon i głos**, a wyciszenie urywa trwającą zapowiedź. Powód: bez nowego przycisku i bez zmiany zapisu danych. _Odrzucone:_ osobny wyłącznik głosu.
+
+## 2026-12-30 – Dźwięk przy zgaszonym ekranie
+
+Przyczyny zmierzone na telefonie: Brave zamraża ukrytą kartę po 60 s, a Android 17 wycisza przeglądarkę, która nie ma odtwarzacza w powiadomieniach.
+
+- **Cichy odtwarzacz i cichy ton, bez ustawień** (wybór użytkownika). Odtwarzacz rusza raz, po ▶ w rozgrzewce albo na początku treningu, i zatrzymuje wtedy muzykę z innej karty. Włączona z powrotem gra już cały trening, a ścisza się tylko na ksylofon i głos; muzyka włączona po starcie treningu nie staje wcale. Powód: strona nie może sprawdzić, czy gra muzyka, a tylko odtwarzacz przepuszcza dźwięk bez niej. _Odrzucone:_ przełącznik „Ćwiczę z muzyką” (trzeba o nim pamiętać, a zapomniany daje ciszę); czarny ekran zamiast zgaszonego (bateria, dotknięcia w kieszeni).
+- **Zatrzymany odtwarzacz znika od razu.** Powód: gdy zostawał, muzyka traciła powiadomienie i Android wyciszał ją po zgaszeniu ekranu.
+- **Przy wyłączonym dźwięku nic nie rusza**, a ponowne włączenie dźwięku w treningu zatrzyma muzykę jeszcze raz (założenie agenta).
+- **Znane ograniczenie:** gdy muzyka skończy się w trakcie treningu albo odtwarzacz zatrzyma rozmowa, długa przerwa przy zgaszonym ekranie kończy się w ciszy. Pomaga wyłączenie i włączenie dźwięku.
