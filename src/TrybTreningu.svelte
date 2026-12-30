@@ -33,7 +33,7 @@
   import Sterowanie from './Sterowanie.svelte';
   import { nieGasEkranu, powiedz, sygnal, ucisz } from './telefon';
   import { ciezar, czas, dawka, guma, NAZWY_GUM } from './teksty';
-  import { OPORY, type Cwiczenie } from './treningi';
+  import { czasSerii, OPORY, type Cwiczenie } from './treningi';
   import type { Sesja } from './zapis';
 
   type Props = {
@@ -79,7 +79,8 @@
   const cwiczenie = $derived(element(cwiczenia, p.cwiczenie));
   const przerwa = $derived(p.faza === 'przerwa');
   const pauza = $derived(p.pauza !== null);
-  const odliczanie = $derived(pauza || p.doKiedy !== null);
+  const naPowtorzenia = $derived(p.faza === 'seria' && cwiczenie.rodzaj === 'powtorzenia');
+  const pierwszy = $derived(element(p.pierwsze, p.cwiczenie));
   const reszta = $derived(zostalo(p, teraz));
   const kg = $derived(element(p.ciezary, p.cwiczenie));
   const opor = $derived(element(p.gumy, p.cwiczenie));
@@ -87,7 +88,13 @@
     {
       przerwa: { calosc: p.trening.przerwa, podpis: 'przerwa', nazwa: 'przerwę' },
       przygotowanie: { calosc: PRZYGOTOWANIE / 1000, podpis: 'przygotuj się', nazwa: 'odliczanie' },
-      seria: { calosc: p.ile, podpis: `z ${czas(p.ile * 1000)}`, nazwa: 'serię' },
+      seria: naPowtorzenia
+        ? {
+            calosc: czasSerii(cwiczenie),
+            podpis: pierwszy ? `${cwiczenie.ile} albo więcej` : `z ${cwiczenie.ile} powtórzeń`,
+            nazwa: 'serię',
+          }
+        : { calosc: p.ile, podpis: `z ${czas(p.ile * 1000)}`, nazwa: 'serię' },
       koniec: { calosc: 1, podpis: '', nazwa: '' },
     }[p.faza],
   );
@@ -98,7 +105,6 @@
   const napisSerii = $derived(
     `${przerwa ? 'Następna: seria' : 'Seria'} ${p.seria + 1} z ${cwiczenie.serie}`,
   );
-  const pierwszy = $derived(element(p.pierwsze, p.cwiczenie));
   // Pierwszy raz na stopniu zamiast dawnego wyniku; w przerwie nie mieści się obok „Następna: seria”.
   const dopisek = $derived.by(() => {
     if (pierwszy) {
@@ -212,16 +218,7 @@
 </div>
 
 <div class="licznik">
-  {#if odliczanie}
-    <Odliczanie
-      {reszta}
-      calosc={okno.calosc * 1000}
-      podpis={okno.podpis}
-      {pauza}
-      nazwa={okno.nazwa}
-      onclick={stuknietoZegar}
-    />
-  {:else}
+  {#if naPowtorzenia}
     <button
       class="przycisk-kolo zmiana"
       aria-label="Odejmij powtórzenie"
@@ -229,12 +226,17 @@
     >
       <Ikona nazwa="minus" rozmiar={24} />
     </button>
-    <div class="powtorzenia">
-      <div class="liczba" aria-live="polite">{p.ile}</div>
-      <div class="podpis przygaszony">
-        {pierwszy ? `${cwiczenie.ile} albo więcej` : `z ${cwiczenie.ile} powtórzeń`}
-      </div>
-    </div>
+  {/if}
+  <Odliczanie
+    {reszta}
+    calosc={okno.calosc * 1000}
+    podpis={okno.podpis}
+    {pauza}
+    nazwa={okno.nazwa}
+    powtorzenia={naPowtorzenia ? p.ile : undefined}
+    onclick={stuknietoZegar}
+  />
+  {#if naPowtorzenia}
     <button
       class="przycisk-kolo zmiana"
       aria-label="Dodaj powtórzenie"
@@ -246,8 +248,8 @@
 </div>
 
 <Sterowanie
-  ikona={odliczanie ? 'nastepny' : 'zrobione'}
-  napis={odliczanie ? `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}` : 'Zrobione'}
+  ikona={naPowtorzenia ? 'zrobione' : 'nastepny'}
+  napis={naPowtorzenia ? 'Zrobione' : `${p.faza === 'seria' ? 'Zakończ' : 'Pomiń'} ${okno.nazwa}`}
   onclick={dalej}
 />
 
@@ -389,26 +391,8 @@
     gap: var(--odstep-xl);
   }
 
-  .powtorzenia {
-    min-width: 132px;
-    text-align: center;
-  }
-
-  .powtorzenia .liczba {
-    font-size: 88px;
-    color: var(--kolor-akcent);
-  }
-
   .zmiana {
     width: 56px;
     height: 56px;
-  }
-
-  .podpis {
-    font-size: 13px;
-  }
-
-  .licznik .podpis {
-    margin-top: var(--odstep-xs);
   }
 </style>

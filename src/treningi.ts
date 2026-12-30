@@ -1,3 +1,5 @@
+import { tempo } from './sciezki';
+
 export type Rodzaj = 'powtorzenia' | 'czas';
 
 /** Gumy od najsłabszej do najmocniejszej. */
@@ -547,10 +549,12 @@ export function liczbaSerii(trening: Trening): number {
   return trening.cwiczenia.reduce((suma, c) => suma + c.serie, 0);
 }
 
+/** Sekundy jednej serii: z planu albo szacowane z powtórzeń. */
+export function czasSerii(c: Cwiczenie): number {
+  return c.rodzaj === 'czas' ? c.ile : c.ile * (tempo(c) ?? SEKUNDY_NA_POWTORZENIE);
+}
+
 export function szacowaneMinuty(trening: Trening): number {
-  const praca = trening.cwiczenia.reduce(
-    (suma, c) => suma + c.serie * c.ile * (c.rodzaj === 'czas' ? 1 : SEKUNDY_NA_POWTORZENIE),
-    0,
-  );
+  const praca = trening.cwiczenia.reduce((suma, c) => suma + c.serie * czasSerii(c), 0);
   return Math.round((praca + trening.przerwa * (liczbaSerii(trening) - 1)) / 60);
 }

@@ -543,10 +543,48 @@ test('serię na czas da się zatrzymać, wznowić i zakończyć z pauzy z króts
   expect(sterowanie()).toEqual(['Zatrzymaj przerwę', 'Pomiń przerwę']);
 });
 
-test('seria na powtórzenia nie ma zegara do stuknięcia, tylko „Zrobione”', async () => {
-  await doTreningu({ treningi: [{ ...PROBNY, cwiczenia: [MOST] }] });
-  expect(zegar()).toBeUndefined();
+/** Dwie serie po 12 powtórzeń, czyli po 36 s. */
+const SAM_MOST: Trening = { ...PROBNY, cwiczenia: [{ ...MOST, serie: 2 }] };
+const powtorzenia = () => document.querySelector('.kolo .liczba')?.textContent;
+const podpis = () => document.querySelector('.kolo .podpis')?.textContent;
+
+test('w serii na powtórzenia zegar rusza sam, a stuknięcie zatrzymuje go i wznawia', async () => {
+  await doTreningu({ treningi: [SAM_MOST] });
+  expect(zegar()).toBe('0:36');
+  expect(powtorzenia()).toBe('12');
+  expect(podpis()).toBe('z 12 powtórzeń');
+  expect(sterowanie()).toEqual(['Zatrzymaj serię', 'Zrobione']);
+  await mija(10);
+  expect(zegar()).toBe('0:26');
+
+  await kliknij('Zatrzymaj serię');
+  await mija(60);
+  expect(zegar()).toBe('0:26');
+  expect(podpis()).toBe('z 12 powtórzeń');
+  expect(status()).toMatch(/^Zatrzymane\. Seria 1 z 2/);
+  expect(sterowanie()).toEqual(['Wznów serię', 'Zrobione']);
+
+  await kliknij('Wznów serię');
+  await mija(6);
+  expect(zegar()).toBe('0:20');
+});
+
+test('na 0:00 seria na powtórzenia czeka w ciszy na „Zrobione”', async () => {
+  await doTreningu({ treningi: [SAM_MOST] });
+  await kliknij('Dodaj powtórzenie');
+  expect(powtorzenia()).toBe('13');
+  expect(zegar()).toBe('0:36');
+  slychac = [];
+  await mija(100);
+  expect(zegar()).toBe('0:00');
+  expect(slychac).toEqual([]);
   expect(sterowanie()).toEqual(['Zrobione']);
+  expect(document.querySelectorAll('.kolo button')).toHaveLength(0);
+  expect(naTelefonie().wToku?.wykonane.flat() ?? []).toEqual([]);
+
+  await kliknij('Zrobione');
+  expect(naTelefonie().wToku?.wykonane).toEqual([[{ ile: 13, kg: null }]]);
+  expect(sterowanie()).toEqual(['Zatrzymaj przerwę', 'Pomiń przerwę']);
 });
 
 test('„Pomiń tylko to ćwiczenie” i wyjście z rozgrzewki urywają zapowiedź', async () => {

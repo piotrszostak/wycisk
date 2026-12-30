@@ -6,7 +6,10 @@ import type { Sesja, Zapis } from './zapis';
 type Obciazenie = { kg?: number; opor?: Opor };
 
 /** Wersja ćwiczenia; pod jej `id` są ludzik i komentarz. */
-type Wersja = Pick<Cwiczenie, 'id' | 'nazwa' | 'wskazowka'>;
+type Wersja = Pick<Cwiczenie, 'id' | 'nazwa' | 'wskazowka'> & {
+  /** Sekundy na jedno powtórzenie, gdy inne niż zwykle. */
+  tempo?: number;
+};
 
 type Stopien = Wersja &
   Obciazenie & {
@@ -59,6 +62,7 @@ const POMPKI: Sciezka = {
       nazwa: 'Wolne pompki',
       wskazowka: 'opuszczaj się przez 3 sekundy',
       skrot: 'wolne, 3 s w dół',
+      tempo: 5,
     },
   ],
 };
@@ -84,6 +88,7 @@ const PRZYSIAD: Sciezka = {
       nazwa: 'Wolny przysiad',
       wskazowka: 'schodź przez 3 sekundy',
       skrot: 'wolny, 3 s w dół',
+      tempo: 5,
     },
   ],
 };
@@ -109,6 +114,7 @@ const PRZYSIAD_SUMO: Sciezka = {
       nazwa: 'Wolny przysiad sumo',
       wskazowka: 'schodź przez 3 sekundy',
       skrot: 'wolny, 3 s w dół',
+      tempo: 5,
     },
   ],
 };
@@ -134,6 +140,7 @@ const WYKROKI: Sciezka = {
       nazwa: 'Wolne wykroki',
       wskazowka: '2 sekundy na dole; licz każdy krok',
       skrot: '2 s na dole',
+      tempo: 5,
     },
   ],
 };
@@ -159,6 +166,7 @@ const WYKROKI_W_TYL: Sciezka = {
       nazwa: 'Wolne wykroki w tył',
       wskazowka: '2 sekundy na dole; licz każdy krok',
       skrot: '2 s na dole',
+      tempo: 5,
     },
   ],
 };
@@ -184,6 +192,7 @@ const WYKROKI_W_BOK: Sciezka = {
       nazwa: 'Wolne wykroki w bok',
       wskazowka: '2 sekundy na dole; licz każdy krok',
       skrot: '2 s na dole',
+      tempo: 5,
     },
   ],
 };
@@ -335,6 +344,7 @@ const MARTWY_ROBAK: Sciezka = {
       nazwa: 'Wolny martwy robak',
       wskazowka: 'wyprostowane trzymaj 3 sekundy',
       skrot: '3 s zatrzymania',
+      tempo: 5,
     },
   ],
 };
@@ -360,6 +370,7 @@ const PTAK_PIES: Sciezka = {
       nazwa: 'Wolny ptak-pies',
       wskazowka: 'trzymaj każdą stronę 5 sekund',
       skrot: '5 s zatrzymania',
+      tempo: 7,
     },
   ],
 };
@@ -385,6 +396,7 @@ const BRZUSZKI: Sciezka = {
       nazwa: 'Wolne brzuszki',
       wskazowka: 'ręce na klatce, 3 sekundy w dół',
       skrot: 'ręce na klatce, 3 s w dół',
+      tempo: 5,
     },
   ],
 };
@@ -410,6 +422,7 @@ const UNOSZENIE_NOG: Sciezka = {
       nazwa: 'Unoszenie prostych nóg',
       wskazowka: 'opuszczaj przez 4 sekundy',
       skrot: 'proste, 4 s w dół',
+      tempo: 6,
     },
   ],
 };
@@ -540,6 +553,7 @@ const PRZYSIAD_Z_HANTLAMI = dwaHantle(
     id: 'przysiad-z-hantlami-wolny',
     nazwa: 'Wolny przysiad, hantle',
     wskazowka: 'schodź przez 3 sekundy',
+    tempo: 5,
   },
   '3 s w dół',
   NOGI,
@@ -555,6 +569,7 @@ const WYKROKI_Z_HANTLAMI = dwaHantle(
     id: 'wykroki-w-tyl-z-hantlami-wolne',
     nazwa: 'Wolne wykroki, hantle',
     wskazowka: '2 s na dole; licz kroki',
+    tempo: 5,
   },
   '2 s na dole',
   NOGI,
@@ -572,6 +587,7 @@ const MARTWY_CIAG_Z_HANTLAMI = dwaHantle(
     id: 'martwy-ciag-z-hantlami-wolny',
     nazwa: 'Wolny martwy ciąg',
     wskazowka: 'opuszczaj przez 3 sekundy',
+    tempo: 5,
   },
   '3 s w dół',
   NOGI,
@@ -607,6 +623,7 @@ const PRZYSIAD_BULGARSKI: Sciezka = {
       nazwa: 'Wolny bułgarski',
       wskazowka: '3 s w dół, w połowie zmiana',
       skrot: '2 × 6 kg, 3 s w dół',
+      tempo: 5,
       kg: 6,
     },
   ],
@@ -623,6 +640,7 @@ const WYCISKANIE_NAD_GLOWE = zPosrednim(
       id: 'wyciskanie-nad-glowe-wolne',
       nazwa: 'Wolne wyciskanie w górę',
       wskazowka: 'opuszczaj przez 3 sekundy',
+      tempo: 5,
     },
     '3 s w dół',
     RECE,
@@ -645,6 +663,7 @@ const WYCISKANIE_NA_PODLODZE = zPosrednim(
       id: 'wyciskanie-na-podlodze-wolne',
       nazwa: 'Wolne wyciskanie leżąc',
       wskazowka: 'opuszczaj przez 3 sekundy',
+      tempo: 5,
     },
     '3 s w dół',
     RECE,
@@ -660,6 +679,7 @@ const WOLNE_BOKIEM = {
   id: 'unoszenie-hantli-bokiem-wolne',
   nazwa: 'Wolne unoszenie bokiem',
   wskazowka: '2 sekundy na górze',
+  tempo: 5,
 };
 
 const UNOSZENIE_BOKIEM = zPosrednim(
@@ -701,6 +721,7 @@ const WYPROST_RAMION = zPosrednim(
     ...POSREDNI,
     kg: 2,
     skrot: '2 kg, 3 s w dół',
+    tempo: 5,
   },
 );
 
@@ -791,6 +812,11 @@ export function dwieStrony(c: NaSciezce): boolean {
 export function obciazenie(c: NaSciezce): Obciazenie {
   const { kg, opor } = stopienCwiczenia(c) ?? {};
   return { ...(kg && { kg }), ...(opor && { opor }) };
+}
+
+/** Sekundy na jedno powtórzenie ze stopnia; puste przy zwykłym tempie i poza ścieżką. */
+export function tempo(c: NaSciezce): number | undefined {
+  return stopienCwiczenia(c)?.tempo;
 }
 
 /** Numery stopni od najłatwiejszego. */

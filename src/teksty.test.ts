@@ -18,6 +18,7 @@ import {
   CALE_CIALO_B,
   CALE_CIALO_Z_HANTLAMI,
   CORE_20,
+  czasSerii,
   GORA_PUSH,
   liczbaSerii,
   NOGI_I_POSLADKI,
@@ -105,6 +106,24 @@ test('Plecy z gumą: 15 serii, około 26 minut', () => {
 test('Core 20: 18 serii, około 20 minut', () => {
   expect(liczbaSerii(CORE_20)).toBe(18);
   expect(szacowaneMinuty(CORE_20)).toBe(20);
+});
+
+test('wolna wersja ćwiczenia wydłuża trening', () => {
+  const przysiad = { ...CALE_CIALO_15.cwiczenia[0]!, serie: 3, ile: 20 };
+  const trening = (stopien: number) => ({
+    ...CALE_CIALO_15,
+    przerwa: 60,
+    cwiczenia: [{ ...przysiad, stopien }],
+  });
+  expect(szacowaneMinuty(trening(2))).toBe(5);
+  expect(szacowaneMinuty(trening(3))).toBe(7);
+});
+
+test('czas serii: sekundy z planu albo powtórzenia razy tempo', () => {
+  const przysiad = { ...CALE_CIALO_15.cwiczenia[0]!, ile: 12 };
+  expect(czasSerii(przysiad)).toBe(36);
+  expect(czasSerii({ ...przysiad, stopien: 3 })).toBe(60);
+  expect(czasSerii({ ...przysiad, rodzaj: 'czas', ile: 45 })).toBe(45);
 });
 
 test('guma: opór od najsłabszego do najmocniejszego', () => {

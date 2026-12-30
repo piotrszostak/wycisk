@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import * as sciezki from './sciezki';
-import { obciazenie, SCIEZKI, wyglad } from './sciezki';
+import { obciazenie, SCIEZKI, tempo, wyglad } from './sciezki';
 import {
   CALE_CIALO_15,
   CALE_CIALO_B,
@@ -713,4 +713,31 @@ test.each<[string, Sesja[], number, number, boolean]>([
 
 test('bez stopnia nie ma „pierwszego razu”', () => {
   expect(sciezki.pierwszyRaz('x', { id: 'wlasne-1' }, [], stycznia(8))).toBe(false);
+});
+
+test('każda wersja, która mówi o sekundach ruchu, ma wolniejsze tempo', () => {
+  const wolne = Object.values(SCIEZKI)
+    .flatMap((s) => s?.stopnie ?? [])
+    .filter((s) => /\d s (w dół|na dole|na górze|zatrzymania)/.test(s.skrot));
+  expect(wolne.length).toBeGreaterThan(0);
+  expect(wolne.filter((s) => (s.tempo ?? 3) <= 3).map((s) => s.id)).toEqual([]);
+});
+
+test('tempo jest ze stopnia, a poza ścieżką i na zwykłej wersji go nie ma', () => {
+  expect(tempo({ id: 'przysiad', stopien: 3 })).toBe(5);
+  expect(tempo({ id: 'unoszenie-hantli-bokiem', stopien: 4 })).toBe(5);
+  expect(tempo({ id: 'unoszenie-nog', stopien: 3 })).toBe(6);
+  expect(tempo({ id: 'ptak-pies', stopien: 3 })).toBe(7);
+  expect(tempo({ id: 'przysiad', stopien: 2 })).toBeUndefined();
+  expect(tempo({ id: 'przysiad' })).toBeUndefined();
+  expect(tempo({ id: 'wlasne' })).toBeUndefined();
+});
+
+test('tempo nie trafia do treningu, więc ani do zapisu', () => {
+  const t = naStopniach(CALE_CIALO_15, {
+    ...PUSTY_ZAPIS,
+    stopnie: [{ treningId: 'cale-cialo-15', cwiczenieId: 'przysiad', stopien: 3 }],
+  });
+  expect(t.cwiczenia[0]).toMatchObject({ nazwa: 'Wolny przysiad', stopien: 3 });
+  expect(t.cwiczenia[0]).not.toHaveProperty('tempo');
 });

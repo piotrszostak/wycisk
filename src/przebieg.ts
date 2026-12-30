@@ -1,6 +1,6 @@
 import { element } from './lista';
 import { dwieStrony, goraZakresu, obciazenie, pierwszyRaz, SCIEZKI } from './sciezki';
-import type { Cwiczenie, Opor, Trening } from './treningi';
+import { czasSerii, type Cwiczenie, type Opor, type Trening } from './treningi';
 import type { Seria, Sesja, WToku } from './zapis';
 
 /** Trening w toku. Czasy to milisekundy z zegara (Date.now()), więc odliczanie działa też w tle. */
@@ -29,7 +29,8 @@ export type Przebieg = {
   od: number;
   wczesniej: number;
   fazaOd: number;
-  /** Koniec odliczania. Puste, gdy nic się nie odlicza albo odliczanie jest zatrzymane. */
+  /** Koniec odliczania; w serii na powtórzenia szacowany, więc może już być w przeszłości.
+      Puste po końcu treningu i gdy odliczanie jest zatrzymane. */
   doKiedy: number | null;
   /** Ile milisekund zostało w chwili zatrzymania; puste, gdy nic nie jest zatrzymane. */
   pauza: number | null;
@@ -167,7 +168,7 @@ function odliczaj(p: Przebieg, faza: Przebieg['faza'], ms: number | null, teraz:
 function poPrzerwie(p: Przebieg, teraz: number): Przebieg {
   return naCzas(p)
     ? odliczaj(p, 'przygotowanie', PRZYGOTOWANIE, teraz)
-    : odliczaj(p, 'seria', null, teraz);
+    : odliczaj(p, 'seria', czasSerii(element(p.trening.cwiczenia, p.cwiczenie)) * 1000, teraz);
 }
 
 export function zmienPowtorzenia(p: Przebieg, zmiana: number): Przebieg {
@@ -225,10 +226,11 @@ export function poprawWykonane(p: Przebieg, cwiczenieId: string, serie: Seria[])
 }
 
 /** Następna faza, gdy odliczanie się skończyło. Rusza od teraz, a nie od chwili końca odliczania:
-    inaczej po długim czasie w tle zaliczyłaby się seria, której nikt nie zrobił. */
+    inaczej po długim czasie w tle zaliczyłaby się seria, której nikt nie zrobił.
+    Czas serii na powtórzenia jest tylko szacowany, więc kończy ją dopiero „Zrobione”. */
 export function uplynelo(p: Przebieg, teraz: number): Przebieg {
   if (p.doKiedy === null || teraz < p.doKiedy) return p;
-  if (p.faza === 'seria') return zapiszSerie(p, p.ile, teraz);
+  if (p.faza === 'seria') return naCzas(p) ? zapiszSerie(p, p.ile, teraz) : p;
   return nastepnaFaza(p, teraz);
 }
 

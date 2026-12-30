@@ -120,9 +120,71 @@ test('zatrzymaną przerwę można pominąć, a następna przerwa rusza od pełny
   expect(zostalo(nastepna, poSekundach(65))).toBe(25_000);
 });
 
-test('podwójne stuknięcie „Zrobione” nie zatrzymuje przerwy, a w serii pauza nic nie robi', () => {
+test('seria na powtórzenia odlicza szacowany czas, a po nim czeka na „Zrobione”', () => {
+  const p = rozpocznij(PROBNY, [], START);
+  expect(zostalo(p, START)).toBe(30_000);
+  expect(uplynelo(p, poSekundach(30))).toBe(p);
+  expect(uplynelo(p, poSekundach(900))).toBe(p);
+  expect(p.wykonane).toEqual([[], []]);
+  expect(zostalo(p, poSekundach(900))).toBe(0);
+});
+
+test('„Zrobione” zapisuje powtórzenia przed zerem, po zerze i w pauzie', () => {
+  const p = rozpocznij(PROBNY, [], START);
+  expect(zakonczSerie(p, poSekundach(12)).wykonane[0]).toEqual([{ ile: 10, kg: 2 }]);
+  expect(zakonczSerie(p, poSekundach(900)).wykonane[0]).toEqual([{ ile: 10, kg: 2 }]);
+  const mniej = zmienPowtorzenia(p, -3);
+  expect(zakonczSerie(mniej, poSekundach(12)).wykonane[0]).toEqual([{ ile: 7, kg: 2 }]);
+  expect(zakonczSerie(mniej, poSekundach(900)).wykonane[0]).toEqual([{ ile: 7, kg: 2 }]);
+  const pauza = zmienPowtorzenia(przelaczPauze(p, poSekundach(10)), 2);
+  expect(zakonczSerie(pauza, poSekundach(500))).toMatchObject({
+    faza: 'przerwa',
+    pauza: null,
+    wykonane: [[{ ile: 12, kg: 2 }], []],
+  });
+});
+
+test('zegar serii na powtórzenia stoi w pauzie, a po wznowieniu liczy dalej', () => {
+  const pauza = przelaczPauze(rozpocznij(PROBNY, [], START), poSekundach(10));
+  expect(zostalo(pauza, poSekundach(500))).toBe(20_000);
+  expect(uplynelo(pauza, poSekundach(500))).toBe(pauza);
+  const dalej = przelaczPauze(pauza, poSekundach(500));
+  expect(zostalo(dalej, poSekundach(505))).toBe(15_000);
+});
+
+test('stuknięcie w zegar serii na powtórzenia po zerze nic nie zmienia', () => {
+  const p = rozpocznij(PROBNY, [], START);
+  expect(przelaczPauze(p, poSekundach(30))).toBe(p);
+  expect(przelaczPauze(p, poSekundach(900))).toBe(p);
+});
+
+test('−/+ nie zmienia czasu serii na powtórzenia', () => {
+  const p = rozpocznij(PROBNY, [], START);
+  expect(zostalo(zmienPowtorzenia(p, 5), poSekundach(10))).toBe(20_000);
+  expect(zostalo(zmienPowtorzenia(p, -5), poSekundach(10))).toBe(20_000);
+});
+
+test('po przerwie zegar serii na powtórzenia rusza od pełnego czasu', () => {
+  const przerwa = zakonczSerie(rozpocznij(PROBNY, [], START), poSekundach(20));
+  const seria = uplynelo(przerwa, poSekundach(50));
+  expect(seria).toMatchObject({ faza: 'seria', seria: 1 });
+  expect(zostalo(seria, poSekundach(50))).toBe(30_000);
+});
+
+test('wolna wersja ćwiczenia ma dłuższą serię', () => {
+  const przysiad = { ...PROBNY.cwiczenia[0]!, ile: 12, stopien: 3 };
+  const p = rozpocznij({ ...PROBNY, cwiczenia: [przysiad] }, [], START);
+  expect(zostalo(p, START)).toBe(60_000);
+});
+
+test('powrót do przerwanego treningu zaczyna zegar serii na powtórzenia od nowa', () => {
+  const p = rozpocznij(PROBNY, [], START);
+  const po = wznow(doZapisu(p, poSekundach(25)), poSekundach(4000));
+  expect(zostalo(po, poSekundach(4000))).toBe(30_000);
+});
+
+test('podwójne stuknięcie „Zrobione” nie zatrzymuje przerwy', () => {
   const seria = rozpocznij(PROBNY, [], START);
-  expect(przelaczPauze(seria, poSekundach(10))).toBe(seria);
   const przerwa = zakonczSerie(seria, poSekundach(20));
   expect(przelaczPauze(przerwa, poSekundach(20.3))).toBe(przerwa);
 });
@@ -477,7 +539,7 @@ test('powrót do treningu zakończonego przed czasem prowadzi do podsumowania', 
 
 test('przy przerwie 0 s następna seria zaczyna się od razu', () => {
   const p = zakonczSerie(rozpocznij({ ...PROBNY, przerwa: 0 }, [], START), poSekundach(10));
-  expect(p).toMatchObject({ faza: 'seria', seria: 1, doKiedy: null });
+  expect(p).toMatchObject({ faza: 'seria', seria: 1, doKiedy: poSekundach(40) });
 });
 
 /** Próbny trening w przerwie po pierwszej z dwóch serii przysiadu. */

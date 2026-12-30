@@ -18,6 +18,8 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ### 2. Zegar w ćwiczeniach na powtórzenia (najpierw `/szkic`; Opus, niski)
 
+(zrobione 2026-12-30, kółko wokół liczby; na telefonie jeszcze bez próby)
+
 - Seria na powtórzenia ma zegar z szacowanym czasem, który rusza sam i da się zatrzymać. „Zrobione” zostaje na środku i działa w każdej chwili.
 - Po dojściu do zera zegar stoi na 0:00 i czeka na „Zrobione”, bez dźwięku.
 - Szacunek: 3 s na powtórzenie, jak w minutach treningu, a w wersjach „3 s w dół” około 5 s. Jedna funkcja dla zegara i minut na Szczegółach. (założenie)
@@ -63,7 +65,6 @@ Każdy krok: testy, podgląd 360×640, commit.
 
 ## Dla agenta, który buduje
 
-- `uplynelo()` w `src/przebieg.ts` sam zapisuje serię, gdy minie `doKiedy`, a `TrybTreningu.svelte` po `doKiedy` poznaje, czy środkowy przycisk to pauza, czy „Zrobione”. Zegar serii na powtórzenia wymaga rozdzielenia obu rzeczy.
 - Pominięte wracają same, bo `niegotowe()` szuka od bieżącego ćwiczenia do końca, a potem od początku. Korzysta z tego też `poSerii()` (kafelek „Następne”).
 - `zmianaAdresu()` w `src/App.svelte` każdy adres inny niż `#trening` traktuje jak próbę wyjścia. Objaśnienia zamykane przez „wstecz” potrzebują tam wyjątku.
 - Cichy odtwarzacz (`czuwa` w `App.svelte`) rusza teraz razem ze „Startem treningu” i głosem, a nie po ▶: sprawdź dźwięk na telefonie.

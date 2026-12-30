@@ -499,14 +499,28 @@ Przyczyny zmierzone na telefonie: Brave zamraża ukrytą kartę po 60 s, a Andro
 
 ## 2026-12-30 – Uwagi po pierwszych wrażeniach
 
-Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Zbudowany jest krok 1 (przerwa i rozgrzewka), reszta jeszcze nie.
+Zmiany, o które poprosił użytkownik; kroki są w [planie](plany/pierwsze-wrazenia.md). Zbudowane są kroki 1 (przerwa i rozgrzewka) i 2 (zegar w ćwiczeniach na powtórzenia), reszta jeszcze nie.
 
 - **Stuknięcie w zegar to pauza wszędzie (przerwa, serie, rozgrzewka), a środkowy przycisk zawsze idzie dalej**, w przerwie jako „Pomiń przerwę”. Powód: jedna zasada na każdym ekranie. _Odrzucone:_ tylko w przerwie. Zmienia „Przerwa” z „Krok 2: pierwszy trening” (środkowy przycisk zatrzymywał).
 - **Mryga zatrzymany zegar, a nie kreska następnej serii.** Zmienia „Kreska nadchodzącej serii pulsuje”.
 - **Rozgrzewka rusza od razu.** Zmienia start po ▶ z „Rozgrzewka bez karty”.
 - **Pominięte ćwiczenia nie wracają same na końcu:** aplikacja pokazuje, co zostało, i pyta. Pasek pokazuje też częściowo zrobione. Zmienia „ominięte wracają na końcu”.
 - **Ćwiczenia na powtórzenia mają zegar z szacowanym czasem**, a „Zrobione” zostaje. Po dojściu do zera zegar czeka na „Zrobione”. Powód: aplikacja nie wie, ile powtórzeń wyszło. _Odrzucone:_ seria kończy się sama z liczbą z planu.
+- **Zegar serii na powtórzenia to kółko wokół liczby**, takie jak w przerwie, a −/+ stoją po bokach. Powód: ten sam zegar i to samo stuknięcie na każdym ekranie, choć liczba maleje o połowę. _Odrzucone:_ pasek czasu pod dużą liczbą; duży zegar obok powtórzeń.
+
+  ```
+  Seria 1 z 3 · ostatnio 10
+        .───────.
+      /    10     \
+  (−) | z 10 powt. | (+)
+      \  ⏸ 0:24   /
+        '───────'
+          ( ✓ )
+         Zrobione
+  ```
+
 - **Objaśnienia na całym ekranie zamiast w oknie, wszędzie:** w treningu, rozgrzewce, Bibliotece i Szczegółach; w treningu i rozgrzewce zegar wtedy stoi. _Odrzucone:_ okno zostaje w Bibliotece i Szczegółach. Zmienia „odliczanie idzie pod oknem dalej” z „Komentarze do ćwiczeń”.
 - **Miejsca na ludziku podświetla każdy z trzech kroków „Jak zrobić” osobno.** Powód: jeden mówi o stopach, a inny o biodrach. _Odrzucone:_ cała grupa naraz.
 - **Własne ćwiczenie pokazuje tylko wskazówkę użytkownika**, bez podświetlania. Powód: zamiast ludzika ma literę, a zapis danych zostaje bez zmian. _Odrzucone:_ dodatkowe pola w formularzu.
 - **Założenia agenta z kroku 1:** znak ⏸ (po zatrzymaniu ▶) stoi w zegarze pod podpisem, bez przesuwania czasu; prawy boczny przycisk zniknął, a „Pomiń rozgrzewkę” stoi w jednej linii z „Pomiń ruch”; przy ograniczeniu ruchu zatrzymany zegar jest tylko przygaszony.
+- **Założenia agenta z kroku 2:** czas liczy się z planu, więc −/+ go nie zmienia; w pauzie mryga kółko i czas, a liczba świeci dalej; na 0:00 znika znak ⏸, bo nie ma czego zatrzymać. Zwykłe powtórzenie to 3 s, wersje „3 s w dół”, „2 s na dole”, „2 s na górze” i „3 s zatrzymania” 5 s, „4 s w dół” 6 s, „5 s zatrzymania” 7 s; z tych samych liczb są minuty treningu.
