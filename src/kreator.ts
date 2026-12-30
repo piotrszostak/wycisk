@@ -18,7 +18,7 @@ export const NAJDLUZSZA_WSKAZOWKA = 30;
 
 export const PIERWSZE_ILE: Record<Rodzaj, number> = { powtorzenia: 10, czas: 30 };
 
-const ZAKRESY = {
+export const ZAKRESY = {
   serie: { od: 1, do: 10, krok: 1 },
   powtorzenia: { od: 1, do: 99, krok: 1 },
   czas: { od: 5, do: 300, krok: 5 },
